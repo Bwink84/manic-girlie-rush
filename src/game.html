@@ -1115,22 +1115,22 @@ function lawsuitPanel(c){
         done('Guilty! Cafe Owner Must Pay Up',['The owner of '+shopName()+' has lost a harassment suit brought by former server '+nm+' and must pay $'+X*2+' in damages.','The owner stayed silent throughout the trial, which the judge described as "not a great strategy".','The back room has reportedly been converted into a broom closet.'])}})}}
 function startCourt(win,done){closePop();CUT={t:0,kind:'court',win,done,ret:'day',me:dressUp({...ownerBase(),face:'l'},look(),false)};phase='cutscene';skipBtn.style.display='block';musicStop()}
 function renderCourt(){
-  const t=CUT.t,me=CUT.me,win=CUT.win;if(t>=16.4){endCut();return}
+  const t=CUT.t,me=CUT.me,win=CUT.win;if(t>=20.4){endCut();return}
   ctx.setTransform(2,0,0,2,0,0);VW=160;
   R(0,0,160,60,'#6b4a3a');for(let x=0;x<160;x+=20){R(x,0,1,60,'#5a3a2a');R(x+3,8,14,20,'#7a5646');R(x+3,34,14,18,'#7a5646')}
   R(74,4,12,12,'#e6c25a');R(76,6,8,8,'#c9a03a');R(79,8,2,4,'#e6c25a');
   R(0,60,160,30,'#8a5a3a');for(let y=64;y<90;y+=6)R(0,y,160,1,'#7a4a30');
   drawChar({skin:'#e8b08a',hair:'#d8d8d8',style:'bun',glasses:true,outfit:'suit',top:'#1c1c28',bottom:'#1c1c28',face:'d',sitting:true},80,46,t);
   R(50,38,60,22,'#4a2a1c');R(50,38,60,2,'#7a4a30');R(54,42,52,14,'#5a3322');
-  const bang=(t>.6&&t<1)||(t>12.6&&t<13);R(96,bang?33:31,7,3,'#7a4a30');R(99,bang?36:34,1,4,'#5a3a2a');R(92,37,8,1,'#3a2016');
+  const bang=(t>.6&&t<1)||(t>16.6&&t<17);R(96,bang?33:31,7,3,'#7a4a30');R(99,bang?36:34,1,4,'#5a3a2a');R(92,37,8,1,'#3a2016');
   R(18,70,30,4,'#5a3a2a');R(20,74,2,8,'#3a2016');R(44,74,2,8,'#3a2016');R(112,70,30,4,'#5a3a2a');R(114,74,2,8,'#3a2016');R(138,74,2,8,'#3a2016');
   drawChar({skin:'#c68a5e',hair:'#1c1c28',style:'bun',glasses:true,outfit:'suit',top:'#1f2a4a',bottom:'#1f2a4a',face:'r',brief:true},32,80,t);
   drawChar({...me,face:'l'},128,80,t);
-  if(!CUT.g1&&t>.6){CUT.g1=1;sfx.knock()}if(!CUT.g2&&t>12.6){CUT.g2=1;sfx.knock()}
-  const L=[[.6,2.8,80,22,'ORDER IN THE COURT!'],[3,6,32,52,'MY CLIENT WAS TAKEN TO THE BACK ROOM!'],[6.2,8,128,52,'...'],[8.2,10.6,80,22,'HOW DO YOU PLEAD?'],[10.8,12.4,128,52,'...'],[12.6,15.6,80,22,win?'CASE DISMISSED!':'GUILTY! PAY UP!']];
+  if(!CUT.g1&&t>.6){CUT.g1=1;sfx.knock()}if(!CUT.g2&&t>16.6){CUT.g2=1;sfx.knock()}
+  const L=[[.6,2.8,80,22,'ORDER IN THE COURT!'],[3,5.4,32,52,'MY CLIENT WAS VIGOROUSLY SMASHED...'],[5.5,7.9,32,52,'OVER AND OVER, YOUR HONOR.'],[8,10.6,32,52,'THOSE CHEEKS ARE RAW AND RED!'],[10.8,12.2,128,52,'...'],[12.3,14.5,80,22,'HOW DO YOU PLEAD?'],[14.7,16.4,128,52,'...'],[16.6,19.6,80,22,win?'CASE DISMISSED!':'GUILTY! PAY UP!']];
   L.forEach(l=>{if(t>=l[0]&&t<l[1])tbubble(l[2],l[3],l[4],l[4].startsWith('GUILTY')?'#e0283c':'#2a1a2a')});
   ctx.setTransform(1,0,0,1,0,0);VW=320;
-  const f=Math.max(0,1-t/.5,1-(16.4-t)/.5);if(f>0){ctx.globalAlpha=f;R(0,0,W,H,'#000');ctx.globalAlpha=1}}
+  const f=Math.max(0,1-t/.5,1-(20.4-t)/.5);if(f>0){ctx.globalAlpha=f;R(0,0,W,H,'#000');ctx.globalAlpha=1}}
 
 /* ---------- player actions ---------- */
 function approach(c){if(c.state==='knock')return{x:282,y:62};if(c.sitting&&c.seat&&c.seat.t<0)return snap(c.seat.x+(c.seat.x<96?-10:10),c.seat.y+6);if(c.sitting)return{x:c.seat.x,y:c.seat.y+14};if(c.state==='pay')return REG_STAND;return snap(c.x+(c.x>G.me.x?-10:10),c.y)}
