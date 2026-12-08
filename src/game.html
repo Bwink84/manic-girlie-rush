@@ -107,6 +107,26 @@ const sfx={
   buy:()=>{tone(660,.07,'square',.05);tone(990,.12,'square',.05,.07)}
 };
 
+/* ---------- reggae loop while high (original tune, one-drop feel, G-C-G-D) ---------- */
+let music=null;
+const BPM=74,EIGHTH=60/BPM/2;
+const CHORDS=[[196,247,294],[262,330,392],[196,247,294],[294,370,440]],ROOTS=[98,65.4,98,73.4];
+const LEAD=[587,0,494,0,440,0,392,0,0,0,440,0,494,0,587,659];
+function mtone(f,t,dur,type,vol){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(music.g);o.start(t);o.stop(t+dur+.05)}
+function mnoise(t,dur,vol,hp){const b=ac.createBuffer(1,Math.ceil(ac.sampleRate*dur),ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='highpass';f.frequency.value=hp;g.gain.value=vol;src.buffer=b;src.connect(f);f.connect(g);g.connect(music.g);src.start(t)}
+function musicStep(step,t){
+  const e=step%8,bar=Math.floor(step/8)%4,ch=CHORDS[bar],r=ROOTS[bar],swing=e%2?EIGHTH*.12:0;t+=swing;
+  if(e%2)ch.forEach(f=>{mtone(f*2,t,.13,'square',.035);mtone(f,t,.16,'triangle',.05)});
+  const bass={0:[r,.32],2:[r*1.5,.18],3:[r*2,.14],5:[r*1.5,.18],6:[r*1.26,.18],7:[r,.2]}[e];if(bass)mtone(bass[0],t,bass[1],'sine',.32);
+  if(e===4){mtone(70,t,.25,'sine',.45);mnoise(t,.08,.18,1800)}
+  mnoise(t,.03,e%2?.05:.03,7000);
+  if(Math.floor(step/32)%2){const n=LEAD[step%16];if(n)mtone(n,t,.35,'triangle',.05)}
+}
+function musicStart(){if(music||!ac||muted)return;const g=ac.createGain();g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(.7,ac.currentTime+1.5);g.connect(ac.destination);music={g,next:ac.currentTime+.1,step:0}}
+function musicStop(){if(!music||!ac)return;const g=music.g,t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+1.5);setTimeout(()=>{try{g.disconnect()}catch(e){}},1800);music=null}
+function musicTick(){if(!music)return;while(music.next<ac.currentTime+.3){musicStep(music.step,music.next);music.next+=EIGHTH;music.step++}}
+
 /* ---------- helpers ---------- */
 const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x|0,y|0,w,h)};
 function seeded(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
@@ -349,7 +369,7 @@ function startDay(){
     log:{sales:0,tips:0,books:0,served:0,angry:0,kicked:0,kickedN:0,joint:0},
     me:dressUp({x:60,y:70,face:'d',skin:'#f6c9a8',hair:'#ff6fae',style:'bun',bow:true,path:[],act:null,tray:[],moving:false,high:0},look(),S.look.apron),
     guard:S.up.security?{x:POST.x,y:POST.y,face:'d',skin:'#c68a5e',hair:'#1c1c28',top:'#232838',outfit:'guard',style:'pony',path:[],state:'post',moving:false}:null};
-  phase='day';showLock(false);closePanel();
+  musicStop();phase='day';showLock(false);closePanel();
 }
 function ring(){G.door=.7;G.bell=1;sfx.bell()}
 function float(x,y,txt,col){G.floats.push({x,y,txt,col,t:1.5})}
@@ -400,6 +420,7 @@ function closeShop(){
 function neededItem(){const need=G.custs.filter(c=>c.state==='ordered').sort((a,b)=>a.orderedAt-b.orderedAt).map(c=>c.item),have=[...G.me.tray];
   for(const n of need){const i=have.indexOf(n);if(i>=0)have.splice(i,1);else return n}return null}
 
+const HIGH_JABS=['ARE YOU HIGH?!','YOUR EYES ARE SO RED.','I SMELL WEED ON YOU.','ARE YOU EVEN AWAKE?','DISGRACEFUL.','SOBER UP!','IS THIS A JOKE?'];
 const SUIT_JABS=['IS THIS A GYM?','PUT SOME CLOTHES ON.','HOW TACKY.','DRESS PROPERLY!','UNPROFESSIONAL.','ARE YOU SERIOUS?'];
 const LINES={
   normal:{hi:['I LOVE THIS PLACE!','SO COZY HERE!','BEST CAFE IN TOWN!','I COULD READ HERE ALL DAY.','TELLING ALL MY FRIENDS!'],mid:['CUTE LITTLE SHOP.','NOT BAD AT ALL.','NICE BOOK PICKS.','PRETTY DECENT.'],lo:['KINDA MESSY...','SERVICE WAS SLOW.','MEH.','I HEARD BAD THINGS...']},
@@ -407,6 +428,7 @@ const LINES={
   hippie:{hi:['GOOD VIBES HERE!','FAR OUT, MAN.','THESE BOOKS HAVE AURAS.','PEACE AND LOVE!'],mid:['GROOVY.','CHILL SPOT.','NICE ENERGY.'],lo:['BAD VIBES, MAN.','HEAVY ENERGY...','HARSH.']}};
 function comment(c){
   const score=S.rep*.6+G.hearts*8-G.litter.length*4,tier=score>=65?'hi':score>=40?'mid':'lo';
+  if(c.type==='suit'&&G.me.high>0&&Math.random()<.7)return rnd(HIGH_JABS);
   if(c.type==='suit'&&sporty()&&Math.random()<.6)return rnd(SUIT_JABS);
   if(G.litter.length>=4&&Math.random()<.4)return c.type==='hippie'?'MESSY, BUT FREE.':'IT IS SO DIRTY HERE.';
   if(c.type==='normal'&&sporty()&&Math.random()<.25)return rnd(['CUTE WORKOUT FIT!','DO YOU DO YOGA?','GYM AFTER WORK?']);
@@ -418,6 +440,7 @@ function update(dt){
   G.t+=dt;G.door=Math.max(0,G.door-dt);G.bell=Math.max(0,G.bell-dt*.8);G.hint=Math.max(0,G.hint-dt);
   if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null}
   const me=G.me;if(me.high>0)me.high=Math.max(0,me.high-dt);
+  if(me.high>0)musicStart();else musicStop();musicTick();
   if(G.prep){G.prep.t+=dt;me.face='u';if(G.prep.t>=G.prep.dur){me.tray.push(G.prep.item);G.prep=null;sfx.pick()}}
   else if(G.busy){G.busy.t-=dt;if(G.busy.t<=0){const b=G.busy;G.busy=null;b.done()}}
   else if(step(me,dt,me.high>0?44:74)&&me.act){const a=me.act;me.act=null;arrive(a)}
@@ -451,6 +474,7 @@ function updateGuest(c,dt,drain){
     const stinky=c.type!=='hippie'&&G.custs.some(h=>h.stink&&h.state!=='gone'&&h.state!=='leave'&&Math.hypot(h.x-c.x,h.y-c.y)<48);
     c.pat-=dt*drain*(c.type==='suit'?1.25:1)*(stinky?1.25:1)/c.patMax;
     if(stinky&&!c.say&&Math.random()<dt*.07)c.say={s:rnd(['EW!','WHAT IS THAT SMELL?','PEE-YOO!']),t:1.6};
+    if(c.type==='suit'&&!c.say&&G.me.high>0&&Math.random()<dt*.2)c.say={s:rnd(HIGH_JABS),t:2};
     if(c.type==='suit'&&!c.say&&sporty()&&Math.random()<dt*.12)c.say={s:rnd(SUIT_JABS),t:2};
     if(c.type==='suit'&&!c.say&&Math.random()<dt*.15)c.say={s:rnd(['HURRY!','TODAY!','EXCUSE ME!']),t:1.6};
     if(c.pat<=0){c.pat=0;leave(c,'angry')}}
@@ -645,7 +669,7 @@ function titlePanel(){
 }
 lockBtn.onclick=()=>{if(phase!=='chores'||G.litter.length)return;showLock(false);summary()};
 function summary(){
-  phase='summary';const L=G.log,wage=S.up.security?WAGE:0,before=S.coins;S.coins-=RENT+wage;
+  musicStop();phase='summary';const L=G.log,wage=S.up.security?WAGE:0,before=S.coins;S.coins-=RENT+wage;
   const lines=[['Food and drink',L.sales-L.books*BOOK.p],['Book sales',L.books*BOOK.p],['Tips',L.tips],['Rent',-RENT]];if(wage)lines.push(['Security wages',-wage]);
   const net=lines.reduce((a,l)=>a+l[1],0);
   const dRep=Math.round(L.served*1+L.books*.5-L.angry*3-L.kickedN*2-(G.closedEarly?8:0));S.rep=clamp(S.rep+dRep,0,100);
@@ -690,14 +714,14 @@ let last=performance.now(),paused=false;
 function frame(n){const dt=Math.min(.05,(n-last)/1000);last=n;
   if(!paused&&G&&(phase==='day'||phase==='closing'||phase==='chores'))update(dt);
   render();requestAnimationFrame(frame)}
-document.addEventListener('visibilitychange',()=>{paused=document.hidden;last=performance.now();if(document.hidden&&G&&phase!=='title')save()});
-window.__mgr={get G(){return G},get S(){return S},get phase(){return phase}};
+document.addEventListener('visibilitychange',()=>{paused=document.hidden;if(document.hidden)musicStop();last=performance.now();if(document.hidden&&G&&phase!=='title')save()});
+window.__mgr={get music(){return music},get G(){return G},get S(){return S},get phase(){return phase}};
 buildGrid();
 (document.fonts?document.fonts.load(FONT):Promise.resolve()).catch(()=>{}).finally(()=>{titlePanel();requestAnimationFrame(frame)});
 
 /* ---------- buttons ---------- */
 const muteBtn=document.getElementById('mute');
-muteBtn.addEventListener('click',()=>{muted=!muted;muteBtn.textContent='Sound '+(muted?'off':'on');if(!muted){audio();sfx.bell()}});
+muteBtn.addEventListener('click',()=>{muted=!muted;muteBtn.textContent='Sound '+(muted?'off':'on');if(muted)musicStop();if(!muted){audio();sfx.bell()}});
 document.getElementById('fs').addEventListener('click',async()=>{
   try{await document.documentElement.requestFullscreen();try{await screen.orientation.lock('landscape')}catch(e){}}catch(e){document.body.classList.toggle('fs')}fit()});
 document.addEventListener('fullscreenchange',()=>{if(!APP)document.body.classList.toggle('fs',!!document.fullscreenElement);fit()});
