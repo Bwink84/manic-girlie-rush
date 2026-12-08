@@ -47,6 +47,16 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onBackPressed() {
+        // Let the game open or close its pause menu; outside a day, send the app to the background.
+        web.evaluateJavascript("window.mgrBack?String(window.mgrBack()):'false'", new android.webkit.ValueCallback<String>() {
+            @Override public void onReceiveValue(String handled) {
+                if (!"\"true\"".equals(handled)) moveTaskToBack(true);
+            }
+        });
+    }
+
+    @Override
     protected void onPause() { super.onPause(); web.onPause(); }
 
     @Override

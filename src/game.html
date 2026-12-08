@@ -44,7 +44,10 @@ p.help{margin:0;font-size:10px;opacity:.8;text-align:center;max-width:62ch}
 .line.tot{border-top:2px solid #6b4a70;padding-top:6px;color:#ffe066}
 .money{color:#ffe066}
 #lock{position:absolute;left:50%;bottom:calc(var(--u)*3);transform:translateX(-50%);display:none}
-#mute{position:absolute;right:calc(var(--u)*2);bottom:calc(var(--u)*2);padding:calc(var(--u)*1.5) calc(var(--u)*2);font-size:.8em;opacity:.85}
+#mute,#menuB{position:absolute;bottom:calc(var(--u)*2);padding:calc(var(--u)*1.5) calc(var(--u)*2);font-size:.8em;opacity:.85}
+#mute{right:calc(var(--u)*2)}#menuB{left:calc(var(--u)*2);display:none}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:calc(var(--u)*-5);margin:calc(var(--u)*-5) calc(var(--u)*-5) 0;padding:calc(var(--u)*4) calc(var(--u)*5);background:#2a1430;z-index:2}
+#panel .stack2{display:flex;flex-direction:column;gap:calc(var(--u)*3);max-width:calc(var(--u)*150);width:100%;align-self:center}
 body.fs{padding:0;gap:0;background:#000}
 body.fs h1,body.fs .row,body.fs p.help{display:none}
 body.fs #frame{padding:0;box-shadow:none;border-radius:0;background:#000}
@@ -59,6 +62,7 @@ body.fs canvas,body.fs #ui{border-radius:0}
     <div id="pop" role="dialog"></div>
     <button id="lock" class="alt">Lock up</button>
     <button id="mute" aria-label="Toggle sound">Sound on</button>
+    <button id="menuB">Menu</button>
     <div id="panel" role="dialog"></div>
   </div>
 </div></div>
@@ -174,6 +178,9 @@ const fresh=()=>({day:1,coins:40,stock:{coffee:12,tea:10,cookie:10,cake:6,latte:
 let S=fresh();
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.day){const f=fresh();d.stock=Object.assign(f.stock,d.stock);d.up=d.up||{};d.shelves=d.shelves||f.shelves;if(d.rep==null)d.rep=50;d.look=d.look||f.look;return d}}catch(e){}return null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function saveGame(){
+  if(G&&(phase==='day'||phase==='closing'||phase==='chores'))S.mid={t:G.t,hearts:G.hearts,litter:G.litter.map(l=>({...l})),log:{...G.log},tray:[...G.me.tray],high:G.me.high,noChores:!!G.noChores,phase};
+  else delete S.mid;save()}
 const menuItems=()=>Object.keys(MENU).filter(k=>!MENU[k].up||S.up[MENU[k].up]);
 
 /* ---------- layout ---------- */
@@ -374,6 +381,8 @@ function startDay(){
     me:dressUp({x:60,y:70,face:'d',skin:'#f6c9a8',hair:'#ff6fae',style:'bun',bow:true,path:[],act:null,tray:[],moving:false,high:0},look(),S.look.apron),
     guard:S.up.security?{x:POST.x,y:POST.y,face:'d',skin:'#c68a5e',hair:'#1c1c28',top:'#232838',outfit:'guard',style:'pony',path:[],state:'post',moving:false}:null};
   S.litter=[];musicStop();phase='day';showLock(false);closePanel();
+  if(S.mid){const m=S.mid;delete S.mid;G.t=m.t;G.hearts=m.hearts;G.litter=m.litter||[];G.log=Object.assign(G.log,m.log);G.me.tray=m.tray||[];G.me.high=m.high||0;G.noChores=m.noChores;G.hint=0;G.spawn=3;
+    G.banner={s:'WELCOME BACK',t:2};if(m.phase!=='day'){phase='closing';G.t=Math.max(G.t,DAYLEN)}}
 }
 function ring(){G.door=.7;G.bell=1;sfx.bell()}
 function float(x,y,txt,col){G.floats.push({x,y,txt,col,t:1.5})}
@@ -696,7 +705,7 @@ function closePanel(){panel.style.display='none'}
 function titlePanel(){
   phase='title';showLock(false);const sv=load();
   openPanel('<h2>Manic Girlie Rush</h2><div class="t">Run your bookstore cafe. Serve drinks and treats, sell books, deal with difficult guests, clean up at closing and save up for upgrades.</div>'+
-   (sv?'<button id="cont">Continue: day '+sv.day+', $'+Math.floor(sv.coins)+'</button><button id="newg" class="warn">New game</button>':'<button id="newg">Open the cafe</button>')+'<button id="wardT" class="alt">Wardrobe</button>'+
+   (sv?'<button id="cont">Continue: day '+sv.day+(sv.mid?' (in progress)':'')+', $'+Math.floor(sv.coins)+'</button><button id="newg" class="warn">New game</button>':'<button id="newg">Open the cafe</button>')+'<button id="wardT" class="alt">Wardrobe</button>'+
    '<div class="t">Tap a guest to take her order or kick her out. Tap the counter to make orders, litter to clean it and shelves to restock books.</div>');
   const c=document.getElementById('cont');if(c)c.onclick=()=>{S=sv;audio();startDay()};
   document.getElementById('wardT').onclick=()=>{if(sv)S=sv;wardrobePanel(titlePanel)};
@@ -714,7 +723,7 @@ function summary(){
     lines.map(l=>'<div class="line"><span>'+l[0]+'</span><span>'+(l[1]<0?'-$'+(-l[1]):'$'+Math.round(l[1]))+'</span></div>').join('')+
     '<div class="line"><span>Reputation</span><span>'+S.rep+'/100 ('+(dRep>=0?'+':'')+dRep+')</span></div><div class="line tot"><span>Net today</span><span>'+(net<0?'-$'+Math.round(-net):'$'+Math.round(net))+'</span></div><div class="line"><span>Cash</span><span class="money">$'+Math.floor(S.coins)+'</span></div>'+
     (broke?'<div class="t" style="color:#ff9f6b">You can\'t cover the rent. The cafe is bankrupt!</div><button id="nx" class="warn">Start over</button>':'<button id="nx">Go to the shop</button>'));
-  document.getElementById('nx').onclick=()=>{if(broke){try{localStorage.removeItem(KEY)}catch(e){}G=null;titlePanel()}else{S.day++;save();shopPanel()}};
+  document.getElementById('nx').onclick=()=>{if(broke){try{localStorage.removeItem(KEY)}catch(e){}G=null;titlePanel()}else{S.day++;delete S.mid;save();shopPanel()}};
 }
 function shopPanel(){
   phase='shop';
@@ -733,7 +742,7 @@ function shopPanel(){
 
 function wardrobePanel(back){
   const groups=[...new Set(WARD.map(w=>w.g))];
-  openPanel('<h2>Wardrobe</h2><div class="t">Pick today\'s outfit. Sports bras and leggings turn heads, and not everyone approves.</div>'+
+  openPanel('<div class="hdr"><h2>Wardrobe</h2><button id="wback" class="alt">Back</button></div><div class="t">Pick today\'s outfit. Sports bras and leggings turn heads, and not everyone approves.</div>'+
     groups.map(g=>'<h3>'+g+'</h3><div class="grid">'+WARD.filter(w=>w.g===g).map(w=>'<div class="card"'+(S.look.id===w.id?' style="outline:2px solid #ff7fbf"':'')+'><canvas data-w="'+w.id+'" width="16" height="26" style="width:calc(var(--u)*16);height:calc(var(--u)*26);background:#c46a8c;border-radius:4px;align-self:center"></canvas><div class="n">'+w.n+'</div><button data-wear="'+w.id+'" '+(S.look.id===w.id?'disabled':'')+'>'+(S.look.id===w.id?'Wearing':'Wear')+'</button></div>').join('')+'</div>').join('')+
     '<div class="row"><button id="apron" class="alt">Apron: '+(S.look.apron?'on':'off')+'</button><button id="wdone">Done</button></div>');
   const st=panel.scrollTop;
@@ -742,14 +751,36 @@ function wardrobePanel(back){
   panel.querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{const keep=panel.scrollTop;S.look.id=b.dataset.wear;save();sfx.pick();wardrobePanel(back);panel.scrollTop=keep});
   document.getElementById('apron').onclick=()=>{const keep=panel.scrollTop;S.look.apron=!S.look.apron;save();wardrobePanel(back);panel.scrollTop=keep};
   document.getElementById('wdone').onclick=()=>back();
+  document.getElementById('wback').onclick=()=>back();
 }
+
+const menuB=document.getElementById('menuB');
+function gameMenu(msg){
+  musicStop();
+  openPanel('<div class="hdr"><h2>Paused</h2><button id="mres">Resume</button></div><div class="t">Day '+S.day+', '+(phase==='day'?clock():'after closing')+'. Cash $'+Math.floor(S.coins)+'.</div>'+(msg?'<div class="t" style="color:#9ff0e6">'+esc(msg)+'</div>':'')+
+    '<div class="stack2"><button id="msave" class="alt">Save game</button><button id="mward" class="alt">Wardrobe</button><button id="mexit" class="warn">Exit to main menu</button></div>'+
+    '<div class="t">A save keeps the time of day, cash, stock, mess and hearts. Guests already in the shop are gone when you continue.</div>');
+  document.getElementById('mres').onclick=()=>closePanel();
+  document.getElementById('msave').onclick=()=>{saveGame();sfx.pick();gameMenu('Game saved.')};
+  document.getElementById('mward').onclick=()=>wardrobePanel(()=>{dressUp(G.me,look(),S.look.apron);gameMenu()});
+  document.getElementById('mexit').onclick=()=>{
+    openPanel('<div class="hdr"><h2>Exit to main menu?</h2></div><div class="t">Progress since your last save will be lost unless you save now.</div><div class="stack2"><button id="xs">Save and exit</button><button id="xn" class="warn">Exit without saving</button><button id="xc" class="alt">Cancel</button></div>');
+    const out=()=>{musicStop();G=null;closePop();titlePanel()};
+    document.getElementById('xs').onclick=()=>{saveGame();out()};
+    document.getElementById('xn').onclick=out;
+    document.getElementById('xc').onclick=()=>gameMenu();
+  };
+}
+menuB.addEventListener('click',()=>{closePop();gameMenu()});
+window.mgrBack=()=>{const live=G&&(phase==='day'||phase==='closing'||phase==='chores');if(!live)return false;closePop();if(panel.style.display==='flex')closePanel();else gameMenu();return true};
 
 /* ---------- loop ---------- */
 let last=performance.now(),paused=false;
 function frame(n){const dt=Math.min(.05,(n-last)/1000);last=n;
-  if(!paused&&G&&(phase==='day'||phase==='closing'||phase==='chores'))update(dt);
+  const live=G&&(phase==='day'||phase==='closing'||phase==='chores');menuB.style.display=live&&panel.style.display!=='flex'?'block':'none';
+  if(!paused&&live&&panel.style.display!=='flex')update(dt);
   render();requestAnimationFrame(frame)}
-document.addEventListener('visibilitychange',()=>{paused=document.hidden;if(document.hidden)musicStop();last=performance.now();if(document.hidden&&G&&phase!=='title')save()});
+document.addEventListener('visibilitychange',()=>{paused=document.hidden;if(document.hidden)musicStop();last=performance.now();if(document.hidden&&G&&phase!=='title')saveGame()});
 window.__mgr={get music(){return music},get G(){return G},get S(){return S},get phase(){return phase}};
 buildGrid();
 (document.fonts?document.fonts.load(FONT):Promise.resolve()).catch(()=>{}).finally(()=>{titlePanel();requestAnimationFrame(frame)});
