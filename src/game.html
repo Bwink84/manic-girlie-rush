@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Manic Girlie Rush</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Girlie Rush">
+<meta name="theme-color" content="#22122a">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="claude:search" content="A 16-bit pixel art bookstore cafe management game. Run a cozy cafe with three tables and double-sided bookshelves: serve coffee and cake, sell books, kick out troublesome guests, clean up at closing time, restock supplies and save up for upgrades over many days. A touch-friendly time-management arcade game like classic diner rush games.">
 <style>
 /* VOICE: playful, cozy, a little frantic — a handheld cartridge come to life
@@ -71,13 +78,18 @@ p.help{margin:0;font-size:10px;opacity:.8;text-align:center;max-width:62ch}
 .sw{width:calc(var(--u)*14);height:calc(var(--u)*14);padding:0;border-radius:50%;box-shadow:none}
 .sw.on{outline:3px solid #fff;outline-offset:2px}
 .chips{display:flex;gap:calc(var(--u)*2.5);flex-wrap:wrap}
-body.fs{padding:0;gap:0;background:#000}
+body.fs{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);gap:0;background:#000}
+html,body{touch-action:manipulation;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+#rot{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#22122a;color:var(--pink);text-align:center;padding:24px;font-size:14px;line-height:1.6}
+#rot b{font-size:48px;line-height:1;display:block;transform:rotate(90deg)}
+@media (orientation:portrait){body.fs #rot{display:flex}}
 body.fs h1,body.fs .row,body.fs p.help{display:none}
 body.fs #frame{padding:0;box-shadow:none;border-radius:0;background:#000}
 body.fs canvas,body.fs #ui{border-radius:0}
 </style>
 </head>
 <body>
+<div id="rot" role="alert"><b>&#128241;</b>Turn your phone sideways to play</div>
 <h1>Manic Girlie Rush</h1>
 <div id="frame"><div id="screen">
   <canvas id="c" width="320" height="180" aria-label="Manic Girlie Rush game screen"></canvas>
@@ -95,7 +107,7 @@ body.fs canvas,body.fs #ui{border-radius:0}
 <script>
 {
 const W=320,H=180,T=8,COLS=40,ROWS=23;
-const APP=/MGRApp/.test(navigator.userAgent)||location.hash==='#app';
+const APP=/MGRApp/.test(navigator.userAgent)||location.hash==='#app'||navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
 if(APP)document.body.classList.add('fs');
 const cv=document.getElementById('c');let ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;
 const screenEl=document.getElementById('screen'),pop=document.getElementById('pop'),panel=document.getElementById('panel'),lockBtn=document.getElementById('lock');
@@ -104,12 +116,13 @@ const FONT='8px PS2P, monospace';
 /* ---------- sizing ---------- */
 function fit(){
   const fs=document.body.classList.contains('fs');
-  const availW=innerWidth-(fs?0:28),availH=innerHeight-(fs?0:(innerHeight<500?70:140));
+  const cs=getComputedStyle(document.body),pad=k=>parseFloat(cs[k])||0;
+  const availW=innerWidth-(fs?pad('paddingLeft')+pad('paddingRight'):28),availH=innerHeight-(fs?pad('paddingTop')+pad('paddingBottom'):(innerHeight<500?70:140));
   let s=Math.min(availW/W,availH/H);if(!fs&&s>=2)s=Math.floor(s*2)/2;s=Math.max(s,.8);
   screenEl.style.width=Math.round(W*s)+'px';screenEl.style.height=Math.round(H*s)+'px';
   document.documentElement.style.setProperty('--u',s+'px');
 }
-addEventListener('resize',fit);fit();
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));document.addEventListener('gesturestart',e=>e.preventDefault());fit();
 
 /* ---------- audio ---------- */
 let ac=null,muted=false;
