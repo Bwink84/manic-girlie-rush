@@ -1743,8 +1743,8 @@ function doOp(op,c){
     const dir=c.x>=me.x?'r':'l';me.face=dir;me.gun={dir,t:0,fire:0};c.state='busted';c.path=[];c.moving=false;c.sitting=false;if(c.seat){c.seat.c=null;c.seat=null}c.say={s:rnd(['WHOA WHOA WHOA!','IS THAT A GUN?!','HEY, EASY!']),t:1};tone(900,.05,'square',.05);tone(600,.05,'square',.05,.06);
     G.pendingShot={c,t:.55};return}
   if(op==='shoot')return;
-    if(c.state==='knock'){
-    if(op==='chat'){c.state='visit';c.timer=8;c.path=path(c.x,c.y,262,82);ring();S.rep=Math.min(100,S.rep+1)}
+    if(c.state==='knock'||c.state==='visit'){
+    if(op==='chat'&&c.state==='knock'){c.state='visit';c.timer=14;c.path=path(c.x,c.y,262,82);ring();S.rep=Math.min(100,S.rep+1)}
     else if(op==='vbook'&&S.stock.books>0){S.stock.books--;c.say={s:'I WILL TREASURE IT!',t:2.4};c.state='visit2';c.slow=true;leave(c,'self')}
     else if(op==='home'){c.say={s:'OH... GOODNIGHT THEN.',t:2.4};c.state='visit2';leave(c,'self')}
     else if(op==='back'){c.state='toBack';c.say={s:'LEAD THE WAY...',t:1.8};c.path=path(c.x,c.y,BACK.x,BACK.y);me.path=path(me.x,me.y,BACK.x+6,BACK.y);me.act=null;G.q=[];G.pendingBack=c}
@@ -1809,6 +1809,7 @@ function openPop(c){
   if(c.type==='lawyer'&&c.state==='served'){lawsuitPanel(c);return}
   const opts=[];
   if(c.state==='knock')opts.push(['Let her in to chat','chat'],['Give her a book','vbook',!S.stock.books],['Take her to the back','back'],['Send her home','home']);
+  if(c.state==='visit')opts.push(['Take her to the back','back'],['Send her home','home']);
   if(c.sugar&&c.sitting)opts.push(['Hand her a sugar packet','sugar'],['Kiss her','kiss']);
   if(c.state==='want')opts.push(['Take order','order'],['Take order + serve','orderserve']);
   if(c.state==='ordered'){const has=G.me.tray.includes(c.item);opts.push([has?'Serve '+MENU[c.item].n:'Make and serve '+MENU[c.item].n,'serve'])}
