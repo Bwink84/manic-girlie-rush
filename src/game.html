@@ -454,7 +454,7 @@ function drawChar(ch,x,y,now){
   const p=ch.mystery?(dx,dy,w,h)=>R(X+dx,Y+dy,w,h,'#2a1a3a'):(dx,dy,w,h,c)=>R(X+dx,Y+dy,w,h,c);
   ctx.globalAlpha=ch.alpha==null?1:clamp(ch.alpha,0,1);
   const sit=ch.sitting,f=ch.moving?Math.floor(now*8)%2:0,face=ch.face,o=ch.outfit,sk=ch.skin,top=ch.top,bot=ch.bottom||ch.top;
-  const LT={dress:16,skirt:16,suit:17,bikini:15,polo:17,guard:15,shirt:15,sportbra:15,track:15,tank:16,hippie:15}[o];
+  const LT={dress:16,skirt:16,suit:17,bikini:15,thong:15,onepiece:15,polo:17,guard:15,shirt:15,sportbra:15,track:15,tank:16,hippie:15}[o];
   const legC={suit:sk,polo:sk,guard:'#1d1d26',shirt:bot,sportbra:bot,track:bot,hippie:'#4c6fa8'}[o]||sk;
   const shoe={suit:'#111',bikini:'#ffe066',polo:'#f2f2f2',guard:'#111',sportbra:'#f2f2f2',track:'#f2f2f2',tank:'#f2f2f2',hippie:'#8a5a3a'}[o]||ch.shoe||'#5a2a3a';
   if(!sit){p(1,19,10,2,'#0004');
@@ -476,6 +476,11 @@ function drawChar(ch,x,y,now){
   else if(o==='tank'){p(3,9,6,5,top);p(3,9,1,1,sk);p(8,9,1,1,sk);p(2,14,8,2,bot)}
   else if(o==='hippie'){for(let yy=9;yy<14;yy++)for(let xx=2;xx<10;xx++)p(xx,yy,1,1,TIEDYE[(xx+yy*2+((xx*yy)%3))%5]);p(2,14,8,2,'#4c6fa8');p(2,14,8,1,'#3a548a')}
   else if(o==='suit'){p(2,9,8,6,top);p(5,9,2,3,'#fff');p(5,12,2,1,'#c43d3d');p(3,14,6,3,bot);p(4,10,1,3,'#0003');p(7,10,1,3,'#0003')}
+  else if(o==='thong'||o==='onepiece'){const back=face==='u',sh='#0003';p(3,9,6,6,sk);
+    if(o==='thong'){if(back){p(3,11,6,1,top);p(3,13,6,1,top);p(5,14,2,1,top);p(3,15,2,1,sh);p(7,15,2,1,sh)}
+      else{p(3,10,2,2,top);p(7,10,2,2,top);p(5,10,2,1,top);p(3,10,1,1,'#fff4');p(7,10,1,1,'#fff4');p(3,13,1,1,top);p(8,13,1,1,top);p(4,14,4,1,top);p(5,15,2,1,top)}}
+    else{if(back){p(3,10,6,1,top);p(3,12,6,2,top);p(4,11,1,1,top);p(7,11,1,1,top);p(5,14,2,1,top);p(3,15,2,1,sh);p(7,15,2,1,sh)}
+      else{p(3,10,6,4,top);p(5,10,2,1,sk);p(3,10,1,1,'#fff4');p(4,12,4,1,'#0002');p(4,14,4,1,top);p(5,15,2,1,top)}}}
   else if(o==='bikini'){p(3,9,6,6,sk);p(3,10,2,2,top);p(7,10,2,2,top);p(5,10,2,1,top);p(4,14,4,1,top);p(5,15,2,1,top);p(3,13,1,1,top);p(8,13,1,1,top)}
   else if(o==='polo'){p(2,9,8,5,top);p(4,9,4,1,'#fff');p(6,10,1,2,'#fff');p(2,14,8,3,bot);p(2,15,1,1,'#0003');p(9,15,1,1,'#0003');p(2,14,8,1,'#3a2a1a')}
   else if(o==='guard'){p(2,9,8,7,top);p(7,10,2,1,'#ffe066');p(2,14,8,1,'#000')}
@@ -484,11 +489,11 @@ function drawChar(ch,x,y,now){
   if(ch.apron){p(3,10,6,6,ch.apronC||'#fff4f8');p(3,10,6,1,ch.apronC?'#5fae55':'#ffd1e6')}
   if(ch.stain){p(4,11,3,2,'#6b3a1f');p(6,12,2,2,'#5a2e16');p(5,14,1,1,'#6b3a1f')}
   if(ch.pocket){p(2,15,2,2,'#8a7a4a');p(8,15,2,2,'#8a7a4a')}
-  const sw=ch.moving&&!sit?(f?1:-1):0,bare=['bikini','sportbra','tank'].includes(o),arm=bare?sk:o==='hippie'?TIEDYE[1]:top,armLen=bare?0:o==='polo'?2:4;
+  const sw=ch.moving&&!sit?(f?1:-1):0,bare=['bikini','sportbra','tank','thong','onepiece'].includes(o),arm=bare?sk:o==='hippie'?TIEDYE[1]:top,armLen=bare?0:o==='polo'?2:4;
   if(armLen){p(1,10+sw,1,armLen,arm);p(10,10-sw,1,armLen,arm)}
   p(1,10+sw+armLen,1,5-armLen,sk);p(10,10-sw+armLen,1,5-armLen,sk);
   if(o==='track'){p(1,10+sw,1,1,'#fff');p(10,10-sw,1,1,'#fff')}
-  if(o==='bikini'){p(11,10-sw,2,3,'#ff4d6d');p(12,8-sw,1,2,'#fff')}
+  if(o==='bikini'||ch.drink){p(11,10-sw,2,3,'#ff4d6d');p(12,8-sw,1,2,'#fff')}
   if(ch.phone){p(10,3,2,5,'#222');p(10,4,1,2,'#7ff3ff');p(10,8,1,3,sk)}
   if(ch.clip){p(10,9,4,5,'#a8703f');p(11,10,2,3,'#fff');p(11,11,2,1,'#999')}
   if(ch.joint){p(11,12,3,1,'#fff');p(14,12,1,1,Math.floor(now*6)%2?'#ff7a1a':'#ffd23f')}
@@ -522,7 +527,7 @@ function drawChar(ch,x,y,now){
   if(ch.stink){ctx.globalAlpha=.85;for(let k=0;k<3;k++){const ph=(now*5+k*2.7)%8;p([-2,5,12][k]+Math.round(Math.sin(now*4+k*2)),-1-ph,1,2,'#8fbf4a')}}
   ctx.globalAlpha=1;
 }
-function makeGuest(type){
+function makeGuest(type,plain){
   const c={type,x:DOOR.spot.x,y:DOOR.spot.y-4,alpha:0,face:'d',skin:rnd(SKIN),hair:rnd(HAIR),state:'enter',pat:1,patMax:20,moving:true,seed:Math.random()*9,path:[]};
   if(type==='normal'||type==='club'){c.outfit=Math.random()<.55?'dress':'skirt';c.top=c.outfit==='dress'?rnd(DRESS):rnd(TOPS);c.bottom=rnd(DRESS);c.style=rnd(['long','short','bun','pony','long']);c.shoe=rnd(['#5a2a3a','#2b2233','#f2f2f2','#c43d3d'])}
   else if(type==='suit'){c.outfit='suit';c.top=rnd(['#2d2f3a','#3a2a4a','#1f2a3a']);c.bottom=c.top;c.style=rnd(['bun','short']);c.hair=rnd(['#1c1c28','#2d1b14','#7a3b1f'])}
@@ -541,7 +546,13 @@ function makeGuest(type){
   else if(type==='suitman'){c.outfit='suit';c.top='#5a5f6a';c.bottom='#5a5f6a';c.style='short';c.hair='#6b4a2a';c.skin=rnd(['#f6c9a8','#e8b08a'])}
   else if(type==='lawyer'){c.outfit='suit';c.top='#1f2a4a';c.bottom='#1f2a4a';c.style='bun';c.hair='#1c1c28';c.glasses=true;c.brief=true}
   else if(type==='admirer'){Object.assign(c,S.admirer||{outfit:'dress',top:'#ff8fc7',style:'long'});c.blush=true}
+  if(!plain&&S.loc==='bahamas'&&type!=='therapist')swimwear(c);
   return c}
+const SWIM=['#ff4f9a','#ffe066','#45d1c7','#ff7a1a','#b48cff','#ff4d6d','#1c1c28','#f2f2f2','#4c7fd9','#5fd16b','#ff8fc7'];
+function swimwear(c){const t=c.type;c.outfit=Math.random()<.5?'thong':'onepiece';
+  c.top=t==='ghost'?'#e8f0ff':t==='hippie'?rnd(TIEDYE):(t==='suit'||t==='lawyer'||t==='inspector'||t==='ex')?rnd(['#1c1c28','#2d2f3a','#3a2a4a','#f2f2f2']):rnd(SWIM);
+  c.bottom=c.top;c.pat=1;c.apron=false;c.shoe=t==='ghost'?'#e8f0ff':rnd(['#ffe066','#ff4f9a','#45d1c7','#f2f2f2']);
+  if(t==='drunk'){c.drink=true;c.shades=true}}
 const NAMES={lawyer:'Lawyer',normal:'Guest',suit:'Businesswoman',drunk:'Tipsy beachgoer',polo:'A man?!',hippie:'Hippie',visitor:'Your admirer',admirer:'Your admirer',influencer:'Influencer',laptop:'Laptop squatter',sniffer:'Book sniffer',mom:'Mom group',ex:'Your ex',ghost:'Ghost',inspector:'Health inspector',club:'Book club',rival:'Basic Bean owner',therapist:'Your therapist',suitman:'A gentleman?'};
 
 /* ---------- bubbles & litter ---------- */
@@ -1028,7 +1039,7 @@ const ICON={
   bahamas:()=>{R(0,14,16,8,'#2f86d6');R(0,18,16,4,'#f2d9a0');R(7,4,2,12,'#8a5a3a');R(3,3,10,2,'#4f9a4a');R(2,5,3,2,'#4f9a4a');R(11,5,3,2,'#4f9a4a');R(12,1,3,3,'#ffe066')},
   cops:()=>{R(4,3,8,14,'#c4182c');R(3,4,10,3,'#e0283c');R(5,9,6,5,'#8a0d20');R(7,17,1,5,'#2a1a2a')},
   shot:()=>{R(3,8,10,3,'#3a3a44');R(3,11,3,5,'#3a3a44');R(13,8,1,1,'#ffe066');R(14,7,2,1,'#ffe066');R(14,10,2,1,'#ffe066')},
-  mellow:()=>{const c=makeGuest('suit');c.face='d';c.moving=false;drawChar(c,8,24,0);R(2,3,2,2,'#8fd47a');R(12,1,2,2,'#8fd47a');R(13,6,1,1,'#8fd47a')},
+  mellow:()=>{const c=makeGuest('suit',true);c.face='d';c.moving=false;drawChar(c,8,24,0);R(2,3,2,2,'#8fd47a');R(12,1,2,2,'#8fd47a');R(13,6,1,1,'#8fd47a')},
   high:()=>{R(7,4,2,16,'#5fae55');R(3,7,4,2,'#5fae55');R(9,7,4,2,'#5fae55');R(2,11,5,2,'#5fae55');R(9,11,5,2,'#5fae55');R(5,15,2,2,'#5fae55');R(9,15,2,2,'#5fae55')},
   meltdown:()=>{R(3,5,10,10,'#f6c9a8');R(5,7,2,2,'#fff');R(9,7,2,2,'#fff');R(6,10,4,4,'#2a1a2a');R(1,3,1,3,'#ff4d4d');R(14,3,1,3,'#ff4d4d')},
   brawl:()=>{R(2,4,5,6,'#d94c6e');R(9,8,5,6,'#4c7fd9');R(4,14,6,5,'#e6b84a');R(2,4,1,6,'#fff6');R(13,2,1,3,'#fff')},
@@ -1045,7 +1056,7 @@ const ICON={
   romance:()=>{heartIco(4,4,'#ff4f9a');R(3,13,10,7,'#fff4f8');R(3,13,10,1,'#ffd1e6');mtext('HR',8,15,'#e0283c',true,false)},
   lawsuit:()=>{R(3,5,9,4,'#7a4a30');R(3,5,9,1,'#a0603a');R(7,9,2,9,'#5a3a2a');R(2,20,12,3,'#4a2a1c');R(2,20,12,1,'#7a4a30')},
   exam:()=>{R(3,6,10,13,'#4c7fd9');R(4,7,8,11,'#f2f2f2');mtext('A+',8,10,'#e0283c',true,false)}};
-function drawSticker(s){if(s.g){const c=makeGuest(s.k==='journo'?'normal':s.k);c.face='d';c.moving=false;c.alpha=s.k==='ghost'?.75:1;if(s.k==='journo'){c.glasses=true;c.clip=true}drawChar(c,8,24,0)}else ICON[s.k]()}
+function drawSticker(s){if(s.g){const c=makeGuest(s.k==='journo'?'normal':s.k,true);c.face='d';c.moving=false;c.alpha=s.k==='ghost'?.75:1;if(s.k==='journo'){c.glasses=true;c.clip=true}drawChar(c,8,24,0)}else ICON[s.k]()}
 function albumPanel(back){
   const got=STICKERS.filter(s=>S.album[s.k]).length;
   openPanel('<div class="hdr"><h2>Sticker album</h2><button id="aback" class="alt">Back</button></div><div class="t">'+got+' of '+STICKERS.length+' collected. Meet new guests and survive new disasters to fill your album.</div><div class="grid stk">'+
