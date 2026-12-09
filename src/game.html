@@ -126,7 +126,7 @@ addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeo
 
 /* ---------- audio ---------- */
 let ac=null,muted=false;
-function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state!=='running')ac.resume().catch(()=>{});return ac}
+function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&!ac._w){ac._w=1;ac.onstatechange=()=>{if(ac.state==='interrupted')ac.resume().catch(()=>{})}}if(ac&&ac.state!=='running')ac.resume().catch(()=>{});return ac}
 /* iPhone/iPad: play through the silent switch and unlock audio on the first touch */
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 let silentEl=null,unlocked=false;
@@ -1357,7 +1357,9 @@ function titlePanel(){
   phase='title';showLock(false);const sv=load();if(sv){const k=S;S=sv;bg=mkBg();buildGrid();S=k}
   openPanel('<h2>Manic Girlie Rush</h2>'+(sv&&sv.name?'<div style="color:#ffe066">'+esc(sv.name)+'\'s Books &amp; Brews</div>':'')+'<div class="t">Run your bookstore cafe. Serve drinks and treats, sell books, deal with difficult guests, clean up at closing and save up for upgrades.</div>'+
    (sv?'<button id="cont">Continue: day '+sv.day+(sv.mid?' (in progress)':'')+', $'+Math.floor(sv.coins)+'</button><button id="newg" class="warn">New game</button>':'<button id="newg">Open the cafe</button>')+'<div class="row" style="justify-content:flex-start"><button id="wardT" class="alt">Wardrobe</button><button id="albT" class="alt">Sticker album</button><button id="achT" class="alt">Achievements</button></div>'+
-   '<div class="t">Tap a guest to take her order or kick her out. Tap the counter to make orders, litter to clean it and shelves to restock books.</div>');
+   '<div class="t">Tap a guest to take her order or kick her out. Tap the counter to make orders, litter to clean it and shelves to restock books.</div><div class="row" style="justify-content:flex-start"><button id="sndT" class="alt">Test sound</button><span id="sndI" class="t" style="font-size:.7em"></span></div>');
+  document.getElementById('sndT').onclick=()=>{muted=false;muteBtn.textContent='Sound on';unlockAudio();sfx.bell();tone(523,.25,'square',.25,.15);tone(784,.35,'square',.25,.4);
+    const info=()=>{const el=document.getElementById('sndI');if(el)el.textContent='v12 · '+(ac?ac.state+' '+ac.sampleRate:'no audio')+' · session '+(navigator.audioSession?navigator.audioSession.type:'n/a')+' · bg '+(silentEl?(silentEl.paused?'paused':'playing'):'none')};info();setTimeout(info,800)};
   const c=document.getElementById('cont');if(c)c.onclick=()=>{S=sv;audio();if(!S.name)namePanel(()=>{save();startDay()});else startDay()};
   document.getElementById('albT').onclick=()=>{S=sv||fresh();albumPanel(titlePanel)};document.getElementById('achT').onclick=()=>{S=sv||fresh();achPanel(titlePanel)};
   document.getElementById('wardT').onclick=()=>{if(sv)S=sv;wardrobePanel(titlePanel)};
