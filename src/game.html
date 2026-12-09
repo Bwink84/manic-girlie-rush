@@ -722,7 +722,6 @@ function updateGuest(c,dt,drain){
       else if(c.type==='rival'){c.state='prowl';c.timer=3}
       else if(c.type==='inspector'){c.state='inspect';c.timer=2.5}
       else if(c.type==='lawyer'){c.state='served';c.face=c.x>G.me.x?'l':'r';c.say={s:"YOU'VE BEEN SERVED.",t:2.5};sfx.no();setTimeout(()=>lawsuitPanel(c),1200)}
-      else if(c.follow){c.state='momwait';c.sitting=true;c.face=c.seat.face;c.pat=1}
       else if(c.intent==='cafe'){c.state='want';c.sitting=true;c.face=c.seat.face;c.pat=1;c.patMax=(c.type==='suit'?11:c.type==='club'?26:20)*(S.up.comfy?1.3:1)*patMul(c);greet(c);
         if(c.type==='suitman'){c.reveal=8+Math.random()*7;c.say={s:'GOOD DAY, LADIES.',t:2}}}
       else{c.state='browse';c.face=c.spot.face;c.timer=c.type==='sniffer'?(c.timer||4):5+Math.random()*5}}}
@@ -800,7 +799,7 @@ function updateGuard(dt){
 /* ---------- expansion: lines ---------- */
 const STAIN_JABS=['NICE STAIN.','DID YOU DRESS IN THE DARK?','IS THAT COFFEE ON YOU?','CHARMING STAIN.'];
 const MOON_LINES=['AWOOO!','I CAN SEE SOUNDS.','THE MOON IS WATCHING.','MY TEETH FEEL LONG.','WHY IS EVERYTHING PURPLE?','I WANT TO HOWL.'];
-const MOM_LINES=['MY KID IS GIFTED.','IS THIS ORGANIC?','WE ARE SHARING ONE.','MY KID READS AT AGE 3.','DO YOU HAVE OAT MILK?','I NEED A WINE.','I AM SO TIRED.'];
+const MOM_LINES=['MY KID IS GIFTED.','IS THIS ORGANIC?','IS THIS DECAF?','MY KID READS AT AGE 3.','DO YOU HAVE OAT MILK?','I NEED A WINE.','I AM SO TIRED.'];
 const CLUB_LINES=['THE ENDING WAS PERFECT!','TRASH!','THE TWIST WAS OBVIOUS!','I CRIED FOR DAYS!','DID ANYONE FINISH IT?','THE AUTHOR IS A GENIUS!','IT WAS TOO LONG!','CHAPTER 3 WAS ART!'];
 const EX_LINES=['YOU LOOK... BUSY.','CUTE LITTLE HOBBY.','STILL DOING THIS, HUH?','I SEE YOU KEPT THE APRON.','MY NEW PARTNER COOKS.','WOW. JUST WOW.'];
 const LAPTOP_LINES=['ONE MORE EMAIL.','WHAT IS THE WIFI?','CAN YOU HEAR ME NOW?','JUST CIRCLING BACK...','LET ME SHARE MY SCREEN.','YOU ARE ON MUTE.'];
@@ -850,7 +849,7 @@ function extraUpdate(dt){
   if(phase==='chores'&&G.ghostT>0){G.ghostT-=dt;if(G.ghostT<=0)spawnGhost()}
 }
 function meltdown(){closePop();G.melt=true;G.q=[];G.prep=null;G.busy=null;goDo(20,63,{type:'scream'},true);float(G.me.x,G.me.y-30,'STRESS OVERLOAD!','#ff4d4d')}
-function serveTo(c){combo(c);artTip(c);c.state='eat';c.timer=5+Math.random()*3;sfx.serve();c.say={s:c.type==='suit'?'FINALLY.':c.type==='ex'?'...THANKS, I GUESS.':c.type==='mom'?'WE WILL SHARE!':'YUM!',t:1.4};STRESS(-2)}
+function serveTo(c){combo(c);artTip(c);c.state='eat';c.timer=5+Math.random()*3;sfx.serve();c.say={s:c.type==='suit'?'FINALLY.':c.type==='ex'?'...THANKS, I GUESS.':c.type==='mom'?'FINALLY, ME TIME!':'YUM!',t:1.4};STRESS(-2)}
 function exposeSuitman(c){c.bottom='#b8a06a';c.pocket=true;c.sitting=false;if(c.seat){c.seat.c=null;c.seat=null}c.y+=4;c.state='freeze';c.face='d';G.event={c,phase:'freeze',t:0};closePop();float(c.x,c.y-34,'CARGO SHORTS?!','#ff9f6b');c.say={s:'...OOPS.',t:1}}
 function spawnMoms(){
   if(![0,1,2,3].every(i=>!SEATS[i].c))return;G.momDone=true;const ms=[];
@@ -1293,8 +1292,8 @@ function doOp(op,c){
     else if(op==='home'){c.say={s:'OH... GOODNIGHT THEN.',t:2.4};c.state='visit2';leave(c,'self')}
     else if(op==='back'){c.state='toBack';c.say={s:'LEAD THE WAY...',t:1.8};c.path=path(c.x,c.y,BACK.x,BACK.y);me.path=path(me.x,me.y,BACK.x+6,BACK.y);me.act=null;G.q=[];G.pendingBack=c}
     return}
-  if(op==='order'&&c.state==='want'){const m0=menuItems(),dr=m0.filter(k=>DRINKS.includes(k)),m=G.theme==='heat'&&dr.length?dr:m0;c.item=G.moon?'moon':c.student&&Math.random()<.6?'coffee':c.type==='laptop'?'tea':c.type==='mom'?'coffee':(c.type==='suit'||c.type==='therapist')?m.reduce((a,b)=>MENU[b].p>MENU[a].p?b:a):rnd(m);c.state='ordered';c.orderedAt=G.t;c.pat=Math.min(1,c.pat+.5);c.patMax=(c.type==='suit'?17:c.type==='club'?36:30)*(S.up.comfy?1.3:1)*patMul(c);sfx.order();
-    if(c.type==='mom')c.say={s:'ONE COFFEE. WE WILL SHARE.',t:2.2};if(c.type==='laptop')c.say={s:'JUST A TEA. AND THE WIFI.',t:2.2}}
+  if(op==='order'&&c.state==='want'){const m0=menuItems(),dr=m0.filter(k=>DRINKS.includes(k)),m=G.theme==='heat'&&dr.length?dr:m0;c.item=G.moon?'moon':c.student&&Math.random()<.6?'coffee':c.type==='laptop'?'tea':c.type==='mom'?rnd(dr.length?dr:m0):(c.type==='suit'||c.type==='therapist')?m.reduce((a,b)=>MENU[b].p>MENU[a].p?b:a):rnd(m);c.state='ordered';c.orderedAt=G.t;c.pat=Math.min(1,c.pat+.5);c.patMax=(c.type==='suit'?17:c.type==='club'?36:30)*(S.up.comfy?1.3:1)*patMul(c);sfx.order();
+    if(c.type==='mom')c.say={s:rnd(['EXTRA HOT, PLEASE.','OAT MILK, IF YOU HAVE IT.','MAKE IT A LARGE.','I DESERVE THIS.']),t:2.2};if(c.type==='laptop')c.say={s:'JUST A TEA. AND THE WIFI.',t:2.2}}
   else if(op==='serve'&&c.state==='ordered'&&me.high>0&&me.tray.some(t=>t!==c.item)&&Math.random()<.35){
     const w=me.tray.find(t=>t!==c.item);c.say={s:'THIS IS NOT MINE!',t:1.8};c.pat=Math.max(.05,c.pat-.2);float(me.x,me.y-28,'WRONG '+MENU[w].n+'!','#8fd47a');sfx.no()}
   else if(op==='serve'&&c.state==='ordered'){const i=me.tray.indexOf(c.item);if(i>=0){me.tray.splice(i,1);
