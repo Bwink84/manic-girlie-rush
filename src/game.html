@@ -1319,7 +1319,7 @@ function doOp(op,c){
     else float(me.x,me.y-28,'NEED '+(c.item==='moon'?'MOON LATTE':MENU[c.item].n),'#fff')}
   else if(op==='ring'&&c.state==='pay'){pay(c,BOOK.p,Math.random()<.4?1:0);G.log.books++;combo(c);S.cnt.books=(S.cnt.books||0)+1;if(S.cnt.books>=50)achieve('bookworm');leave(c,'paid')}
   else if(op==='kick'){
-    const refuse={normal:.1,suit:.6,drunk:.8,polo:0,hippie:c.joint?.35:.3,laptop:.5,ex:.4,inspector:1,lawyer:1,rival:.3,admirer:.6,mom:.4,club:.2,influencer:.3,therapist:.1,sniffer:.1,suitman:0}[c.type]||0;
+    const refuse={normal:.1,suit:.6,drunk:0,polo:0,hippie:c.joint?.35:.3,laptop:.5,ex:.4,inspector:1,lawyer:1,rival:.3,admirer:.6,mom:.4,club:.2,influencer:.3,therapist:.1,sniffer:.1,suitman:0}[c.type]||0;
     if(!G.tut&&Math.random()<refuse){c.refused=true;c.say={s:rnd(REFUSE[c.type]||['NO!']),t:1.8};sfx.no();STRESS(4);
       if(c.type==='suit')c.pat=Math.max(.05,c.pat-.15)}
     else{c.say={s:BYE[c.type]||'HMPH!',t:1.4};if(c.type!=='normal')float(c.x,c.y-30,'BYE!','#9ff0e6');leave(c,'kicked');
