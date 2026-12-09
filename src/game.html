@@ -71,6 +71,7 @@ p.help{margin:0;font-size:10px;opacity:.8;text-align:center;max-width:62ch}
 .paper .cols p{margin:0 0 .45em;font-size:.92em;line-height:1.4}.paper .sig{font-style:italic;text-align:right}
 @media(max-width:560px){.paper .story,.paper .cols{grid-template-columns:1fr}.paper .body{column-count:1}}
 #skip{position:absolute;right:calc(var(--u)*2);top:calc(var(--u)*2);display:none;padding:calc(var(--u)*1.5) calc(var(--u)*3);font-size:.8em;opacity:.85}
+.xbtn{min-width:44px;min-height:44px;font-size:2em;font-weight:700;line-height:1;padding:0 calc(var(--u)*3)}
 .hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:calc(var(--u)*-5);margin:calc(var(--u)*-5) calc(var(--u)*-5) 0;padding:calc(var(--u)*4) calc(var(--u)*5);background:#2a1430;z-index:2}
 #panel .stack2{display:flex;flex-direction:column;gap:calc(var(--u)*3);max-width:calc(var(--u)*150);width:100%;align-self:center}
 #panel input{font:inherit;font-size:1.1em;padding:calc(var(--u)*3);border-radius:calc(var(--u)*2);border:calc(var(--u)*.8) solid var(--pink);background:#1a0d1f;color:#ffe6f2;width:100%}
@@ -1469,7 +1470,7 @@ function shopPanel(){
   const onShelf=shelves().reduce((a,s)=>a+S.shelves[s.i],0),bookCost=BOOK.c*BOOK.pack;
   const books='<div class="card"><div class="n">Books <span class="money">sell $'+BOOK.p+'</span></div><div class="d">In storage: '+S.stock.books+', on shelves: '+onShelf+'</div><button data-buy="books" '+(S.coins<bookCost?'disabled':'')+'>+'+BOOK.pack+' for $'+bookCost+'</button></div>';
   const ups=UPS.filter(u=>(!u.req||S.up[u.req])&&(!u.stat||S.stats[u.stat])).map(u=>'<div class="card"><div class="n">'+u.n+'</div><div class="d">'+u.d+'</div><button class="alt" data-up="'+u.id+'" '+(S.up[u.id]||S.coins<u.p?'disabled':'')+'>'+(S.up[u.id]?'Owned':'$'+u.p)+'</button></div>').join('');
-  openPanel('<h2>Supply shop</h2><div class="line"><span>Cash</span><span class="money">$'+Math.floor(S.coins)+'</span></div><div class="line"><span>Reputation</span><span>'+S.rep+'/100</span></div>'+
+  openPanel('<div class="hdr"><h2>Supply shop</h2><button id="shopX" class="alt xbtn" aria-label="Close the shop and open the cafe">&#x2715;</button></div><div class="line"><span>Cash</span><span class="money">$'+Math.floor(S.coins)+'</span></div><div class="line"><span>Reputation</span><span>'+S.rep+'/100</span></div>'+
     '<h3>Restock supplies</h3><div class="grid">'+sup+books+'</div><h3>Upgrades</h3><div class="grid">'+ups+'</div><h3>Staff</h3><div class="grid">'+staffCards()+'</div><h3>Decorations</h3><div class="grid">'+DECOR.map(d=>'<div class="card"><div class="n">'+d.n+'</div><div class="d">'+d.d+'</div><button class="alt" data-dec="'+d.id+'" '+(S.decor.owned[d.id]||S.coins<d.p?'disabled':'')+'>'+(S.decor.owned[d.id]?'Owned':'$'+d.p)+'</button></div>').join('')+'</div><div class="t">New books go into storage. Tap a shelf during the day or at closing to restock it.</div><div class="row"><button id="ward" class="alt">Wardrobe</button><button id="deco" class="alt">Decorate</button><button id="albS" class="alt">Stickers</button><button id="achS" class="alt">Achievements</button><button id="open">Open day '+S.day+'</button></div>');
   panel.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const d=DECOR.find(x=>x.id===b.dataset.dec);if(S.coins<d.p||S.decor.owned[d.id])return;S.coins-=d.p;S.decor.owned[d.id]=1;if(d.wall)S.decor.wall=d.wall;else S.decor.on[d.id]=1;decorChanged();sfx.coin();save();shopPanel();panel.scrollTop=st});
   bindStaffCards(0);
@@ -1478,6 +1479,7 @@ function shopPanel(){
   panel.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const k=b.dataset.buy,cost=k==='books'?bookCost:Math.round(MENU[k].c*PACK);if(S.coins<cost)return;S.coins-=cost;S.stock[k]+=k==='books'?BOOK.pack:PACK;sfx.buy();save();shopPanel();panel.scrollTop=st});
   panel.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const u=UPS.find(u=>u.id===b.dataset.up);if(S.coins<u.p||S.up[u.id])return;S.coins-=u.p;S.up[u.id]=true;if(u.id==='cat'){achieve('catlady');sticker('cat')}if(u.id.startsWith('shelf'))S.shelves[u.id==='shelf5'?4:5]=0;sfx.coin();save();shopPanel();panel.scrollTop=st});
   document.getElementById('open').onclick=()=>{save();startDay()};
+  document.getElementById('shopX').onclick=()=>{save();startDay()};
   document.getElementById('ward').onclick=()=>wardrobePanel(shopPanel);
 }
 
