@@ -108,7 +108,7 @@ body.fs canvas,body.fs #ui{border-radius:0}
   </div>
 </div></div>
 <div class="row"><button id="fs">Full screen</button></div>
-<p class="help">Tap guests for options. Tap the counter to make orders, litter to clean it, shelves to restock. Tap the espresso machine for a caffeine boost.</p>
+<p class="help">Tap guests for options. Tap the counter to make orders, litter to clean it, shelves to restock. Tap the espresso machine for a caffeine boost. During chores, drag furniture to rearrange it.</p>
 <script>
 {
 const W=320,H=180,T=8,COLS=40,ROWS=23;
@@ -325,7 +325,7 @@ const UPS=[
   {id:'security',n:'Hire security',d:'A guard who escorts out guests who refuse to leave. $'+WAGE+' a day.',p:150},
   {id:'comfy',n:'Comfy cushions',d:'Seated guests wait 30% longer.',p:200},
   {id:'sign',n:'Sidewalk sign',d:'More guests walk in each day.',p:120},
-  {id:'karaoke',n:'Karaoke machine',d:'Karaoke night every 7th day. Drunks love it, businesswomen do not.',p:260},
+  {id:'karaoke',n:'Karaoke machine',d:'Karaoke night once a week. Drunks love it, businesswomen do not.',p:260},
   {id:'takeout',n:'Takeout window',d:'A drive-thru hatch in the wall. Takeout orders come through it all day, and they never take a seat.',p:300},
   {id:'qr',n:'QR menus + tap-to-pay',d:'Contactless ordering. Seated guests order from their phones, book buyers pay themselves at the POS, and tip screens mean bigger tips.',p:280},
   {id:'cat',n:'Adopt the cat',d:'The stray stays for good. Waiting guests near her stay calm.',p:150,stat:'cat'}
@@ -628,10 +628,19 @@ const RIV=()=>S.loc==='bahamas'?{shop:'COCO LOCO',Shop:'Coco Loco'}:{shop:'BASIC
 const NAMES={lawyer:'Lawyer',normal:'Guest',suit:'Businesswoman',drunk:'Tipsy beachgoer',polo:'A man?!',hippie:'Hippie',visitor:'Your admirer',admirer:'Your admirer',influencer:'Influencer',laptop:'Laptop squatter',sniffer:'Book sniffer',mom:'Mom group',ex:'Your ex',ghost:'Ghost',inspector:'Health inspector',club:'Book club',rival:'Basic Bean owner',therapist:'Your therapist',suitman:'A gentleman?'};
 
 /* ---------- bubbles & litter ---------- */
-function bubble(x,y,draw,pat){x=Math.round(x)-6;y=Math.round(y);R(x,y,12,11,'#2a1a2a');R(x+1,y+1,10,9,'#fff');R(x+5,y+11,2,2,'#2a1a2a');R(x+5,y+10,2,1,'#fff');draw(x+2,y+1);
+function bubble(x,y,draw,pat){x=Math.round(x)-6;y=Math.round(y);{const d=BUB.find(b=>b.dog&&x<b.x+b.w&&b.x<x+12&&y<b.y+b.h&&b.y<y+13);if(d)y=d.y-14}BUB.push({x,y,w:12,h:13});R(x,y,12,11,'#2a1a2a');R(x+1,y+1,10,9,'#fff');R(x+5,y+11,2,2,'#2a1a2a');R(x+5,y+10,2,1,'#fff');draw(x+2,y+1);
   if(pat!=null){R(x,y-3,12,2,'#2a1a2a');R(x,y-3,Math.max(1,Math.round(12*pat)),2,pat>.5?'#5fd16b':pat>.25?'#ffd23f':'#ff4d4d')}}
 let VW=320;
-function tbubble(x,y,s,col){const w=s.length*4+3,cx=x;x=clamp(Math.round(x-w/2),1,VW-w-1);y=Math.round(y);R(x,y,w,9,'#2a1a2a');R(x+1,y+1,w-2,7,'#fff');R(clamp(Math.round(cx)-1,x+1,x+w-3),y+9,2,2,'#2a1a2a');mtext(s,x+2,y+2,col,false,false)}
+/* speech bubbles dodge each other: each frame remembers where bubbles went, and a new one slides up (or sideways) to a free spot */
+const BUB=[];const dogZone=(x,y)=>{if(!BUB.some(b=>b.dog&&b.x===x-10&&b.y===y-19))BUB.push({x:x-10,y:y-19,w:22,h:21,dog:true})};const bubHit=(x,y,w)=>BUB.some(b=>x<b.x+b.w+1&&b.x<x+w+1&&y<b.y+(b.h||11)&&b.y<y+11);
+function tbubble(x,y,s,col){const w=s.length*4+3,cx=Math.round(x),x0=clamp(Math.round(x-w/2),1,VW-w-1),y0=Math.round(y);let bx=x0,by=y0;
+  if(bubHit(bx,by,w)){let found=false;for(let i=1;i<=8&&!found;i++){const ty=y0-i*11;if(ty>=1&&!bubHit(x0,ty,w)){by=ty;found=true}}
+    for(let i=1;i<=6&&!found;i++)for(const sg of[1,-1]){const tx=clamp(x0+sg*i*Math.ceil(w/2+2),1,VW-w-1);if(!bubHit(tx,y0,w)){bx=tx;found=true;break}}
+    if(!found){const d=BUB.find(b=>b.dog&&bx<b.x+b.w+1&&b.x<bx+w+1&&by<b.y+b.h&&b.y<by+11);if(d)by=d.y-12>=1?d.y-12:d.y+d.h+1}}
+  BUB.push({x:bx,y:by,w,h:11});
+  R(bx,by,w,9,'#2a1a2a');R(bx+1,by+1,w-2,7,'#fff');const tx=clamp(cx-1,bx+1,bx+w-3);R(tx,by+9,2,2,'#2a1a2a');
+  if(by<y0){const lx=clamp(cx,bx+1,bx+w-2);if(!BUB.some(b=>b.dog&&lx>=b.x&&lx<b.x+b.w&&by+11<b.y+b.h&&b.y<y0))R(lx,by+11,1,y0-by,'#2a1a2a88')}else if(bx!==x0)R(Math.min(tx,cx),y0+10,Math.abs(cx-tx)+1,1,'#2a1a2a88');
+  mtext(s,bx+2,by+2,col,false,false)}
 const exclaim=(x,y)=>{R(x+3,y,2,5,'#ff3f8e');R(x+3,y+6,2,2,'#ff3f8e')};
 const angryIco=(x,y)=>{R(x+1,y+1,2,2,'#e0283c');R(x+5,y+1,2,2,'#e0283c');R(x+3,y+3,2,2,'#e0283c');R(x+1,y+5,2,2,'#e0283c');R(x+5,y+5,2,2,'#e0283c')};
 const heartIco=(x,y,c)=>{R(x+1,y,2,1,c);R(x+4,y,2,1,c);R(x,y+1,7,2,c);R(x+1,y+3,5,1,c);R(x+2,y+4,3,1,c);R(x+3,y+5,1,1,c)};
@@ -699,7 +708,7 @@ function spawn(){
   if(type==='mom')return spawnMoms();
   const c=makeGuest(type);G.log['t_'+type]=1;if(type==='polo'){S.stats.polo=1;S.stats.poloCount=(S.stats.poloCount||0)+1}
   if(type==='ex'){G.exDone=true;G.ex=c;G.exQuiet=3.5;S.stats.ex=1;G.banner={s:'OH NO. YOUR EX.',t:2.5};STRESS(15);sfx.no()}
-  if(type==='suitman')G.smDone=true;if(type==='therapist')G.thDone=true;sticker(type);if(myst)c.mystery=true;if(type==='normal'&&G.theme==='exam'){c.student=true;if(Math.random()<.5)c.glasses=true}
+  if(type==='suitman')G.smDone=true;if(type==='therapist')G.thDone=true;sticker(type==='rival'&&S.loc==='bahamas'?'rival2':type);if(myst)c.mystery=true;if(type==='normal'&&G.theme==='exam'){c.student=true;if(Math.random()<.5)c.glasses=true}
   if(type==='polo'){G.poloCount++;c.path=path(c.x,c.y+4,POLO_SPOT.x,POLO_SPOT.y)}
   else if(type==='drunk'){c.life=40+Math.random()*25;c.knock=4+Math.random()*3;c.pause=0}
   else if(type==='admirer'){c.life=50;G.admDone=true;const p=snap(G.me.x+14,G.me.y);c.path=path(c.x,c.y+4,p.x,p.y)}
@@ -1559,7 +1568,7 @@ function updateDog(dt){const d=G.dog,me=G.me;if(G.cops&&G.cops.fbi&&['pounce','g
   else if(d.pause>0)d.pause-=dt;else if(step(d,dt,42)){d.pause=1+Math.random()*3;const q=snap(30+Math.random()*250,70+Math.random()*95);d.path=path(d.x,d.y,q.x,q.y)}
   G.custs.forEach(c=>{if((c.state==='want'||c.state==='ordered'||c.state==='pay')&&Math.hypot(c.x-d.x,c.y-d.y)<30){c.pat=Math.min(1,c.pat+dt*.02);if(!c.say&&Math.random()<dt*.1)c.say={s:rnd(d.fed?['HI POPPY!','POPPY!!','GOOD GIRL, POPPY!','LOOK AT HER EARS!']:['PUPPY!','WHAT A GOOD DOG!','LOOK AT THOSE EARS!','HI CUTIE!']),t:1.5}}});
   if(!d.moving&&Math.random()<dt*.03){float(d.x,d.y-18,'WOOF!','#ffe6a8');bark()}}
-function drawDog(x,y,lr,now,mv,collar){x=Math.round(x);y=Math.round(y);const f=lr==='l'?-1:1,P=(dx,dy,w,h,c)=>R(f>0?x+dx:x-dx-w+1,y+dy,w,h,c);
+function drawDog(x,y,lr,now,mv,collar){x=Math.round(x);y=Math.round(y);dogZone(x,y);const f=lr==='l'?-1:1,P=(dx,dy,w,h,c)=>R(f>0?x+dx:x-dx-w+1,y+dy,w,h,c);
   const fu='#e8c07a',sh='#c99a52',li='#f6dca8',lg=mv?Math.floor(now*10)%2:0,wg=Math.sin(now*(mv?12:7))>0?1:0;
   R(x-7,y,15,1,'#0004');
   P(-5,-3,1,3-lg,sh);P(2,-3,1,3-(1-lg),sh);P(-3,-3,1,3-(1-lg),fu);P(4,-3,1,3-lg,fu);
@@ -1609,7 +1618,7 @@ function toast(s,col){TOASTS.push({s:s.toUpperCase(),t:3,col:col||'#ffe066'});to
 function drawToast(){const o=TOASTS[0],w=o.s.length*4+10,x=160-w/2;ctx.globalAlpha=Math.min(1,o.t*2);R(x,132,w,13,'#1a0d1fee');R(x,132,w,1,o.col);R(x,144,w,1,o.col);mtext(o.s,160,136,o.col,true);ctx.globalAlpha=1}
 
 /* stickers */
-const STICKERS=[['normal','Regular girlie',1],['suit','Businesswoman',1],['drunk','Tipsy beachgoer',1],['hippie','Hippie girlie',1],['polo','Cargo shorts man',1],['influencer','Influencer',1],['laptop','Laptop squatter',1],['sniffer','Book sniffer',1],['mom','Mom group',1],['ex','Your ex',1],['ghost','The ghost',1],['inspector','Health inspector',1],['club','Book club',1],['rival','Basic Bean owner',1],['therapist','Your therapist',1],['suitman','The gentleman?',1],['admirer','Your admirer',1],['journo','The critic',1],
+const STICKERS=[['normal','Regular girlie',1],['suit','Businesswoman',1],['drunk','Tipsy beachgoer',1],['hippie','Hippie girlie',1],['polo','Cargo shorts man',1],['influencer','Influencer',1],['laptop','Laptop squatter',1],['sniffer','Book sniffer',1],['mom','Mom group',1],['ex','Your ex',1],['ghost','The ghost',1],['inspector','Health inspector',1],['club','Book club',1],['rival','Basic Bean owner',1],['rival2','Coco Loco owner',1],['therapist','Your therapist',1],['suitman','The gentleman?',1],['admirer','Your admirer',1],['journo','The critic',1],
   ['cat','The cat'],['moon','Full moon'],['outage','Blackout'],['karaoke','Karaoke night'],['kiss','First kiss'],['back','The back room'],['high','Secondhand high'],['mellow','Chill businesswoman'],['cops','Called the cops'],['hulk','Hulked out'],['bahamas','Island life'],['party','Club night'],['hotbox','Hotbox night'],['dog','Island dog'],['bestie','Poppy'],['poppydt',"Poppy's drive-thru"],['landlord','The landlord'],['repair','Repair bill'],['box','Rock bottom'],['jail','Jailbird'],['acquit','Not guilty'],['busk','Street musician'],['hammock','Beach bum'],['coco','Coconut hustler'],['fbi','Good girl'],['town','Night on the town'],['biscuit','Biscuit'],['treasure','Buried treasure'],['marisol','Marisol'],['spy','The powder secret'],['torch','Marked territory'],['takeout','Takeout'],['qr','Contactless'],['fishing','Gone fishing'],['marlin','Big catch'],['boat','Rocked the boat'],['overboard','Overboard'],['shot','Took matters into her own hands'],['meltdown','Meltdown'],['brawl','Book brawl'],['therapy','Therapy'],['stain','Coffee stain'],['jitter','Jittery'],['combo','Girlboss combo'],['mystery','Mystery guest'],['gift','Morning gift'],['rain','Rainy day'],['heat','Heatwave'],['love',"Valentine's"],['exam','Exam week'],['staff','Your staff'],['romance','Office romance'],['lawsuit','The lawsuit']].map(a=>({k:a[0],n:a[1],g:a[2]}));
 function sticker(k){if(!S.album||S.album[k]||!STICKERS.some(s=>s.k===k))return;S.album[k]=1;const s=STICKERS.find(s=>s.k===k);toast('NEW STICKER: '+s.n,'#9ff0e6');if(Object.keys(S.album).length>=25)achieve('collector')}
 const ICON={
@@ -1813,7 +1822,7 @@ const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 const statHtml=c=>{fixStaff(c);return '<div class="d" style="font-size:.85em;line-height:1.35">'+Object.keys(STATN).map(k=>STATN[k]+' <span style="color:#ffd23f">'+stars(c.st[k])+'</span>').join('<br>')+'<br><span style="color:#ff9f9f">Flaw: '+FLAWS[c.flaw].n+'</span> <span style="opacity:.8">'+FLAWS[c.flaw].d+'</span></div>'};
 function staffCards(){
   return S.staff.map(s=>'<div class="card"><div class="n">'+esc(s.name)+' <span class="money">$'+s.wage+'/day</span></div><div class="d">'+TRAITS[s.trait].n+': '+TRAITS[s.trait].d+'</div>'+statHtml(s)+'<button class="warn" data-fire="'+s.id+'">Fire</button></div>').join('')+
-    (S.staff.length<2?'<div class="card"><div class="n">Hire a server</div><div class="d">Interview three candidates. Servers take orders, make them and serve them on their own. $'+HIRE_FEE+' to advertise, plus a daily wage.</div><button class="alt" id="hire" '+(S.coins<HIRE_FEE?'disabled':'')+'>Interview ($'+HIRE_FEE+')</button></div>':'')}
+    (S.staff.length<2?'<div class="card"><div class="n">Hire a server</div><div class="d">Interview three candidates. Servers take orders, make them and serve them on their own, but slowly. Their stats matter, and every hire has a flaw. $'+HIRE_FEE+' to advertise, plus a daily wage.</div><button class="alt" id="hire" '+(S.coins<HIRE_FEE?'disabled':'')+'>Interview ($'+HIRE_FEE+')</button></div>':'')}
 function bindStaffCards(st){
   panel.querySelectorAll('[data-fire]').forEach(b=>b.onclick=()=>{if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to fire';return}S.staff=S.staff.filter(x=>x.id!==b.dataset.fire);sfx.no();save();shopPanel();panel.scrollTop=st});
   const h=document.getElementById('hire');if(h)h.onclick=()=>{if(S.coins<HIRE_FEE)return;S.coins-=HIRE_FEE;save();interviewPanel([newCandidate(),newCandidate(),newCandidate()])}}
@@ -2204,7 +2213,7 @@ arrBtn.onclick=e=>{e.stopPropagation();arrangeToggle()};
 function openPanel(html){closePop();panel.className='';panel.innerHTML=html;panel.style.display='flex';panel.scrollTop=0;addX()}
 function addX(){if(panel.querySelector('#xclose,#shopX,#newg,#cont,#arrestP'))return;
   const b=document.createElement('button');b.className='alt xbtn';b.innerHTML='&#x2715;';b.setAttribute('aria-label','Close this menu');
-  b.onclick=e=>{e.stopPropagation();xAct()};const h=panel.querySelector('.hdr,.mast');if(h)h.appendChild(b);else{b.classList.add('px');panel.prepend(b)}}
+  b.onclick=e=>{e.stopPropagation();xAct()};const h=panel.querySelector('.hdr,.mast');if(h){h.appendChild(b);return}const h2=panel.querySelector(':scope > h2');if(h2){const d=document.createElement('div');d.className='hdr';h2.replaceWith(d);d.append(h2,b);return}b.classList.add('px');panel.prepend(b)}
 function xAct(){const t=panel.querySelector('#aback,#hback,#dback,#iback,#wback,#mres,#xc,#nx,#hStay');if(t){t.click();return}
   if(panel.querySelector('#nmok')){titlePanel();return}
   panel.className='';closePanel()}
@@ -2213,7 +2222,7 @@ function titlePanel(){
   phase='title';showLock(false);const sv=load();if(sv){const k=S;S=sv;bg=mkBg();buildGrid();S=k}
   openPanel('<h2>Manic Girlie Rush</h2>'+(sv&&sv.name?'<div style="color:#ffe066">'+esc(sv.name)+'\'s Books &amp; Brews</div>':'')+'<div class="t">Run your bookstore cafe. Serve drinks and treats, sell books, deal with difficult guests, clean up at closing and save up for upgrades.</div>'+
    (sv?'<button id="cont">Continue: day '+sv.day+(sv.mid?' (in progress)':'')+', $'+Math.floor(sv.coins)+'</button><button id="newg" class="warn">New game</button>':'<button id="newg">Open the cafe</button>')+'<div class="row" style="justify-content:flex-start"><button id="wardT" class="alt">Wardrobe</button><button id="albT" class="alt">Sticker album</button><button id="achT" class="alt">Achievements</button></div>'+
-   '<div class="t">Tap a guest to take her order or kick her out. Tap the counter to make orders, litter to clean it and shelves to restock books.</div><div class="row" style="justify-content:flex-start"><button id="sndT" class="alt">Test sound</button><span id="sndI" class="t" style="font-size:.7em"></span></div>');
+   '<div class="t">Tap a guest to take her order or kick her out. Tap the counter to make orders, litter to clean it and shelves to restock books. Rent is due every week, so keep some cash aside.</div><div class="row" style="justify-content:flex-start"><button id="sndT" class="alt">Test sound</button><span id="sndI" class="t" style="font-size:.7em"></span></div>');
   document.getElementById('sndT').onclick=()=>{muted=false;muteBtn.textContent='Sound on';unlockAudio();sfx.bell();tone(523,.25,'square',.25,.15);tone(784,.35,'square',.25,.4);
     const info=()=>{const el=document.getElementById('sndI');if(el)el.textContent='v12 · '+(ac?ac.state+' '+ac.sampleRate:'no audio')+' · session '+(navigator.audioSession?navigator.audioSession.type:'n/a')+' · bg '+(silentEl?(silentEl.paused?'paused':'playing'):'none')};info();setTimeout(info,800)};
   const c=document.getElementById('cont');if(c)c.onclick=()=>{S=sv;audio();if(!S.name)namePanel(()=>{save();startDay()});else startDay()};
@@ -2888,7 +2897,7 @@ const BAH_TXT='Start over with a beach cafe. You keep your cash (at least $200 t
 
 /* ---------- loop ---------- */
 let last=performance.now(),paused=false;
-function frame(n){const dt=Math.min(.05,(n-last)/1000);last=n;
+function frame(n){const dt=Math.min(.05,(n-last)/1000);last=n;BUB.length=0;if(G&&G.dog&&phase!=='cutscene')dogZone(Math.round(G.dog.x),Math.round(G.dog.y));if(phase==='cutscene'&&CUT&&CUT.kind==='town'&&CUT.dog)dogZone(Math.round(CUT.dog.x-CUT.cam),160);
   const live=G&&(phase==='day'||phase==='closing'||phase==='chores');menuB.style.display=live&&panel.style.display!=='flex'&&!G.edit?'block':'none';
   if(!paused&&live&&panel.style.display!=='flex')update(dt);
   if(phase==='cutscene'){if(!paused)CUT.t+=dt;CUT.dtLast=paused?0:dt;renderCut()}else render();musicUpdate();requestAnimationFrame(frame)}
