@@ -72,12 +72,14 @@ p.help{margin:0;font-size:10px;opacity:.8;text-align:center;max-width:62ch}
 @media(max-width:560px){.paper .story,.paper .cols{grid-template-columns:1fr}.paper .body{column-count:1}}
 #skip{position:absolute;right:calc(var(--u)*2);top:calc(var(--u)*2);display:none;padding:calc(var(--u)*1.5) calc(var(--u)*3);font-size:.8em;opacity:.85}
 .xbtn{min-width:44px;min-height:44px;font-size:2em;font-weight:700;line-height:1;padding:0 calc(var(--u)*3)}
+.hdr h2{margin-right:auto}.px{position:sticky;top:0;align-self:flex-end;margin-bottom:-52px;z-index:3;flex:none}
 .hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:calc(var(--u)*-5);margin:calc(var(--u)*-5) calc(var(--u)*-5) 0;padding:calc(var(--u)*4) calc(var(--u)*5);background:#2a1430;z-index:2}
 #panel .stack2{display:flex;flex-direction:column;gap:calc(var(--u)*3);max-width:calc(var(--u)*150);width:100%;align-self:center}
 #panel input{font:inherit;font-size:1.1em;padding:calc(var(--u)*3);border-radius:calc(var(--u)*2);border:calc(var(--u)*.8) solid var(--pink);background:#1a0d1f;color:#ffe6f2;width:100%}
 .grid.stk{grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*46),1fr))}
 .sw{width:calc(var(--u)*14);height:calc(var(--u)*14);padding:0;border-radius:50%;box-shadow:none}
 .sw.on{outline:3px solid #fff;outline-offset:2px}
+.chips button.sel{background:var(--pink);color:#2a1430;outline:2px solid #fff}
 .chips{display:flex;gap:calc(var(--u)*2.5);flex-wrap:wrap}
 body.fs{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);gap:0;background:#000}
 html,body{touch-action:manipulation;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
@@ -431,8 +433,9 @@ const WARD=[
   {id:'g-straw',g:'Gift finds',n:'Strawberry dress',k:'dress',top:'#ff6b81',lock:'gift'},
   {id:'g-sky',g:'Gift finds',n:'Sky blue skirt',k:'skirt',top:'#ffffff',bottom:'#7fc6e4',lock:'gift'},
   {id:'g-lav',g:'Gift finds',n:'Lavender tracksuit',k:'track',top:'#b48cff',bottom:'#b48cff',lock:'gift'}];
+const BOWC={'#e0283c':'#8a1020','#ff4fa3':'#a3125d','#ffffff':'#a89cb4','#2a1a2a':'#000000','#b48cff':'#6a3fc0','#7ff3d6':'#2f9c84','#ffe066':'#c49a1a','#4c7fd9':'#1f3f8a'};
 const HAIRC=['#ff6fae','#2d1b14','#7a3b1f','#f0c64a','#d8452f','#8f5bd6','#45b4c7','#f7f2e8'];
-function ownerBase(){const L=S.look||{},acc=L.acc||'bow';return{skin:'#f6c9a8',hair:L.hc||'#ff6fae',style:L.hs||'bun',bow:acc==='bow',acc,shades:acc==='shades'}}
+function ownerBase(){const L=S.look||{},acc=L.acc||'bow';return{skin:'#f6c9a8',hair:L.hc||'#ff6fae',style:L.hs||'bun',bow:acc==='bow',bc:L.bc,acc,shades:acc==='shades'}}
 const look=()=>WARD.find(w=>w.id===S.look.id)||WARD[0];
 const sporty=()=>look().k==='sportbra';
 function dressUp(ch,w,apron){Object.assign(ch,{outfit:w.k,top:w.top,bottom:w.bottom||w.top,pat:w.pat,pc:w.pc,apron:apron&&['dress','skirt','shirt'].includes(w.k)});return ch}
@@ -505,7 +508,7 @@ function drawChar(ch,x,y,now){
   }
   if(ch.style==='bun')p(4,-2,4,3,ch.hair);
   if(o==='guard'){p(1,0,10,2,'#1d2340');p(face==='l'?0:face==='r'?8:3,2,4,1,'#1d2340');p(5,0,2,1,'#ffe066')}
-  if(ch.bow){p(8,0,3,2,'#ff4fa3');p(9,0,1,2,'#c2186b')}
+  if(ch.bow){const c=ch.bc||'#e0283c',d=BOWC[c]||'#0008';p(5,-1,3,3,c);p(10,-1,3,3,c);p(5,1,3,1,d);p(10,1,3,1,d);p(8,0,2,2,d);p(5,-1,1,1,'#fff8');p(10,-1,1,1,'#fff8')}
   if(ch.acc==='ears'){p(2,-1,2,2,ch.hair);p(8,-1,2,2,ch.hair);p(2,0,1,1,'#ff9fb8');p(9,0,1,1,'#ff9fb8')}
   if(ch.acc==='tiara'){p(3,0,6,1,'#e6c25a');p(4,-1,1,1,'#e6c25a');p(6,-2,1,2,'#e6c25a');p(7,-1,1,1,'#e6c25a');p(6,-2,1,1,'#9ff0e6')}
   if(ch.acc==='flower'){p(0,1,3,3,'#ff7fbf');p(1,2,1,1,'#ffe066')}
@@ -683,7 +686,7 @@ function update(dt){
   if(G.prep){G.prep.t+=dt;me.face='u';if(G.prep.t>=G.prep.dur){const it=G.prep.item;me.tray.push(it);G.prep=null;sfx.pick();if(!G.tut&&['latte','coffee','moon','matcha'].includes(it)&&Math.random()<(window.__art?1:.3))startArt(it)}}
   else if(G.busy){G.busy.t-=dt;if(G.busy.t<=0){const b=G.busy;G.busy=null;b.done()}}
   else if(step(me,dt,(me.high>0?44:74)*(1+.15*(me.caf||0)))&&me.act){const a=me.act;me.act=null;arrive(a)}
-  nextTask();
+  nextTask();secondhand(dt);
   if(phase==='day'){
     if(G.ct>=dayLen())closeShop();
     if(!G.tut)G.spawn-=dt;if(G.spawn<=0){spawn();const base=Math.max(6.5,10-S.day*.25)*(S.up.sign?.85:1)*(1.15-S.rep/100*.3)*(S.day<=3?.75:1)*(G.theme==='rain'?1.25:1);G.spawn=base*(.7+Math.random()*.6)}
@@ -698,7 +701,7 @@ function update(dt){
   G.custs=G.custs.filter(c=>!(c.state==='gone'&&c.alpha<=0));
   if(G.guard)updateGuard(dt);
   G.floats.forEach(f=>{f.t-=dt;f.y-=dt*12});G.floats=G.floats.filter(f=>f.t>0);
-  if(phase==='closing'&&!guests().length){phase='chores';if(G.visitor)G.knockT=3;if(G.ghostNight)G.ghostT=4+Math.random()*5;G.banner={s:'CHORES TIME',t:3};showLock(true)}
+  if(phase==='closing'&&!guests().length){G.evening=true;saveGame();shopPanel()}
   if(phase==='chores')lockBtn.disabled=(G.litter.length>0&&!G.noChores)||!!G.busy||!!G.back||!!G.pendingBack,lockBtn.textContent=G.noChores?'Lock up (too tired)':G.litter.length?'Clean up '+G.litter.length+' more':'Lock up';
 }
 function updateGuest(c,dt,drain){
@@ -733,11 +736,13 @@ function updateGuest(c,dt,drain){
     if(c.type==='suit'&&!c.say&&G.me.high>0&&Math.random()<dt*.2)c.say={s:rnd(HIGH_JABS),t:2};
     if(c.type==='suit'&&!c.say&&sporty()&&Math.random()<dt*.12)c.say={s:rnd(SUIT_JABS),t:2};
     if(c.type==='suit'&&!c.say&&G.me.stain&&Math.random()<dt*.15)c.say={s:rnd(STAIN_JABS),t:2};
-    if(!c.say&&WAIT_LINES[c.type]&&Math.random()<dt*(c.type==='club'?.25:.1))c.say={s:rnd(WAIT_LINES[c.type]),t:2};
+    if(!c.say&&c.mellow&&Math.random()<dt*.12)c.say={s:rnd(MELLOW_LINES),t:2.2};
+    else if(!c.say&&WAIT_LINES[c.type]&&Math.random()<dt*(c.type==='club'?.25:.1))c.say={s:rnd(WAIT_LINES[c.type]),t:2};
     if(c.type==='suit'&&!c.say&&Math.random()<dt*.15)c.say={s:rnd(['HURRY!','TODAY!','EXCUSE ME!']),t:1.6};
     if(c.pat<=0){c.pat=0;leave(c,'angry')}}
   else if(st==='eat'){c.timer-=dt;if(c.timer<=0){const it=MENU[c.item],rich=c.type==='suit'||c.type==='therapist',tip=Math.round(it.p*c.pat*(rich?2:c.type==='laptop'?.3:1.2)),amt=Math.round(it.p*(c.type==='suit'?1.5:c.type==='therapist'?2:1))+(G.theme==='heat'&&DRINKS.includes(c.item)?1:0);
-    pay(c,amt,tip);G.log.served++;if(c.journo){G.journo.served=true;G.journo.pat=c.pat;G.journo.item=c.item}
+    if(c.mellow)pay(c,Math.round(amt*1.5),tip+4);else pay(c,amt,tip);G.log.served++;
+    if(c.mellow&&(c.reorders||0)<2&&phase==='day'){c.reorders=(c.reorders||0)+1;c.state='want';c.pat=1;c.item=null;c.say={s:rnd(['ACTUALLY... ONE MORE?','I COULD EAT AGAIN.','WHAT ELSE IS GOOD?','TREAT YOURSELF, RIGHT?']),t:2.4};return}if(c.journo){G.journo.served=true;G.journo.pat=c.pat;G.journo.item=c.item}
     if(c.type==='club'&&G.club&&++G.club.served===5&&!G.club.brawl){S.coins+=10;G.log.tips+=10;S.rep=Math.min(100,S.rep+3);G.banner={s:'BOOK CLUB LOVED IT!',t:2.5};float(c.x,c.y-40,'+$10 +3 REP','#5fd16b')}
     if(c.type==='influencer'){c.state='photo';c.timer=12;c.phone=true;return}
     if(c.type==='laptop'){c.state='squat';return}
@@ -799,6 +804,13 @@ function updateGuard(dt){
 /* ---------- expansion: lines ---------- */
 const STAIN_JABS=['NICE STAIN.','DID YOU DRESS IN THE DARK?','IS THAT COFFEE ON YOU?','CHARMING STAIN.'];
 const MOON_LINES=['AWOOO!','I CAN SEE SOUNDS.','THE MOON IS WATCHING.','MY TEETH FEEL LONG.','WHY IS EVERYTHING PURPLE?','I WANT TO HOWL.'];
+const MELLOW_LINES=['NO RUSH, BABE.','THIS CHAIR IS SO COMFY.','WHY DO I WORK SO MUCH?','I LOVE IT HERE.','EMAIL CAN WAIT.','WHOA... THE BOOKS.'];
+function secondhand(dt){if(phase!=='day')return;
+  G.custs.forEach(h=>{if(h.type!=='hippie'||!h.joint||h.joint.t<2.5||h.state==='leave'||h.state==='gone')return;
+    G.custs.forEach(c=>{if(c.type!=='suit'||c.mellow||c.mRoll||!['want','ordered','eat','linger'].includes(c.state))return;if(Math.hypot(c.x-h.x,c.y-h.y)>110)return;
+      c.mRoll=true;if(Math.random()>(window.__mellow?1:.45))return;
+      c.mellow=true;c.pat=1;c.patMax*=2.2;c.say={s:rnd(['WHOA... GOOD VIBES.','IS IT WARM IN HERE?','MMM... WHAT IS THAT SMELL?']),t:2.4};float(c.x,c.y-44,'CHILLED OUT','#8fd47a');
+      sticker('mellow');S.stats.mellow=1})})}
 const MOM_LINES=['MY KID IS GIFTED.','IS THIS ORGANIC?','IS THIS DECAF?','MY KID READS AT AGE 3.','DO YOU HAVE OAT MILK?','I NEED A WINE.','I AM SO TIRED.'];
 const CLUB_LINES=['THE ENDING WAS PERFECT!','TRASH!','THE TWIST WAS OBVIOUS!','I CRIED FOR DAYS!','DID ANYONE FINISH IT?','THE AUTHOR IS A GENIUS!','IT WAS TOO LONG!','CHAPTER 3 WAS ART!'];
 const EX_LINES=['YOU LOOK... BUSY.','CUTE LITTLE HOBBY.','STILL DOING THIS, HUH?','I SEE YOU KEPT THE APRON.','MY NEW PARTNER COOKS.','WOW. JUST WOW.'];
@@ -849,7 +861,7 @@ function extraUpdate(dt){
   if(phase==='chores'&&G.ghostT>0){G.ghostT-=dt;if(G.ghostT<=0)spawnGhost()}
 }
 function meltdown(){closePop();G.melt=true;G.q=[];G.prep=null;G.busy=null;goDo(20,63,{type:'scream'},true);float(G.me.x,G.me.y-30,'STRESS OVERLOAD!','#ff4d4d')}
-function serveTo(c){combo(c);artTip(c);c.state='eat';c.timer=5+Math.random()*3;sfx.serve();c.say={s:c.type==='suit'?'FINALLY.':c.type==='ex'?'...THANKS, I GUESS.':c.type==='mom'?'FINALLY, ME TIME!':'YUM!',t:1.4};STRESS(-2)}
+function serveTo(c){combo(c);artTip(c);c.state='eat';c.timer=5+Math.random()*3;sfx.serve();c.say={s:c.mellow?'OH WOW... THANK YOU!':c.type==='suit'?'FINALLY.':c.type==='ex'?'...THANKS, I GUESS.':c.type==='mom'?'FINALLY, ME TIME!':'YUM!',t:1.4};STRESS(-2)}
 function exposeSuitman(c){c.bottom='#b8a06a';c.pocket=true;c.sitting=false;if(c.seat){c.seat.c=null;c.seat=null}c.y+=4;c.state='freeze';c.face='d';G.event={c,phase:'freeze',t:0};closePop();float(c.x,c.y-34,'CARGO SHORTS?!','#ff9f6b');c.say={s:'...OOPS.',t:1}}
 function spawnMoms(){
   if(![0,1,2,3].every(i=>!SEATS[i].c))return;G.momDone=true;const ms=[];
@@ -952,7 +964,7 @@ function namePanel(done){
   document.getElementById('nmok').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}}
 function greet(c){if(!S.name||c.say||!['normal','club','mom','influencer','sniffer'].includes(c.type)||Math.random()>.3)return;const N=S.name.toUpperCase();
   c.say={s:rnd(['HI, '+N+'!','HEY '+N+'!',N+', YOU LOOK CUTE!','MISSED YOU, '+N+'!',N+'! MY FAVE!']),t:2}}
-const patMul=c=>(G.theme==='rain'?1.3:1)*(c.student?.85:1)*(1+.03*decorOn());
+const patMul=c=>(c.mellow?2.2:1)*(G.theme==='rain'?1.3:1)*(c.student?.85:1)*(1+.03*decorOn());
 
 /* toasts */
 let TOASTS=[];
@@ -961,7 +973,7 @@ function drawToast(){const o=TOASTS[0],w=o.s.length*4+10,x=160-w/2;ctx.globalAlp
 
 /* stickers */
 const STICKERS=[['normal','Regular girlie',1],['suit','Businesswoman',1],['drunk','Tipsy beachgoer',1],['hippie','Hippie girlie',1],['polo','Cargo shorts man',1],['influencer','Influencer',1],['laptop','Laptop squatter',1],['sniffer','Book sniffer',1],['mom','Mom group',1],['ex','Your ex',1],['ghost','The ghost',1],['inspector','Health inspector',1],['club','Book club',1],['rival','Basic Bean owner',1],['therapist','Your therapist',1],['suitman','The gentleman?',1],['admirer','Your admirer',1],['journo','The critic',1],
-  ['cat','The cat'],['moon','Full moon'],['outage','Blackout'],['karaoke','Karaoke night'],['kiss','First kiss'],['back','The back room'],['high','Secondhand high'],['meltdown','Meltdown'],['brawl','Book brawl'],['therapy','Therapy'],['stain','Coffee stain'],['jitter','Jittery'],['combo','Girlboss combo'],['mystery','Mystery guest'],['gift','Morning gift'],['rain','Rainy day'],['heat','Heatwave'],['love',"Valentine's"],['exam','Exam week'],['staff','Your staff'],['romance','Office romance'],['lawsuit','The lawsuit']].map(a=>({k:a[0],n:a[1],g:a[2]}));
+  ['cat','The cat'],['moon','Full moon'],['outage','Blackout'],['karaoke','Karaoke night'],['kiss','First kiss'],['back','The back room'],['high','Secondhand high'],['mellow','Chill businesswoman'],['meltdown','Meltdown'],['brawl','Book brawl'],['therapy','Therapy'],['stain','Coffee stain'],['jitter','Jittery'],['combo','Girlboss combo'],['mystery','Mystery guest'],['gift','Morning gift'],['rain','Rainy day'],['heat','Heatwave'],['love',"Valentine's"],['exam','Exam week'],['staff','Your staff'],['romance','Office romance'],['lawsuit','The lawsuit']].map(a=>({k:a[0],n:a[1],g:a[2]}));
 function sticker(k){if(!S.album||S.album[k]||!STICKERS.some(s=>s.k===k))return;S.album[k]=1;const s=STICKERS.find(s=>s.k===k);toast('NEW STICKER: '+s.n,'#9ff0e6');if(Object.keys(S.album).length>=25)achieve('collector')}
 const ICON={
   cat:()=>drawCat({x:8,y:20,lr:'r',moving:false},0),
@@ -970,6 +982,7 @@ const ICON={
   karaoke:()=>{R(6,4,4,5,'#888');R(6,4,4,1,'#ccc');R(7,9,2,12,'#555');R(4,21,8,1,'#555');R(11,4,1,3,'#ff7fbf');R(12,4,2,1,'#ff7fbf')},
   kiss:()=>{heartIco(1,6,'#ff4f9a');heartIco(8,12,'#ff7fbf')},
   back:()=>{R(3,3,10,19,'#5a3a2a');R(4,4,8,17,'#8a5a3a');R(10,12,1,2,'#e6c25a');R(2,22,12,1,'#3a2016')},
+  mellow:()=>{const c=makeGuest('suit');c.face='d';c.moving=false;drawChar(c,8,24,0);R(2,3,2,2,'#8fd47a');R(12,1,2,2,'#8fd47a');R(13,6,1,1,'#8fd47a')},
   high:()=>{R(7,4,2,16,'#5fae55');R(3,7,4,2,'#5fae55');R(9,7,4,2,'#5fae55');R(2,11,5,2,'#5fae55');R(9,11,5,2,'#5fae55');R(5,15,2,2,'#5fae55');R(9,15,2,2,'#5fae55')},
   meltdown:()=>{R(3,5,10,10,'#f6c9a8');R(5,7,2,2,'#fff');R(9,7,2,2,'#fff');R(6,10,4,4,'#2a1a2a');R(1,3,1,3,'#ff4d4d');R(14,3,1,3,'#ff4d4d')},
   brawl:()=>{R(2,4,5,6,'#d94c6e');R(9,8,5,6,'#4c7fd9');R(4,14,6,5,'#e6b84a');R(2,4,1,6,'#fff6');R(13,2,1,3,'#fff')},
@@ -1342,6 +1355,7 @@ cv.addEventListener('pointerdown',e=>{
 cv.addEventListener('pointermove',e=>{if(G&&G.art&&artDown)artTouch(toGame(e))});addEventListener('pointerup',()=>{artDown=false});
 function openPop(c){
   if(c.mystery){revealMystery(c);return}
+  if(c.type==='lawyer'&&c.state==='served'){lawsuitPanel(c);return}
   const opts=[];
   if(c.state==='knock')opts.push(['Let her in to chat','chat'],['Give her a book','vbook',!S.stock.books],['Take her to the back','back'],['Send her home','home']);
   if(c.sugar&&c.sitting)opts.push(['Hand her a sugar packet','sugar'],['Kiss her','kiss']);
@@ -1429,6 +1443,7 @@ function render(){
     else if(c.state==='want')bubble(c.x,by,(x,y)=>exclaim(x,y-(Math.floor(now*4)%2)),c.pat);
     else if(c.state==='ordered')bubble(c.x,by,MENU[c.item].ico,c.pat);
     else if(c.state==='pay')bubble(c.x,by,bookIco,c.pat)});
+  G.custs.forEach(c=>{if(!c.mellow||c.state==='gone')return;const t=G.t;for(let k=0;k<2;k++){const ph=(t*.6+k*.5)%1;ctx.globalAlpha=.5*(1-ph);R(c.x-4+k*6+Math.sin(t*2+k)*2,c.y-30-ph*10,2,2,'#8fd47a');ctx.globalAlpha=1}});
   drawQueue();
   if(me.say)tbubble(me.x,me.y-37,me.say.s,me.say.c||'#e0283c');
   (G.staff||[]).forEach(w=>{if(w.say&&w.state!=='gone'&&w.state!=='hidden')tbubble(w.x,w.y-37,w.say.s,'#7a2a5a')});
@@ -1457,7 +1472,13 @@ function render(){
 
 /* ---------- panels ---------- */
 function showLock(v){lockBtn.style.display=v?'block':'none'}
-function openPanel(html){closePop();panel.className='';panel.innerHTML=html;panel.style.display='flex';panel.scrollTop=0}
+function openPanel(html){closePop();panel.className='';panel.innerHTML=html;panel.style.display='flex';panel.scrollTop=0;addX()}
+function addX(){if(panel.querySelector('#xclose,#shopX,#newg,#cont'))return;
+  const b=document.createElement('button');b.className='alt xbtn';b.innerHTML='&#x2715;';b.setAttribute('aria-label','Close this menu');
+  b.onclick=e=>{e.stopPropagation();xAct()};const h=panel.querySelector('.hdr,.mast');if(h)h.appendChild(b);else{b.classList.add('px');panel.prepend(b)}}
+function xAct(){const t=panel.querySelector('#aback,#hback,#dback,#iback,#wback,#mres,#xc,#nx');if(t){t.click();return}
+  if(panel.querySelector('#nmok')){titlePanel();return}
+  panel.className='';closePanel()}
 function closePanel(){panel.style.display='none'}
 function titlePanel(){
   phase='title';showLock(false);const sv=load();if(sv){const k=S;S=sv;bg=mkBg();buildGrid();S=k}
@@ -1485,25 +1506,27 @@ function summary(){
     '<div class="t">'+L.served+' served, '+L.books+' books sold, '+L.angry+' upset, '+L.kicked+' kicked out'+(L.joint?', '+L.joint+' smoke-out':'')+(L.stolen?', '+L.stolen+' lured away by Basic Bean':'')+(L.grade?', health grade '+L.grade:'')+(L.brawl?', a book club brawl':'')+'.</div>'+
     lines.map(l=>'<div class="line"><span>'+l[0]+'</span><span>'+(l[1]<0?'-$'+(-l[1]):'$'+Math.round(l[1]))+'</span></div>').join('')+
     '<div class="line"><span>Reputation</span><span>'+S.rep+'/100 ('+(dRep>=0?'+':'')+dRep+')</span></div><div class="line tot"><span>Net today</span><span>'+(net<0?'-$'+Math.round(-net):'$'+Math.round(net))+'</span></div><div class="line"><span>Cash</span><span class="money">$'+Math.floor(S.coins)+'</span></div>'+
-    (broke?'<div class="t" style="color:#ff9f6b">You can\'t cover the rent. The cafe is bankrupt!</div><button id="nx" class="warn">Start over</button>':'<button id="nx">Go to the shop</button>'));
-  document.getElementById('nx').onclick=()=>{if(broke){try{localStorage.removeItem(KEY)}catch(e){}G=null;titlePanel()}else{S.day++;delete S.mid;save();shopPanel()}};
+    (broke?'<div class="t" style="color:#ff9f6b">You can\'t cover the rent. The cafe is bankrupt!</div><button id="nx" class="warn">Start over</button>':'<button id="nx">Open day '+(S.day+1)+'</button>'));
+  document.getElementById('nx').onclick=()=>{if(broke){try{localStorage.removeItem(KEY)}catch(e){}G=null;titlePanel()}else{S.day++;delete S.mid;save();startDay()}};
 }
-function shopPanel(){
+function startChores(){closePanel();phase='chores';if(G.visitor)G.knockT=3;if(G.ghostNight)G.ghostT=4+Math.random()*5;G.banner={s:'CHORES TIME',t:3};showLock(true)}
+function shopReserve(){return G?RENT+(S.up.security?WAGE:0)+(G.staff||[]).reduce((a,w)=>a+w.ref.wage,0):0}
+function shopPanel(){const spendC=()=>S.coins-shopReserve();
   phase='shop';
-  const sup=menuItems().map(k=>{const m=MENU[k],cost=Math.round(m.c*PACK);return'<div class="card"><div class="n">'+m.n+' <span class="money">sells $'+m.p+'</span></div><div class="d">In stock: '+S.stock[k]+'</div><button data-buy="'+k+'" '+(S.coins<cost?'disabled':'')+'>+'+PACK+' for $'+cost+'</button></div>'}).join('');
+  const sup=menuItems().map(k=>{const m=MENU[k],cost=Math.round(m.c*PACK);return'<div class="card"><div class="n">'+m.n+' <span class="money">sells $'+m.p+'</span></div><div class="d">In stock: '+S.stock[k]+'</div><button data-buy="'+k+'" '+(spendC()<cost?'disabled':'')+'>+'+PACK+' for $'+cost+'</button></div>'}).join('');
   const onShelf=shelves().reduce((a,s)=>a+S.shelves[s.i],0),bookCost=BOOK.c*BOOK.pack;
-  const books='<div class="card"><div class="n">Books <span class="money">sell $'+BOOK.p+'</span></div><div class="d">In storage: '+S.stock.books+', on shelves: '+onShelf+'</div><button data-buy="books" '+(S.coins<bookCost?'disabled':'')+'>+'+BOOK.pack+' for $'+bookCost+'</button></div>';
-  const ups=UPS.filter(u=>(!u.req||S.up[u.req])&&(!u.stat||S.stats[u.stat])).map(u=>'<div class="card"><div class="n">'+u.n+'</div><div class="d">'+u.d+'</div><button class="alt" data-up="'+u.id+'" '+(S.up[u.id]||S.coins<u.p?'disabled':'')+'>'+(S.up[u.id]?'Owned':'$'+u.p)+'</button></div>').join('');
-  openPanel('<div class="hdr"><h2>Supply shop</h2><button id="shopX" class="alt xbtn" aria-label="Close the shop and open the cafe">&#x2715;</button></div><div class="line"><span>Cash</span><span class="money">$'+Math.floor(S.coins)+'</span></div><div class="line"><span>Reputation</span><span>'+S.rep+'/100</span></div>'+
-    '<h3>Restock supplies</h3><div class="grid">'+sup+books+'</div><h3>Upgrades</h3><div class="grid">'+ups+'</div><h3>Staff</h3><div class="grid">'+staffCards()+'</div><h3>Decorations</h3><div class="grid">'+DECOR.map(d=>'<div class="card"><div class="n">'+d.n+'</div><div class="d">'+d.d+'</div><button class="alt" data-dec="'+d.id+'" '+(S.decor.owned[d.id]||S.coins<d.p?'disabled':'')+'>'+(S.decor.owned[d.id]?'Owned':'$'+d.p)+'</button></div>').join('')+'</div><div class="t">New books go into storage. Tap a shelf during the day or at closing to restock it.</div><div class="row"><button id="ward" class="alt">Wardrobe</button><button id="deco" class="alt">Decorate</button><button id="albS" class="alt">Stickers</button><button id="achS" class="alt">Achievements</button><button id="open">Open day '+S.day+'</button></div>');
-  panel.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const d=DECOR.find(x=>x.id===b.dataset.dec);if(S.coins<d.p||S.decor.owned[d.id])return;S.coins-=d.p;S.decor.owned[d.id]=1;if(d.wall)S.decor.wall=d.wall;else S.decor.on[d.id]=1;decorChanged();sfx.coin();save();shopPanel();panel.scrollTop=st});
+  const books='<div class="card"><div class="n">Books <span class="money">sell $'+BOOK.p+'</span></div><div class="d">In storage: '+S.stock.books+', on shelves: '+onShelf+'</div><button data-buy="books" '+(spendC()<bookCost?'disabled':'')+'>+'+BOOK.pack+' for $'+bookCost+'</button></div>';
+  const ups=UPS.filter(u=>(!u.req||S.up[u.req])&&(!u.stat||S.stats[u.stat])).map(u=>'<div class="card"><div class="n">'+u.n+'</div><div class="d">'+u.d+'</div><button class="alt" data-up="'+u.id+'" '+(S.up[u.id]||spendC()<u.p?'disabled':'')+'>'+(S.up[u.id]?'Owned':'$'+u.p)+'</button></div>').join('');
+  openPanel('<div class="hdr"><h2>Supply shop</h2><button id="shopX" class="alt xbtn" aria-label="Close the shop">&#x2715;</button></div><div class="line"><span>Cash</span><span class="money">$'+Math.floor(S.coins)+'</span></div>'+(shopReserve()?'<div class="line"><span>Rent and wages due tonight</span><span>-$'+shopReserve()+'</span></div>':'')+'<div class="line"><span>Reputation</span><span>'+S.rep+'/100</span></div>'+
+    '<h3>Restock supplies</h3><div class="grid">'+sup+books+'</div><h3>Upgrades</h3><div class="grid">'+ups+'</div><h3>Staff</h3><div class="grid">'+staffCards()+'</div><h3>Decorations</h3><div class="grid">'+DECOR.map(d=>'<div class="card"><div class="n">'+d.n+'</div><div class="d">'+d.d+'</div><button class="alt" data-dec="'+d.id+'" '+(S.decor.owned[d.id]||spendC()<d.p?'disabled':'')+'>'+(S.decor.owned[d.id]?'Owned':'$'+d.p)+'</button></div>').join('')+'</div><div class="t">New books go into storage. Tap a shelf during chores (or tomorrow) to put them out.</div><div class="row"><button id="ward" class="alt">Wardrobe</button><button id="deco" class="alt">Decorate</button><button id="albS" class="alt">Stickers</button><button id="achS" class="alt">Achievements</button><button id="open">'+(G?'Done shopping: chores time':'Open day '+S.day)+'</button></div>');
+  panel.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const d=DECOR.find(x=>x.id===b.dataset.dec);if(spendC()<d.p||S.decor.owned[d.id])return;S.coins-=d.p;S.decor.owned[d.id]=1;if(d.wall)S.decor.wall=d.wall;else S.decor.on[d.id]=1;decorChanged();sfx.coin();save();shopPanel();panel.scrollTop=st});
   bindStaffCards(0);
   document.getElementById('deco').onclick=()=>decorPanel(shopPanel);document.getElementById('albS').onclick=()=>albumPanel(shopPanel);document.getElementById('achS').onclick=()=>achPanel(shopPanel);
   const st=panel.scrollTop;
-  panel.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const k=b.dataset.buy,cost=k==='books'?bookCost:Math.round(MENU[k].c*PACK);if(S.coins<cost)return;S.coins-=cost;S.stock[k]+=k==='books'?BOOK.pack:PACK;sfx.buy();save();shopPanel();panel.scrollTop=st});
-  panel.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const u=UPS.find(u=>u.id===b.dataset.up);if(S.coins<u.p||S.up[u.id])return;S.coins-=u.p;S.up[u.id]=true;if(u.id==='cat'){achieve('catlady');sticker('cat')}if(u.id.startsWith('shelf'))S.shelves[u.id==='shelf5'?4:5]=0;sfx.coin();save();shopPanel();panel.scrollTop=st});
-  document.getElementById('open').onclick=()=>{save();startDay()};
-  document.getElementById('shopX').onclick=()=>{save();startDay()};
+  panel.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const k=b.dataset.buy,cost=k==='books'?bookCost:Math.round(MENU[k].c*PACK);if(spendC()<cost)return;S.coins-=cost;S.stock[k]+=k==='books'?BOOK.pack:PACK;sfx.buy();save();shopPanel();panel.scrollTop=st});
+  panel.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const u=UPS.find(u=>u.id===b.dataset.up);if(spendC()<u.p||S.up[u.id])return;S.coins-=u.p;S.up[u.id]=true;if(u.id==='cat'){achieve('catlady');sticker('cat')}if(u.id.startsWith('shelf'))S.shelves[u.id==='shelf5'?4:5]=0;sfx.coin();save();shopPanel();panel.scrollTop=st});
+  document.getElementById('open').onclick=()=>{save();G?startChores():startDay()};
+  document.getElementById('shopX').onclick=()=>{save();G?startChores():startDay()};
   document.getElementById('ward').onclick=()=>wardrobePanel(shopPanel);
 }
 
@@ -1512,9 +1535,10 @@ function wardrobePanel(back){
   const why=w=>w.lock==='gift'?'Found in a morning gift.':'Achievement: '+(ACH.find(a=>a.id===w.lock)||{n:'?'}).n;
   const ACCS=[['none','None'],['bow','Bow'],['ears','Cat ears','catlady'],['shades','Sunglasses','karaoke'],['tiara','Tiara','polo'],['flower','Flower','gradeA']];
   openPanel('<div class="hdr"><h2>Wardrobe</h2><button id="wback" class="alt">Back</button></div><div class="t">Pick today\'s look. Sports bras and leggings turn heads, and not everyone approves.</div>'+
-    '<h3>Hair</h3><div class="chips">'+[['bun','Bun'],['long','Long'],['short','Short'],['pony','Ponytail']].map(h=>'<button data-hs="'+h[0]+'" class="alt" '+((L.hs||'bun')===h[0]?'disabled':'')+'>'+h[1]+'</button>').join('')+'</div>'+
+    '<h3>Hair</h3><div class="chips">'+[['bun','Bun'],['long','Long'],['short','Short'],['pony','Ponytail']].map(h=>{const on=(L.hs||'bun')===h[0];return'<button data-hs="'+h[0]+'" class="alt'+(on?' sel':'')+'">'+(on?'&#10003; ':'')+h[1]+'</button>'}).join('')+'</div>'+
     '<div class="chips">'+HAIRC.map(c=>'<button class="sw'+((L.hc||'#ff6fae')===c?' on':'')+'" data-hc="'+c+'" style="background:'+c+'" aria-label="Hair colour '+c+'"></button>').join('')+'</div>'+
-    '<h3>Accessory</h3><div class="chips">'+ACCS.map(a=>{const ok=!a[2]||S.ach[a[2]];return'<button data-acc="'+a[0]+'" class="alt" '+((L.acc||'bow')===a[0]||!ok?'disabled':'')+'>'+a[1]+(ok?'':' (locked)')+'</button>'}).join('')+'</div>'+
+    '<h3>Accessory</h3><div class="chips">'+ACCS.map(a=>{const ok=!a[2]||S.ach[a[2]];const on=(L.acc||'bow')===a[0];return'<button data-acc="'+a[0]+'" class="alt'+(on?' sel':'')+'" '+(!ok?'disabled':'')+'>'+(on?'&#10003; ':'')+a[1]+(ok?'':' (locked)')+'</button>'}).join('')+'</div>'+
+    ((L.acc||'bow')==='bow'?'<div class="t">Bow colour</div><div class="chips">'+Object.keys(BOWC).map(c=>'<button class="sw'+((L.bc||'#e0283c')===c?' on':'')+'" data-bc="'+c+'" style="background:'+c+(c==='#2a1a2a'?';outline:2px solid #8a7a9a':'')+'" aria-label="Bow colour '+c+'"></button>').join('')+'</div>':'')+
     groups.map(g=>'<h3>'+g+'</h3><div class="grid">'+WARD.filter(w=>w.g===g).map(w=>'<div class="card"'+(L.id===w.id?' style="outline:2px solid #ff7fbf"':'')+'><canvas data-w="'+w.id+'" width="16" height="26" style="width:calc(var(--u)*16);height:calc(var(--u)*26);background:#c46a8c;border-radius:4px;align-self:center"></canvas><div class="n">'+(own(w)?w.n:'Locked')+'</div>'+(own(w)?'':'<div class="d">'+esc(why(w))+'</div>')+'<button data-wear="'+w.id+'" '+(L.id===w.id||!own(w)?'disabled':'')+'>'+(L.id===w.id?'Wearing':own(w)?'Wear':'Locked')+'</button></div>').join('')+'</div>').join('')+
     '<div class="row"><button id="apron" class="alt">Apron: '+(L.apron?'on':'off')+'</button><button id="wdone">Done</button></div>');
   panel.querySelectorAll('canvas[data-w]').forEach(cnv=>{const w=WARD.find(x=>x.id===cnv.dataset.w),prev=ctx;ctx=cnv.getContext('2d');
@@ -1523,6 +1547,7 @@ function wardrobePanel(back){
   panel.querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{L.id=b.dataset.wear;redo()});
   panel.querySelectorAll('[data-hs]').forEach(b=>b.onclick=()=>{L.hs=b.dataset.hs;redo()});
   panel.querySelectorAll('[data-hc]').forEach(b=>b.onclick=()=>{L.hc=b.dataset.hc;redo()});
+  panel.querySelectorAll('[data-bc]').forEach(b=>b.onclick=()=>{L.bc=b.dataset.bc;redo()});
   panel.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{L.acc=b.dataset.acc;redo()});
   document.getElementById('apron').onclick=()=>{L.apron=!L.apron;redo()};
   document.getElementById('wdone').onclick=()=>back();
