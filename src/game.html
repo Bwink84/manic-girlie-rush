@@ -576,15 +576,17 @@ function step(ch,dt,speed){
   if(Math.abs(dx)>Math.abs(dy))ch.face=dx>0?'r':'l';else if(d>.5)ch.face=dy>0?'d':'u';ch.moving=true;
   if(d<=mv){ch.x=tgt.x;ch.y=tgt.y;ch.path.shift();if(!ch.path.length){ch.moving=false;return true}}else{ch.x+=dx/d*mv;ch.y+=dy/d*mv}return false}
 const guests=()=>G.custs.filter(c=>c.state!=='gone');
+function inside(){return G.custs.filter(c=>c.state!=='gone'&&c.state!=='leave'&&c.type!=='ghost').length}
+function maxG(){return S.maxG||6}
 function spawn(){
-  const n=G.custs.filter(c=>c.state!=='gone'&&c.state!=='leave').length;if(n>=9||G.event)return;
+  const n=inside(),mx=maxG();if(n>=mx||G.event)return;if(G.club&&!G.club.members&&G.t>=G.club.at)return;
   const r=Math.random(),openSeats=SEATS.filter(s=>!s.c),bookShelves=shelves().filter(s=>S.shelves[s.i]>0);
   let type='normal';
   const sp=sporty(),pc=sp?.036:.012;
   if(S.day>=2&&G.poloCount<(sp?2:1)&&r<pc)type='polo';
-  else if(S.day>=2&&r<pc+.04&&!G.custs.some(c=>c.type==='drunk'))type='drunk';
+  else if(S.day>=2&&r<pc+.04&&(G.drunkCount||0)<2&&!G.custs.some(c=>c.type==='drunk'))type='drunk';
   else if(S.day>=4&&r<.16&&!G.custs.some(c=>c.type==='hippie'&&c.state!=='gone'))type='hippie';
-  else if(r<.27)type='suit';
+  else if(r>.94)type='suit';
   if(type==='normal'){const r2=Math.random(),seats0=[0,1,2,3].every(i=>!SEATS[i].c);
     if(S.day>=5&&!G.exDone&&r2<.012)type='ex';
     else if((S.stats.poloCount||0)>=3&&!G.smDone&&r2<.035)type='suitman';
@@ -594,8 +596,11 @@ function spawn(){
     else if(S.day>=2&&r2<.19)type='influencer';
     else if(r2<.25)type='laptop';
     else if(r2<.31)type='sniffer'}
+  if(type==='mom'&&n+4>mx)type='normal';
   if(window.__force){type=window.__force;window.__force=null}
   const myst=!['polo','drunk','admirer','mom'].includes(type)&&Math.random()<(window.__mystery?1:.05);if(myst&&type==='normal')type=rnd(['normal','suit','influencer','sniffer','laptop','therapist']);
+  if(type==='suit'&&G.custs.filter(c=>c.type==='suit'&&c.state!=='gone'&&c.state!=='leave').length>=2)type='normal';
+  if(type==='drunk')G.drunkCount=(G.drunkCount||0)+1;
   if(type==='mom')return spawnMoms();
   const c=makeGuest(type);G.log['t_'+type]=1;if(type==='polo'){S.stats.polo=1;S.stats.poloCount=(S.stats.poloCount||0)+1}
   if(type==='ex'){G.exDone=true;G.ex=c;G.exQuiet=3.5;S.stats.ex=1;G.banner={s:'OH NO. YOUR EX.',t:2.5};STRESS(15);sfx.no()}
@@ -678,6 +683,7 @@ function update(dt){
   if(G.prep){G.prep.t+=dt;me.face='u';if(G.prep.t>=G.prep.dur){const it=G.prep.item;me.tray.push(it);G.prep=null;sfx.pick();if(!G.tut&&['latte','coffee','moon','matcha'].includes(it)&&Math.random()<(window.__art?1:.3))startArt(it)}}
   else if(G.busy){G.busy.t-=dt;if(G.busy.t<=0){const b=G.busy;G.busy=null;b.done()}}
   else if(step(me,dt,(me.high>0?44:74)*(1+.15*(me.caf||0)))&&me.act){const a=me.act;me.act=null;arrive(a)}
+  nextTask();
   if(phase==='day'){
     if(G.ct>=dayLen())closeShop();
     if(!G.tut)G.spawn-=dt;if(G.spawn<=0){spawn();const base=Math.max(6.5,10-S.day*.25)*(S.up.sign?.85:1)*(1.15-S.rep/100*.3)*(S.day<=3?.75:1)*(G.theme==='rain'?1.25:1);G.spawn=base*(.7+Math.random()*.6)}
@@ -834,7 +840,7 @@ function extraUpdate(dt){
     if(G.outage){const o=G.outage;if(!o.on&&G.t>=o.at){o.on=true;o.t=0;sticker('outage');G.banner={s:'POWER OUTAGE!',t:2.2};sfx.zap();STRESS(5)}
       else if(o.on){o.t+=dt;if(o.t>=20){G.outage=null;G.banner={s:'POWER IS BACK!',t:2};tone(440,.1,'square',.05);tone(880,.15,'square',.05,.1)}}}
     if(G.insp&&!G.insp.started&&G.t>=G.insp.at){G.insp.started=true;G.insp.cd=10;G.banner={s:'INSPECTOR IN 10S!',t:2};sfx.no();STRESS(5)}
-    if(G.club&&!G.club.members&&G.t>=G.club.at)spawnClub();
+    if(G.club&&!G.club.members&&G.t>=G.club.at&&maxG()>=5&&inside()+5<=maxG())spawnClub();
     if(G.rival&&!G.rival.done&&G.t>=G.rival.at){G.rival.done=true;const c=makeGuest('rival'),p=snap(150+Math.random()*30,112+Math.random()*30);c.path=path(c.x,c.y+4,p.x,p.y);G.custs.push(c);ring();G.banner={s:'BASIC BEAN SPY!',t:2.2}}
     if(G.catAt&&!G.cat&&G.t>=G.catAt){G.catAt=null;G.cat=newCat(DOOR.spot.x,DOOR.spot.y);ring();S.stats.cat=1;sticker('cat');G.banner={s:'A CAT WANDERED IN!',t:2.2}}
     if(G.karaoke)karaokeTick(dt);
@@ -843,7 +849,7 @@ function extraUpdate(dt){
   if(G.cat)updateCat(dt);
   if(phase==='chores'&&G.ghostT>0){G.ghostT-=dt;if(G.ghostT<=0)spawnGhost()}
 }
-function meltdown(){closePop();G.melt=true;goDo(20,63,{type:'scream'});float(G.me.x,G.me.y-30,'STRESS OVERLOAD!','#ff4d4d')}
+function meltdown(){closePop();G.melt=true;G.q=[];G.prep=null;G.busy=null;goDo(20,63,{type:'scream'},true);float(G.me.x,G.me.y-30,'STRESS OVERLOAD!','#ff4d4d')}
 function serveTo(c){combo(c);artTip(c);c.state='eat';c.timer=5+Math.random()*3;sfx.serve();c.say={s:c.type==='suit'?'FINALLY.':c.type==='ex'?'...THANKS, I GUESS.':c.type==='mom'?'WE WILL SHARE!':'YUM!',t:1.4};STRESS(-2)}
 function exposeSuitman(c){c.bottom='#b8a06a';c.pocket=true;c.sitting=false;if(c.seat){c.seat.c=null;c.seat=null}c.y+=4;c.state='freeze';c.face='d';G.event={c,phase:'freeze',t:0};closePop();float(c.x,c.y-34,'CARGO SHORTS?!','#ff9f6b');c.say={s:'...OOPS.',t:1}}
 function spawnMoms(){
@@ -1204,7 +1210,7 @@ function openStaffPop(w){
         setTimeout(()=>{if(G)w.say={s:FLIRT_HER[r0.aff],t:2.4}},900);if(r0.aff>=4){w.stay=true;sticker('romance');achieve('crush')}}save()}
     else if(o==='break'){endTask(w);w.carry=null;w.prep=0;w.pause=6;w.say={s:'YAY, BREAK TIME!',t:2}}
     else if(o==='home'){w.stay=false;w.state='exit';w.say={s:'OH... GOODNIGHT, BOSS.',t:2};w.path=path(w.x,w.y,DOOR.spot.x,DOOR.spot.y)}
-    else if(o==='back'){w.state='toBack';w.say={s:'LEAD THE WAY, BOSS...',t:1.8};w.path=path(w.x,w.y,BACK.x,BACK.y);me.path=path(me.x,me.y,BACK.x+6,BACK.y);me.act=null;G.pendingBack=w}})}
+    else if(o==='back'){w.state='toBack';w.say={s:'LEAD THE WAY, BOSS...',t:1.8};w.path=path(w.x,w.y,BACK.x,BACK.y);me.path=path(me.x,me.y,BACK.x+6,BACK.y);me.act=null;G.q=[];G.pendingBack=w}})}
 function lawsuitPanel(c){
   if(!G||phase==='title')return;const nm=G.lawyer?G.lawyer.name:'Your server',X=Math.max(120,Math.round(S.coins*.35));
   openPanel('<div class="mast"><b>Notice of Lawsuit</b></div><div class="meta"><span>Case no. '+(1000+S.day*7)+'-HR</span><span>Superior Court</span></div>'+
@@ -1241,7 +1247,16 @@ function renderCourt(){
 
 /* ---------- player actions ---------- */
 function approach(c){if(c.state==='knock')return{x:282,y:62};if(c.sitting&&c.seat&&c.seat.t<0)return snap(c.seat.x+(c.seat.x<96?-10:10),c.seat.y+6);if(c.sitting)return{x:c.seat.x,y:c.seat.y+14};if(c.state==='pay')return REG_STAND;return snap(c.x+(c.x>G.me.x?-10:10),c.y)}
-function goDo(tx,ty,act){const me=G.me;me.path=path(me.x,me.y,tx,ty);me.act=act}
+function goDo(tx,ty,act,now){const me=G.me;
+  if(!now&&act.type==='move'){if(G.prep||G.busy)return;G.q=[]}
+  else if(!now&&(G.prep||G.busy||me.act)){G.q=G.q||[];if(G.q.length>=4){float(me.x,me.y-28,'QUEUE FULL','#fff');return}
+    G.q.push({tx,ty,act});float(me.x,me.y-34,'QUEUED #'+G.q.length,'#9ff0e6');tone(880,.05,'sine',.05);return}
+  me.path=path(me.x,me.y,tx,ty);me.act=act}
+function nextTask(){const me=G.me;if(!G.q||!G.q.length||G.prep||G.busy||me.act||me.path.length||G.back||G.pendingBack||G.melt||G.art||G.rush)return;
+  const n=G.q.shift();if(n.act.type==='guest'){const c=n.act.c;if(!G.custs.includes(c)||c.state==='leave'||c.state==='gone'){nextTask();return}const p=approach(c);n.tx=p.x;n.ty=p.y}
+  goDo(n.tx,n.ty,n.act,true)}
+function qPos(n){if(n.act.type==='guest'){const c=n.act.c;return{x:c.x+8,y:c.y-(c.sitting?30:27)}}if(n.act.type==='litter')return{x:n.act.l.x+6,y:n.act.l.y-8};return{x:n.tx+6,y:n.ty-30}}
+function drawQueue(){(G.q||[]).forEach((n,i)=>{const p=qPos(n),x=Math.round(p.x),y=Math.round(p.y);R(x-4,y-1,8,8,'#2a1a2a');R(x-3,y,6,6,'#ff4fa3');mtext(i+1,x,y+1,'#fff',true,false)})}
 function arrive(a){
   const me=G.me;
   if(a.type==='move')return;
@@ -1262,7 +1277,7 @@ function arrive(a){
     if(!room){float(me.x,me.y-28,'SHELF FULL','#fff');return}if(!S.stock.books){float(me.x,me.y-28,'NO BOOKS LEFT','#ff9f6b');sfx.no();return}
     G.busy={t:.7,done:()=>{const n=Math.min(room,S.stock.books);S.shelves[s.i]+=n;S.stock.books-=n;float(me.x,me.y-28,'+'+n+' BOOKS','#9ff0e6');sfx.pick()}};return}
   if(a.type==='guest'){const c=a.c;if(!G.custs.includes(c)||c.state==='leave'||c.state==='gone')return;
-    if(Math.hypot(c.x-me.x,c.y-me.y)>28&&(a.tries||0)<4){a.tries=(a.tries||0)+1;const p=approach(c);goDo(p.x,p.y,a);return}
+    if(Math.hypot(c.x-me.x,c.y-me.y)>28&&(a.tries||0)<4){a.tries=(a.tries||0)+1;const p=approach(c);goDo(p.x,p.y,a,true);return}
     me.face=Math.abs(c.x-me.x)>Math.abs(c.y-me.y)?(c.x>me.x?'r':'l'):(c.y>me.y?'d':'u');doOp(a.op,c)}
 }
 function doOp(op,c){
@@ -1276,7 +1291,7 @@ function doOp(op,c){
     if(op==='chat'){c.state='visit';c.timer=8;c.path=path(c.x,c.y,262,82);ring();S.rep=Math.min(100,S.rep+1)}
     else if(op==='vbook'&&S.stock.books>0){S.stock.books--;c.say={s:'I WILL TREASURE IT!',t:2.4};c.state='visit2';c.slow=true;leave(c,'self')}
     else if(op==='home'){c.say={s:'OH... GOODNIGHT THEN.',t:2.4};c.state='visit2';leave(c,'self')}
-    else if(op==='back'){c.state='toBack';c.say={s:'LEAD THE WAY...',t:1.8};c.path=path(c.x,c.y,BACK.x,BACK.y);me.path=path(me.x,me.y,BACK.x+6,BACK.y);me.act=null;G.pendingBack=c}
+    else if(op==='back'){c.state='toBack';c.say={s:'LEAD THE WAY...',t:1.8};c.path=path(c.x,c.y,BACK.x,BACK.y);me.path=path(me.x,me.y,BACK.x+6,BACK.y);me.act=null;G.q=[];G.pendingBack=c}
     return}
   if(op==='order'&&c.state==='want'){const m0=menuItems(),dr=m0.filter(k=>DRINKS.includes(k)),m=G.theme==='heat'&&dr.length?dr:m0;c.item=G.moon?'moon':c.student&&Math.random()<.6?'coffee':c.type==='laptop'?'tea':c.type==='mom'?'coffee':(c.type==='suit'||c.type==='therapist')?m.reduce((a,b)=>MENU[b].p>MENU[a].p?b:a):rnd(m);c.state='ordered';c.orderedAt=G.t;c.pat=Math.min(1,c.pat+.5);c.patMax=(c.type==='suit'?17:c.type==='club'?36:30)*(S.up.comfy?1.3:1)*patMul(c);sfx.order();
     if(c.type==='mom')c.say={s:'ONE COFFEE. WE WILL SHARE.',t:2.2};if(c.type==='laptop')c.say={s:'JUST A TEA. AND THE WIFI.',t:2.2}}
@@ -1307,9 +1322,10 @@ cv.addEventListener('pointerdown',e=>{
   if(pop.style.display==='flex'){closePop();return}
   if(G.art){artDown=true;artTouch(toGame(e));return}
   if(G.rush){rushTap(toGame(e));return}
-  if(G.prep||G.busy||G.back||G.pendingBack||G.melt)return;
+  if(G.back||G.pendingBack||G.melt)return;
   const{x,y}=toGame(e),me=G.me;
   if(G.gift&&x>=48&&x<66&&y>=12&&y<32){openGift();return}
+  if(x>=CAPB.x-3&&x<CAPB.x+CAPB.w+3&&y>=CAPB.y-3&&y<CAPB.y+CAPB.h+3){openCapPop();return}
   const hits=G.custs.filter(c=>c.state!=='leave'&&c.state!=='gone'&&c.alpha>.5&&Math.abs(x-c.x)<9&&y>c.y-(c.sitting?27:24)&&y<c.y+4);
   if(hits.length){hits.sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));openPop(hits[0]);return}
   const sw=(G.staff||[]).find(w=>w.state!=='gone'&&w.state!=='hidden'&&w.state!=='exit'&&w.state!=='toBack'&&Math.abs(x-w.x)<9&&y>w.y-24&&y<w.y+4);if(sw){openStaffPop(sw);return}
@@ -1348,6 +1364,14 @@ function openPop(c){
     if(o[1]==='none')return;const p=approach(c);goDo(p.x,p.y,{type:'guest',c,op:o[1]})});
 }
 function closePop(){pop.style.display='none'}
+const CAPB={x:263,y:26,w:14,h:16};
+function drawCapBtn(){const b=CAPB;R(b.x-1,b.y-1,b.w+2,b.h+2,'#3d2218');R(b.x,b.y,b.w,b.h,'#ffd1e6');R(b.x+1,b.y+1,b.w-2,b.h-2,'#7a2a5a');
+  mtext('MAX',b.x+b.w/2,b.y+2,'#ffd1e6',true,false);mtext(maxG(),b.x+b.w/2,b.y+9,'#fff',true,false)}
+function openCapPop(){
+  const draw=()=>{pop.innerHTML='<b>Max guests inside: '+maxG()+'</b><button data-d="1" class="alt">+ Allow more</button><button data-d="-1" class="alt">&minus; Allow fewer</button><button data-d="0">Done</button>';
+    pop.querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const d=+b.dataset.d;if(!d){closePop();return}S.maxG=clamp(maxG()+d,2,10);sfx.pick();save();draw()})};
+  draw();pop.style.display='flex';const r=screenEl.getBoundingClientRect(),u=r.width/W,pw=pop.offsetWidth;
+  pop.style.left=clamp((CAPB.x+7)*u-pw/2,4,r.width-pw-4)+'px';pop.style.top=((CAPB.y+CAPB.h+4)*u)+'px'}
 
 /* ---------- render ---------- */
 function drawDoor(){
@@ -1374,7 +1398,7 @@ function render(){
   const now=G?G.t:performance.now()/1000;
   R(0,0,W,H,'#1a0d1f');if(G&&G.back&&G.back.on)ctx.setTransform(1,0,0,1,Math.round(Math.sin(performance.now()/22)*2),Math.round(Math.cos(performance.now()/29)));
   else if(G&&(G.shake>0||G.me.caf>=4)){const a=G.shake>0?2:1;ctx.setTransform(1,0,0,1,Math.round((Math.random()*2-1)*a),Math.round((Math.random()*2-1)*a))}
-  ctx.drawImage(bg,0,0);drawDecorBack();drawDoor();
+  ctx.drawImage(bg,0,0);drawDecorBack();drawDoor();if(G)drawCapBtn();
   if(!G){shelves().forEach(drawShelf);TABLES.forEach(t=>ctx.drawImage(tableImg,t.x-14,t.y-6));SEATS.forEach(drawChair);plants().forEach(drawPlant);return}
   G.litter.forEach(l=>LITTER[l.k](l.x,l.y,l.col));
   const list=[];
@@ -1406,6 +1430,7 @@ function render(){
     else if(c.state==='want')bubble(c.x,by,(x,y)=>exclaim(x,y-(Math.floor(now*4)%2)),c.pat);
     else if(c.state==='ordered')bubble(c.x,by,MENU[c.item].ico,c.pat);
     else if(c.state==='pay')bubble(c.x,by,bookIco,c.pat)});
+  drawQueue();
   if(me.say)tbubble(me.x,me.y-37,me.say.s,me.say.c||'#e0283c');
   (G.staff||[]).forEach(w=>{if(w.say&&w.state!=='gone'&&w.state!=='hidden')tbubble(w.x,w.y-37,w.say.s,'#7a2a5a')});
   G.notes.forEach(n=>{ctx.globalAlpha=Math.min(1,n.t);R(n.x,n.y,1,5,n.col);R(n.x-2,n.y+4,2,2,n.col);R(n.x+1,n.y,2,1,n.col);R(n.x+2,n.y+1,1,1,n.col);ctx.globalAlpha=1});
@@ -1684,7 +1709,7 @@ function frame(n){const dt=Math.min(.05,(n-last)/1000);last=n;
   if(!paused&&live&&panel.style.display!=='flex')update(dt);
   if(phase==='cutscene'){if(!paused)CUT.t+=dt;renderCut()}else render();musicUpdate();requestAnimationFrame(frame)}
 document.addEventListener('visibilitychange',()=>{paused=document.hidden;if(document.hidden)musicStop();last=performance.now();if(document.hidden&&G&&phase!=='title')saveGame()});
-window.__mgr={staffPop:w=>openStaffPop(w),doOp:(o,c)=>doOp(o,c),arrive:a=>arrive(a),spawn:()=>spawn(),get music(){return music},get track(){return music&&music.name},get G(){return G},get S(){return S},get phase(){return phase}};
+window.__mgr={seats:()=>SEATS,goDo:(...a)=>goDo(...a),approach:c=>approach(c),capPop:()=>openCapPop(),inside:()=>inside(),staffPop:w=>openStaffPop(w),doOp:(o,c)=>doOp(o,c),arrive:a=>arrive(a),spawn:()=>spawn(),get music(){return music},get track(){return music&&music.name},get G(){return G},get S(){return S},get phase(){return phase}};
 buildGrid();
 (document.fonts?document.fonts.load(FONT):Promise.resolve()).catch(()=>{}).finally(()=>{titlePanel();requestAnimationFrame(frame)});
 
