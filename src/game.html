@@ -586,7 +586,7 @@ function gunPix(p,ch,sk){const g=ch.gun,r=clamp(g.t/.3,0,1),dy=Math.round((1-r)*
   q(10,11,3,1,sk);q(12,10,3,2,'#2b2b33');q(15,10,2,1,'#2b2b33');q(13,10,1,1,'#6a6a78');q(12,12,1,2,'#5a3a2a');
   if(g.fire>0&&r>=1){q(17,9,2,3,'#ffe066');q(19,10,2,1,'#fff6c8');q(17,8,1,1,'#ff9f3a');q(17,12,1,1,'#ff9f3a')}}
 const muzzle=(o)=>({x:Math.round(o.x)-6+(o.gun.dir==='l'?-6:18),y:Math.round(o.y)-20+10});
-function fireAtBeachgoer(c){const me=G.me;if(!me.gun)me.gun={dir:c.x>=me.x?'r':'l',t:1,fire:0};shootFx(me,Math.round(c.x),Math.round(c.y)-12);me.gun.hold=1.1;killGuest(c);S.rep=Math.max(0,S.rep-5);float(me.x,me.y-34,'-5 REP','#ff4d4d');STRESS(15);S.stats.shot=1;sticker('shot');
+function fireAtBeachgoer(c){const me=G.me;if(!me.gun)me.gun={dir:c.x>=me.x?'r':'l',t:1,fire:0};shootFx(me,Math.round(c.x),Math.round(c.y)-12);me.gun.hold=1.1;killGuest(c);S.kills=(S.kills||0)+1;S.rep=Math.max(0,S.rep-5);float(me.x,me.y-34,'-5 REP','#ff4d4d');STRESS(15);S.stats.shot=1;sticker('shot');
   G.custs.forEach(o=>{if(o!==c&&!['leave','gone','dead'].includes(o.state)&&!o.ghost){o.say={s:rnd(['AAAAH!','SHE HAS A GUN!','RUN!!!','I AM OUT!']),t:1.6};o.fled=true;leave(o,'self')}});
   G.spawn=Math.max(G.spawn,14);setTimeout(()=>{if(G&&c.state==='dead'&&!G.cops)callCops(c,true)},2200)}
 function shootFx(o,tx,ty){o.gun.fire=.14;const m=muzzle(o);G.tracers=G.tracers||[];G.tracers.push({x1:m.x,y1:m.y,x2:tx,y2:ty,t:.09});G.flash={x:tx,y:ty,t:.12};sfx.gun()}
@@ -756,6 +756,7 @@ function update(dt){
   if(me.caf>0)me.caf=Math.max(0,me.caf-dt/25);if(me.say){me.say.t-=dt;if(me.say.t<=0)me.say=null}
   if(G.shake>0)G.shake=Math.max(0,G.shake-dt);
   if((S.stress||0)>=100&&!G.melt&&!G.prep&&!G.busy&&!G.back&&!G.pendingBack)meltdown();
+  if(phase==='day'&&G.t>3&&arrestDue()&&!G.cops&&!G.back&&!G.pendingBack&&!G.melt&&!G.tut&&!G.landlord)startArrest();
   extraUpdate(dt);if(G.tut)tutUpdate(dt);if(G.staff)G.staff.forEach(w=>staffAI(w,dt));
   if(phase==='day'&&G.lawyer&&!G.lawyer.done&&G.t>=G.lawyer.at){G.lawyer.done=true;const c=makeGuest('lawyer'),p=snap(G.me.x+(G.me.x>160?-16:16),G.me.y+2);c.path=path(c.x,c.y+4,p.x,p.y);G.custs.push(c);ring()}if(TOASTS.length){TOASTS[0].t-=dt;if(TOASTS[0].t<=0)TOASTS.shift()}
   if(G.pendingBack){const v=G.pendingBack;if(v.state==='hidden'&&!me.path.length){me.alpha=0;G.pendingBack=null;G.back={t:0,dur:7.5,on:false,v};S.stats.back=1;sticker('back');if(v.isStaff){S.lawsuit={id:v.ref.id,name:v.ref.name};S.stats.staffBack=1}else{S.stats.backCount=(S.stats.backCount||0)+1;S.admirer={skin:v.skin,hair:v.hair,outfit:v.outfit,top:v.top,bottom:v.bottom,style:v.style,shoe:v.shoe,pat:v.pat}}G.banner={s:'IN THE BACK...',t:2.2}}}
@@ -895,6 +896,7 @@ function callCops(c,collect){if(G.cops)return;G.cops={c,collect,state:'wait',t:c
   sfx.siren();sticker('cops');S.stats.cops=1;G.banner={s:'POLICE ON THE WAY!',t:2}}
 function updateCops(dt){const k=G.cops,c=k.c,u=k.units;k.t-=dt;
   u.forEach(o=>{o.alpha=Math.min(1,(o.alpha||0)+dt*3)});
+  if(k.arrest){arrestTick(k,dt);return}
   if(k.state==='wait'){if(!k.collect&&!c.say&&Math.random()<dt*.6)c.say={s:rnd(['HIC! MAKE ME!','I PAID FOR THIS SAND!','WHO CALLED THE COPS?!','NOT AGAIN...']),t:1.6};
     if(k.t<=0){k.state='walk';sfx.knock();u.forEach((o,i)=>{const p=snap(c.x+(i?12:-12),c.y+4);o.path=path(o.x,o.y,p.x,p.y)})}return}
   if(k.state==='walk'){let done=true;u.forEach(o=>{if(!step(o,dt,60))done=false});u.forEach(o=>{if(!o.moving)o.face=c.x>o.x?'r':'l'});
@@ -1224,6 +1226,38 @@ function buskDone(k){hulkButtons(null);S.coins+=k.earned;const need=rentAmt();
   else{save();openPanel('<h2>Another night in the box</h2><div class="t">You made $'+k.earned+' today. You need $'+Math.ceil(need-S.coins)+' more to get the cafe back.</div><div class="line"><span>Cash</span><span class="money">$'+Math.floor(S.coins)+'</span></div><button id="nx">Busk again (day '+(S.day+1)+')</button>');
     document.getElementById('nx').onclick=()=>{S.day++;save();startBusk()}}}
 
+/* ---------- 15 bodies: the cops come for you ---------- */
+const arrestDue=()=>S.loc!=='bahamas'&&(S.kills||0)>=15;
+function startArrest(){G.cops={arrest:true,state:'wait',t:2.2,units:[copUnit(0),copUnit(1)],c:null};G.q=[];G.spawn=999;sfx.siren();sticker('cops');G.banner={s:'THE COPS ARE HERE FOR YOU!',t:2.5};
+  G.custs.forEach(o=>{if(!['leave','gone','dead','busted','squished'].includes(o.state)&&!o.ghost&&!o.takeout&&!o.isStaff){o.say={s:rnd(['FINALLY!','ARREST HER!','I KNEW IT!','SHE DID IT!']),t:2};o.fled=true;leave(o,'self')}})}
+function arrestTick(k,dt){const u=k.units,me=G.me;if(k.state!=='lead'){me.path=[];me.act=null;G.q=[]}
+  if(k.state==='wait'){if(k.t<=0){k.state='walk';sfx.knock();u.forEach((o,i)=>{const p=snap(me.x+(i?14:-14),me.y);o.path=path(o.x,o.y,p.x,p.y)})}return}
+  if(k.state==='walk'){let d=true;u.forEach(o=>{if(!step(o,dt,70))d=false;if(!o.moving)o.face=me.x>o.x?'r':'l'});
+    if(d){k.state='freeze';k.t=2;u.forEach(o=>{o.gun={dir:me.x>o.x?'r':'l',t:0,fire:0};o.face=o.gun.dir});tone(700,.04,'square',.05);u[0].say={s:"FREEZE! YOU'RE UNDER ARREST!",t:2};u[1].say={s:'FIFTEEN BODIES, MA\'AM.',t:2.4}}return}
+  if(k.state==='freeze'){if(k.t<=0){k.state='choice';arrestPanel()}return}
+  if(k.state==='shoot'){k.st=(k.st||0)+dt;const t=k.st,aim=o=>{me.gun=me.gun||{t:1,fire:0};me.gun.dir=o.x>me.x?'r':'l';me.face=me.gun.dir;me.gun.hold=null};
+    [[.5,0],[1.1,1]].forEach(([at,i])=>{const o=u[i];if(t>at-.35&&!o.aimed){o.aimed=1;aim(o)}if(t>at&&!o.dead){shootFx(me,Math.round(o.x),Math.round(o.y)-12);o.dead=true;o.gun=null;o.say=null;dropLitter(o.x,o.y+2,'blood');G.shake=.4}});
+    if(t>1.9&&!k.line){k.line=1;me.gun.hold=1;me.say={s:'TIME FOR A VACATION.',t:2.2}}
+    if(t>3.6){G.cops=null;S.kills=(S.kills||0)+2;S.stats.copkill=1;fleeToBahamas();G.closedEarly=true;S.litter=[];showLock(false);summary()}return}
+  if(k.state==='cuff'){if(k.t<=0){k.state='lead';me.path=path(me.x,me.y,DOOR.spot.x,DOOR.spot.y);u.forEach((o,i)=>{o.gun=null;o.path=path(o.x,o.y,DOOR.spot.x+(i?6:-6),DOOR.spot.y+4)})}return}
+  if(k.state==='lead'){me.act=null;let d=true;u.forEach(o=>{if(!step(o,dt,30))d=false});if(d&&!me.path.length){k.state='gone';G.cops=null;jailPanel()}}}
+function arrestPanel(){openPanel('<h2 id="arrestP">Busted</h2><div class="t">Fifteen bodies. Two cops have their guns on you and the cuffs out.</div>'+
+  '<button id="arShoot" class="warn">Shoot the cops and flee to the Bahamas</button><div class="t">Grab what you can and run. '+BAH_TXT+'</div>'+
+  '<button id="arJail" class="alt">Go to jail and wait for court</button><div class="t">Three days in a cell, then the judge decides. Walk free and you keep the cafe. If not, it\'s over.</div>');
+  document.getElementById('arShoot').onclick=()=>{closePanel();G.cops.state='shoot';G.cops.st=0};
+  document.getElementById('arJail').onclick=()=>{closePanel();const k=G.cops;k.state='cuff';k.t=1.4;k.units[0].say={s:'SMART CHOICE.',t:1.6};G.me.say={s:'...FINE.',t:1.4}}}
+function jailPanel(){musicStop();phase='summary';showLock(false);S.day+=3;if(S.rentDue)S.rentDue+=3;delete S.mid;S.litter=[];save();sticker('jail');
+  openPanel('<h2>Jail</h2><div class="t">Orange jumpsuit. Bad coffee. Three days of staring at a wall. On day '+S.day+' a guard bangs on the bars: "You\'re up."</div><button id="nx">Go to court</button>');
+  document.getElementById('nx').onclick=()=>{closePanel();const win=Math.random()<(window.__acquit!=null?window.__acquit:.5);
+    startCourt(win,()=>verdict(win));CUT.ret='summary';
+    CUT.lines=[[.6,2.8,80,22,'ORDER IN THE COURT!'],[3,5.4,32,52,'FIFTEEN VICTIMS, YOUR HONOR.'],[5.5,7.9,32,52,'ALL AT HER LITTLE CAFE.'],[8,10.6,32,52,'SHOT. SQUISHED. FED TO FISH.'],[10.8,12.2,128,52,'SELF-DEFENSE.'],[12.3,14.5,80,22,'ALL FIFTEEN TIMES?'],[14.7,16.4,128,52,'...YES.'],[16.6,19.6,80,22,win?'NOT GUILTY!':'GUILTY!']]}}
+function verdict(win){phase='summary';
+  if(win){S.kills=0;S.rep=Math.max(0,S.rep-20);save();sticker('acquit');
+    openPanel('<h2>Not guilty!</h2><div class="t">The jury bought "self-defense". All fifteen times. You get your keys back, but the town has questions. -20 reputation.</div><button id="nx">Open day '+(S.day+1)+'</button>');
+    document.getElementById('nx').onclick=()=>{S.day++;save();startDay()}}
+  else{const keep={album:S.album,ach:S.ach,unl:S.unl},d=S.day,k=S.kills;S=Object.assign(fresh(),keep);save();
+    openPanel('<h2 id="arrestP">Guilty</h2><div class="t">Fifteen consecutive life sentences. The cafe is seized and turned into a Basic Bean. You lasted '+d+' days and racked up '+k+' bodies.</div><div class="t">Your stickers and achievements are kept.</div><button id="goT">Start over</button>');
+    document.getElementById('goT').onclick=()=>{G=null;titlePanel()}}}
 /* ---------- takeout window, contactless ordering, poppy's drive-thru ---------- */
 const TAKE={x:160,y:60};
 function newTakeout(){const c=makeGuest('takeout',true);Object.assign(c,{takeout:true,x:TAKE.x,y:TAKE.y,alpha:1,state:'want',sitting:false,moving:false,path:[],pat:1,patMax:40*patMul(c),car:rnd(['#ff7fbf','#45d1c7','#ffe066','#b48cff','#ff9f6b'])});
@@ -1351,7 +1385,7 @@ function drawToast(){const o=TOASTS[0],w=o.s.length*4+10,x=160-w/2;ctx.globalAlp
 
 /* stickers */
 const STICKERS=[['normal','Regular girlie',1],['suit','Businesswoman',1],['drunk','Tipsy beachgoer',1],['hippie','Hippie girlie',1],['polo','Cargo shorts man',1],['influencer','Influencer',1],['laptop','Laptop squatter',1],['sniffer','Book sniffer',1],['mom','Mom group',1],['ex','Your ex',1],['ghost','The ghost',1],['inspector','Health inspector',1],['club','Book club',1],['rival','Basic Bean owner',1],['therapist','Your therapist',1],['suitman','The gentleman?',1],['admirer','Your admirer',1],['journo','The critic',1],
-  ['cat','The cat'],['moon','Full moon'],['outage','Blackout'],['karaoke','Karaoke night'],['kiss','First kiss'],['back','The back room'],['high','Secondhand high'],['mellow','Chill businesswoman'],['cops','Called the cops'],['hulk','Hulked out'],['bahamas','Island life'],['party','Club night'],['hotbox','Hotbox night'],['dog','Island dog'],['bestie','Poppy'],['poppydt',"Poppy's drive-thru"],['landlord','The landlord'],['repair','Repair bill'],['box','Rock bottom'],['busk','Street musician'],['takeout','Takeout'],['qr','Contactless'],['fishing','Gone fishing'],['marlin','Big catch'],['boat','Rocked the boat'],['overboard','Overboard'],['shot','Took matters into her own hands'],['meltdown','Meltdown'],['brawl','Book brawl'],['therapy','Therapy'],['stain','Coffee stain'],['jitter','Jittery'],['combo','Girlboss combo'],['mystery','Mystery guest'],['gift','Morning gift'],['rain','Rainy day'],['heat','Heatwave'],['love',"Valentine's"],['exam','Exam week'],['staff','Your staff'],['romance','Office romance'],['lawsuit','The lawsuit']].map(a=>({k:a[0],n:a[1],g:a[2]}));
+  ['cat','The cat'],['moon','Full moon'],['outage','Blackout'],['karaoke','Karaoke night'],['kiss','First kiss'],['back','The back room'],['high','Secondhand high'],['mellow','Chill businesswoman'],['cops','Called the cops'],['hulk','Hulked out'],['bahamas','Island life'],['party','Club night'],['hotbox','Hotbox night'],['dog','Island dog'],['bestie','Poppy'],['poppydt',"Poppy's drive-thru"],['landlord','The landlord'],['repair','Repair bill'],['box','Rock bottom'],['jail','Jailbird'],['acquit','Not guilty'],['busk','Street musician'],['takeout','Takeout'],['qr','Contactless'],['fishing','Gone fishing'],['marlin','Big catch'],['boat','Rocked the boat'],['overboard','Overboard'],['shot','Took matters into her own hands'],['meltdown','Meltdown'],['brawl','Book brawl'],['therapy','Therapy'],['stain','Coffee stain'],['jitter','Jittery'],['combo','Girlboss combo'],['mystery','Mystery guest'],['gift','Morning gift'],['rain','Rainy day'],['heat','Heatwave'],['love',"Valentine's"],['exam','Exam week'],['staff','Your staff'],['romance','Office romance'],['lawsuit','The lawsuit']].map(a=>({k:a[0],n:a[1],g:a[2]}));
 function sticker(k){if(!S.album||S.album[k]||!STICKERS.some(s=>s.k===k))return;S.album[k]=1;const s=STICKERS.find(s=>s.k===k);toast('NEW STICKER: '+s.n,'#9ff0e6');if(Object.keys(S.album).length>=25)achieve('collector')}
 const ICON={
   repair:()=>{R(3,4,3,14,'#8a8f99');R(1,2,7,4,'#8a8f99');R(10,8,3,12,'#c43d3d');R(8,6,7,3,'#555')},
@@ -1669,8 +1703,8 @@ function renderCourt(){
   drawChar({skin:'#c68a5e',hair:'#1c1c28',style:'bun',glasses:true,outfit:'suit',top:'#1f2a4a',bottom:'#1f2a4a',face:'r',brief:true},32,80,t);
   drawChar({...me,face:'l'},128,80,t);
   if(!CUT.g1&&t>.6){CUT.g1=1;sfx.knock()}if(!CUT.g2&&t>16.6){CUT.g2=1;sfx.knock()}
-  const L=[[.6,2.8,80,22,'ORDER IN THE COURT!'],[3,5.4,32,52,'MY CLIENT WAS VIGOROUSLY SMASHED...'],[5.5,7.9,32,52,'OVER AND OVER, YOUR HONOR.'],[8,10.6,32,52,'THOSE CHEEKS ARE RAW AND RED!'],[10.8,12.2,128,52,'...'],[12.3,14.5,80,22,'HOW DO YOU PLEAD?'],[14.7,16.4,128,52,'...'],[16.6,19.6,80,22,win?'CASE DISMISSED!':'GUILTY! PAY UP!']];
-  L.forEach(l=>{if(t>=l[0]&&t<l[1])tbubble(l[2],l[3],l[4],l[4].startsWith('GUILTY')?'#e0283c':'#2a1a2a')});
+  const L=CUT.lines||[[.6,2.8,80,22,'ORDER IN THE COURT!'],[3,5.4,32,52,'MY CLIENT WAS VIGOROUSLY SMASHED...'],[5.5,7.9,32,52,'OVER AND OVER, YOUR HONOR.'],[8,10.6,32,52,'THOSE CHEEKS ARE RAW AND RED!'],[10.8,12.2,128,52,'...'],[12.3,14.5,80,22,'HOW DO YOU PLEAD?'],[14.7,16.4,128,52,'...'],[16.6,19.6,80,22,win?'CASE DISMISSED!':'GUILTY! PAY UP!']];
+  L.forEach(l=>{if(t>=l[0]&&t<l[1])tbubble(l[2],l[3],l[4],/^(GUILTY|NOT GUILTY)/.test(l[4])&&!(CUT.lines&&CUT.win)?'#e0283c':'#2a1a2a')});
   ctx.setTransform(1,0,0,1,0,0);VW=320;
   const f=Math.max(0,1-t/.5,1-(20.4-t)/.5);if(f>0){ctx.globalAlpha=f;R(0,0,W,H,'#000');ctx.globalAlpha=1}}
 
@@ -1884,7 +1918,7 @@ function render(){
   if(G.karaoke)list.push({y:120,d:drawMic});
   if(G.moms&&G.moms.some(m=>m.sitting&&m.state!=='leave'&&m.state!=='gone'))list.push({y:TABLES[0].y+8.05,d:drawCloth});
   if(G.guard)list.push({y:G.guard.y,d:()=>drawChar(G.guard,G.guard.x,G.guard.y,now)});
-  if(G.cops)G.cops.units.forEach(o=>list.push({y:o.y,d:()=>{ctx.globalAlpha=o.alpha;drawChar(o,o.x,o.y,now);ctx.globalAlpha=1}}));
+  if(G.cops)G.cops.units.forEach(o=>list.push({y:o.dead?o.y-8:o.y,d:()=>{if(o.dead){drawBody(o);return}ctx.globalAlpha=o.alpha;drawChar(o,o.x,o.y,now);ctx.globalAlpha=1}}));
   (G.staff||[]).forEach(w=>{if(w.state==='gone'||w.state==='hidden')return;list.push({y:w.y,d:()=>{drawChar(w,w.x,w.y,now);if(w.carry){const x=Math.round(w.x)-4,y=Math.round(w.y)-31;R(x-1,y+7,10,2,'#c0c7cf');MENU[w.carry].ico(x,y)}if(w.prep>0){R(w.x-6,w.y-27,12,3,'#2a1a2a');R(w.x-5,w.y-26,clamp(Math.round(10*(1-w.prep/w.prepD)),0,10),1,'#5fd16b')}}})});
   const me=G.me;me.stoned=!!(G.hotbox&&G.hotbox.on&&phase!=='chores');list.push({y:me.y,d:()=>{if(G.trip>0){ctx.save();ctx.translate(me.x,me.y);ctx.rotate(Math.sin(G.trip*14)*.3);ctx.translate(-me.x,-me.y)}drawChar(me,me.x,me.y,now);if(G.trip>0)ctx.restore();me.tray.forEach((it,i)=>{const x=Math.round(me.x)-9+i*9,y=Math.round(me.y)-31;R(x-1,y+7,10,2,'#c0c7cf');MENU[it].ico(x,y)})}});
   list.sort((a,b)=>a.y-b.y).forEach(o=>o.d());
@@ -1942,7 +1976,7 @@ function render(){
 function showLock(v){lockBtn.style.display=v?'block':'none';arrBtn.style.display=v?'block':'none';if(!v)arrBtn.textContent='Move furniture'}
 arrBtn.onclick=e=>{e.stopPropagation();arrangeToggle()};
 function openPanel(html){closePop();panel.className='';panel.innerHTML=html;panel.style.display='flex';panel.scrollTop=0;addX()}
-function addX(){if(panel.querySelector('#xclose,#shopX,#newg,#cont'))return;
+function addX(){if(panel.querySelector('#xclose,#shopX,#newg,#cont,#arrestP'))return;
   const b=document.createElement('button');b.className='alt xbtn';b.innerHTML='&#x2715;';b.setAttribute('aria-label','Close this menu');
   b.onclick=e=>{e.stopPropagation();xAct()};const h=panel.querySelector('.hdr,.mast');if(h)h.appendChild(b);else{b.classList.add('px');panel.prepend(b)}}
 function xAct(){const t=panel.querySelector('#aback,#hback,#dback,#iback,#wback,#mres,#xc,#nx,#hStay');if(t){t.click();return}
@@ -2045,7 +2079,7 @@ function gameMenu(msg){
   };
 }
 menuB.addEventListener('click',()=>{closePop();gameMenu()});
-window.mgrBack=()=>{if(phase==='cutscene'){endCut();return true}const live=G&&(phase==='day'||phase==='closing'||phase==='chores');if(!live)return false;closePop();if(panel.style.display==='flex')closePanel();else gameMenu();return true};
+window.mgrBack=()=>{if(phase==='cutscene'){endCut();return true}const live=G&&(phase==='day'||phase==='closing'||phase==='chores');if(!live)return false;closePop();if(panel.querySelector('#arrestP'))return true;if(panel.style.display==='flex')closePanel();else gameMenu();return true};
 
 /* ---------- the journalist's article ---------- */
 function genArticle(){
@@ -2296,7 +2330,7 @@ function renderFish(){const k=CUT,dt=Math.min(.05,k.dtLast||.016);k.st+=dt;const
       else if(k.stage==='shoot'){const o=k.dog?2:0;if(!k.shot){k.shot=1;if(k.dog)k.dogX=bx+3;k.me.gun={dir:'l',t:0,fire:0};k.meFace='l';k.girlFace='r';tone(900,.05,'square',.05);tone(600,.05,'square',.05,.06)}
         const gg=k.me.gun;if(gg){gg.t+=dt;gg.fire=Math.max(0,gg.fire-dt)}
         if(t<.55&&!k.gone)mini(t<.3?'...?':'WAIT, WHAT ARE YOU--',bx+8,by-36,'#2a1a2a');
-        if(t>.55&&!k.fired){k.fired=1;sfx.gun();k.flash=.12;if(gg)gg.fire=.14}
+        if(t>.55&&!k.fired){k.fired=1;S.kills=(S.kills||0)+1;sfx.gun();k.flash=.12;if(gg)gg.fire=.14}
         if(k.fired&&k.flash>0){ctx.strokeStyle='#fff6c8';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(bx+19,by-11);ctx.lineTo(bx+15,by-11);ctx.stroke()}
         if(t>2.4&&k.me.gun)k.me.gun=null;
         if(k.flash>0){k.flash-=dt;R(0,0,160,90,'#ffffff55')}
@@ -2518,7 +2552,7 @@ function renderHulk(){const k=CUT,dt=Math.min(.05,k.t-k.lt);k.lt=k.t;k.st+=dt;co
     ctx.save();const sh=(t<6?t/3:2)+(t>6?2:0);ctx.translate((Math.random()*2-1)*sh,(Math.random()*2-1)*sh);
     if(k.crashed){const w=Math.min(120,(t-6)*90+40);const g=ctx.createLinearGradient(0,0,0,40);g.addColorStop(0,'#6fb8ff');g.addColorStop(1,'#d8f1ff');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(me.x-w/2,0);
       for(let i=0;i<=8;i++)ctx.lineTo(me.x-w/2+w*i/8,14+((i*37)%11)+(t-6)*6);ctx.lineTo(me.x+w/2,0);ctx.fill()}
-    k.victims.forEach(v=>{const c=v.c;if(t>=v.at&&!v.done){v.done=true;c.state='squished';c.alpha=0;c.say=null;sfx.thump();noise(.2,.15);G.floats.push({x:c.x,y:c.y-24,txt:rnd(['SQUISH!','SPLAT!','CRUNCH!']),col:'#ff4d4d',t:1.4});for(let i=0;i<12;i++)k.rubble.push({x:c.x-8+Math.random()*16,y:-20,vy:200,ty:c.y-2-Math.random()*6,w:4+Math.random()*6|0,h:3+Math.random()*4|0,c:rnd(['#6b3a2c','#8a8f9a','#9a5a40'])})}
+    k.victims.forEach(v=>{const c=v.c;if(t>=v.at&&!v.done){v.done=true;S.kills=(S.kills||0)+1;c.state='squished';c.alpha=0;c.say=null;sfx.thump();noise(.2,.15);G.floats.push({x:c.x,y:c.y-24,txt:rnd(['SQUISH!','SPLAT!','CRUNCH!']),col:'#ff4d4d',t:1.4});for(let i=0;i<12;i++)k.rubble.push({x:c.x-8+Math.random()*16,y:-20,vy:200,ty:c.y-2-Math.random()*6,w:4+Math.random()*6|0,h:3+Math.random()*4|0,c:rnd(['#6b3a2c','#8a8f9a','#9a5a40'])})}
       if(v.done){ctx.fillStyle='#a01024';ctx.beginPath();ctx.ellipse(c.x,c.y+1,13,4,0,0,7);ctx.fill();ctx.fillStyle='#d42a40';ctx.fillRect(c.x-16,c.y-1,3,2);ctx.fillRect(c.x+13,c.y+2,4,2);ctx.fillRect(c.x+3,c.y-4,2,2);
         ctx.save();ctx.translate(c.x,c.y+2);ctx.scale(1.45,.2);const prev=c.alpha;c.alpha=1;drawChar(c,0,0,0);c.alpha=prev;ctx.restore()}});
     k.rubble.forEach(r=>{if(r.y<r.ty){r.vy+=400*dt;r.y=Math.min(r.ty,r.y+r.vy*dt)}R(r.x,r.y,r.w,r.h,r.c);R(r.x,r.y,r.w,1,'#fff3')});
@@ -2618,10 +2652,12 @@ function hulkChoice(){hulkButtons(null);if(hd)hd.style.display='none';G.shake=0;
   G.custs.forEach(c=>{if(c.state!=='gone')c.state='gone',c.alpha=0});G.custs=[];G.litter=[];G.cops=null;
   openPanel('<h2>What now?</h2><div class="t">There is a giant hole in the roof, '+(sq?sq+' customer'+(sq>1?'s are':' is')+' now a pancake, ':'')+'Basic Bean is fishing her barista out of the ocean, and you smell faintly of patchouli.</div>'+
     '<button id="hStay">Stay and rebuild</button><div class="t">-20 reputation. For 5 days: earnings cut by 40%, fewer guests, and $25 a night toward roof repairs.</div>'+
-    '<button id="hFlee" class="alt">Flee to the Bahamas</button><div class="t">Open a new beach cafe. Keep your cash (at least $200 to start) and stickers. Your upgrades stay behind. Reputation resets to 40, and Basic Bean will never find you there.</div>');
+    '<button id="hFlee" class="alt">Flee to the Bahamas</button><div class="t">'+BAH_TXT+'</div>');
   const fin=()=>{G.closedEarly=true;S.litter=[];showLock(false);summary()};
   document.getElementById('hStay').onclick=()=>{S.rep=Math.max(0,S.rep-20);S.rebuild=5;fin()};
-  document.getElementById('hFlee').onclick=()=>{S.loc='bahamas';S.rep=40;S.rebuild=0;S.welcome=1;S.stock.books+=(S.shelves[4]||0)+(S.shelves[5]||0);S.shelves[4]=0;S.shelves[5]=0;S.up={};delete S.lay;S.rentDue=S.day+7;S.rentLate=null;S.rentMul=1;S.ll=50;S.llw=null;S.maxG=Math.min(maxG(),6);G.fled=true;sticker('bahamas');fin()}}
+  document.getElementById('hFlee').onclick=()=>{fleeToBahamas();fin()}}
+function fleeToBahamas(){S.loc='bahamas';S.rep=40;S.rebuild=0;S.welcome=1;S.stock.books+=(S.shelves[4]||0)+(S.shelves[5]||0);S.shelves[4]=0;S.shelves[5]=0;S.up={};delete S.lay;S.rentDue=S.day+7;S.rentLate=null;S.rentMul=1;S.ll=50;S.llw=null;S.maxG=Math.min(maxG(),6);G.fled=true;sticker('bahamas')}
+const BAH_TXT='Start over with a beach cafe. You keep your cash (at least $200 to start), your staff and your stickers. Your upgrades, extra tables and extra bookshelves stay behind. Reputation resets to 40. Rent is $225 a week to a new landlord, first due in 7 days.';
 
 /* ---------- loop ---------- */
 let last=performance.now(),paused=false;
