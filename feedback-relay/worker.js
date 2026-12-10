@@ -1,8 +1,9 @@
 // Manic Girlie Rush feedback relay (Cloudflare Worker).
-// The game POSTs {text, at, day, loc, ua}; this appends it to feedback.txt in the repo.
+// The game POSTs {text, at, day, loc}; this appends it to feedback.txt in a PRIVATE feedback repo.
+// No IPs or device info are written. The IP is only held briefly in memory for the spam limit.
 // Secrets/vars (set in the Cloudflare dashboard, never in the game):
 //   GH_TOKEN  - fine-grained GitHub token, this repo only, "Contents: Read and write"
-//   GH_REPO   - e.g. bwink84/manic-girlie-rush
+//   GH_REPO   - a PRIVATE repo, e.g. bwink84/manic-girlie-rush-feedback
 //   GH_FILE   - optional, defaults to feedback.txt
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
 const recent = new Map(); // per-instance soft rate limit: ip -> [timestamps]
@@ -21,7 +22,7 @@ export default {
     if (!text) return new Response('Empty', { status: 400, headers: CORS });
     hits.push(now); recent.set(ip, hits);
     const when = new Date(Number(m.at) || now).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
-    const entry = `---------------------------------------\n${when} | day ${clean(m.day, 6)} | ${clean(m.loc, 12) || '-'} | ${clean(m.ua, 120)}\n${text}\n\n`;
+    const entry = `---------------------------------------\n${when} | day ${clean(m.day, 6)} | ${clean(m.loc, 12) || '-'}\n${text}\n\n`;
     const file = env.GH_FILE || 'feedback.txt';
     const api = `https://api.github.com/repos/${env.GH_REPO}/contents/${file}`;
     const H = { Authorization: `Bearer ${env.GH_TOKEN}`, Accept: 'application/vnd.github+json', 'User-Agent': 'mgr-feedback-relay' };

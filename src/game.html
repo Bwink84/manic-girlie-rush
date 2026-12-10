@@ -2627,13 +2627,13 @@ function fbSetQ(q){try{localStorage.setItem('mgr_fbq',JSON.stringify(q.slice(-20
 function fbPost(m){if(!FEEDBACK_URL)return Promise.reject(0);return fetch(FEEDBACK_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(m)}).then(r=>{if(!r.ok)throw r.status})}
 function fbFlush(){const q=fbQueue();if(!q.length||!FEEDBACK_URL||!navigator.onLine)return;const m=q[0];fbPost(m).then(()=>{fbSetQ(fbQueue().filter(x=>x.at!==m.at));fbFlush()}).catch(()=>{})}
 function feedbackPanel(back){
-  openPanel('<h2>Feedback</h2><button id="fbx" style="display:none"></button><div class="t">Found a bug? Got an idea? Tell the developer (up to 1000 characters).</div><textarea id="fbt" rows="5" maxlength="1000" placeholder="Type your feedback here..."></textarea><div class="t" id="fbc" style="text-align:right;font-size:.7em">0 / 1000</div><button id="fbs">Send feedback</button>');
+  openPanel('<h2>Feedback</h2><button id="fbx" style="display:none"></button><div class="t">Found a bug? Got an idea? Tell the developer (up to 1000 characters). Please don\'t include personal info like your email or real name.</div><textarea id="fbt" rows="5" maxlength="1000" placeholder="Type your feedback here..."></textarea><div class="t" id="fbc" style="text-align:right;font-size:.7em">0 / 1000</div><button id="fbs">Send feedback</button>');
   const ta=document.getElementById('fbt'),c=document.getElementById('fbc'),sb=document.getElementById('fbs');
   ta.oninput=()=>{if(ta.value.length>1000)ta.value=ta.value.slice(0,1000);c.textContent=ta.value.length+' / 1000'};
   ta.onkeydown=e=>e.stopPropagation();
   document.getElementById('fbx').onclick=()=>back();
   sb.onclick=()=>{const txt=ta.value.trim().slice(0,1000);if(!txt){c.textContent='Type something first!';return}
-    const m={text:txt,at:Date.now(),day:S&&S.day||0,loc:S&&S.loc||'',ua:navigator.userAgent.slice(0,120)};sb.disabled=true;sb.textContent='Sending...';
+    const m={text:txt,at:Date.now(),day:S&&S.day||0,loc:S&&S.loc||''};sb.disabled=true;sb.textContent='Sending...';
     const ok=msg=>{openPanel('<h2>Thank you!</h2><div class="t">'+msg+'</div><button id="fbd">Done</button>');document.getElementById('fbd').onclick=()=>back()};
     fbPost(m).then(()=>ok('Your feedback was sent. The developer reads every one.')).catch(()=>{fbSetQ(fbQueue().concat([m]));ok('No connection right now, so your feedback is saved on this device. It will send by itself next time you are online.')})}}
 setTimeout(fbFlush,4000);addEventListener('online',fbFlush);
