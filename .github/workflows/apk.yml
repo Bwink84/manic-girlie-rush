@@ -42,18 +42,23 @@ jobs:
         env:
           KS_PASS: ${{ secrets.KS_PASS }}
         run: |
-          gradle -p android assembleRelease --no-daemon
+          gradle -p android assembleRelease bundleRelease --no-daemon
           cp android/app/build/outputs/apk/release/app-release.apk ManicGirlieRush.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab ManicGirlieRush.aab
 
       - uses: actions/upload-artifact@v4
         with:
           name: ManicGirlieRush-apk
-          path: ManicGirlieRush.apk
+          path: |
+            ManicGirlieRush.apk
+            ManicGirlieRush.aab
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: Manic Girlie Rush 1.0.${{ github.run_number }}
-          files: ManicGirlieRush.apk
+          files: |
+            ManicGirlieRush.apk
+            ManicGirlieRush.aab
           make_latest: true
