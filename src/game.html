@@ -76,6 +76,7 @@ p.help{margin:0;font-size:10px;opacity:.8;text-align:center;max-width:62ch}
 .hdr h2{margin-right:auto}.px{position:sticky;top:0;align-self:flex-end;margin-bottom:-52px;z-index:3;flex:none}
 .hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:calc(var(--u)*-5);margin:calc(var(--u)*-5) calc(var(--u)*-5) 0;padding:calc(var(--u)*4) calc(var(--u)*5);background:#2a1430;z-index:2}
 #panel .stack2{display:flex;flex-direction:column;gap:calc(var(--u)*3);max-width:calc(var(--u)*150);width:100%;align-self:center}
+#panel textarea{font:inherit;font-size:.9em;padding:calc(var(--u)*3);border-radius:calc(var(--u)*2);border:calc(var(--u)*.8) solid var(--pink);background:#1a0d1f;color:#ffe6f2;width:100%;box-sizing:border-box;resize:none}
 #panel input{font:inherit;font-size:1.1em;padding:calc(var(--u)*3);border-radius:calc(var(--u)*2);border:calc(var(--u)*.8) solid var(--pink);background:#1a0d1f;color:#ffe6f2;width:100%}
 .grid.stk{grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*46),1fr))}
 .sw{width:calc(var(--u)*14);height:calc(var(--u)*14);padding:0;border-radius:50%;box-shadow:none}
@@ -2112,10 +2113,12 @@ function tutTarget(){const t=G.tut;if(!t)return null;
   if(t.step===4&&t.g)return{x:t.g.x+9,y:t.g.y-12,s:'TAP HER AGAIN TO SERVE IT'};
   if(t.step===5&&t.l)return{x:t.l.x,y:t.l.y-3,s:'TAP THE MESS TO CLEAN IT'};return null}
 function drawTut(){const tg=tutTarget();if(!tg)return;if(!G.prep&&!G.busy)drawFinger(tg.x,tg.y);R(30,160,260,12,'#1a0d1fdd');R(30,160,260,1,'#ff7fbf');mtext(tg.s,160,164,'#fff',true)}
+function tutGone(c){return!G.custs.includes(c)||['leave','gone','dead','squished'].includes(c.state)}
 function tutUpdate(dt){const t=G.tut,me=G.me;t.t+=dt;
   if(t.step===0&&t.t>1.2){const c=makeGuest('drunk');c.life=999;c.knock=2;c.pause=0;G.custs.push(c);ring();t.d=c;t.step=1;sticker('drunk');G.banner={s:'UH OH...',t:1.5}}
-  else if(t.step===1&&(t.d.state==='leave'||t.d.state==='gone')){const seat=SEATS[2],c=makeGuest('normal');c.intent='cafe';c.tutG=true;seat.c=c;c.seat=seat;c.path=path(c.x,c.y+4,seat.x,seat.y);G.custs.push(c);ring();t.g=c;t.step=2;sticker('normal')}
+  else if(t.step===1&&tutGone(t.d)){const seat=SEATS[2],c=makeGuest('normal');c.intent='cafe';c.tutG=true;seat.c=c;c.seat=seat;c.path=path(c.x,c.y+4,seat.x,seat.y);G.custs.push(c);ring();t.g=c;t.step=2;sticker('normal')}
   else if(t.step===2&&t.g.state==='ordered')t.step=3;
+  else if(t.step===2&&tutGone(t.g)){t.step=5;if(!G.litter.length)dropLitter(120,130,'cup');t.l=G.litter[0]}
   else if(t.step===3&&me.tray.includes(t.g.item))t.step=4;
   else if(t.step===3&&t.g.state!=='ordered')t.step=4;
   else if(t.step===4&&t.g.state!=='ordered'){t.step=5;if(!G.litter.length)dropLitter(120,130,'cup');t.l=G.litter[0]}
@@ -2614,20 +2617,36 @@ function openPanel(html){closePop();panel.className='';panel.innerHTML=html;pane
 function addX(){if(panel.querySelector('#xclose,#shopX,#newg,#cont,#arrestP'))return;
   const b=document.createElement('button');b.className='alt xbtn';b.innerHTML='&#x2715;';b.setAttribute('aria-label','Close this menu');
   b.onclick=e=>{e.stopPropagation();xAct()};const h=panel.querySelector('.hdr,.mast');if(h){h.appendChild(b);return}const h2=panel.querySelector(':scope > h2');if(h2){const d=document.createElement('div');d.className='hdr';h2.replaceWith(d);d.append(h2,b);return}b.classList.add('px');panel.prepend(b)}
-function xAct(){const t=panel.querySelector('#aback,#hback,#dback,#iback,#wback,#mres,#xc,#nx,#hStay');if(t){t.click();return}
+function xAct(){const t=panel.querySelector('#fbx,#fbd,#aback,#hback,#dback,#iback,#wback,#mres,#xc,#nx,#hStay');if(t){t.click();return}
   if(panel.querySelector('#nmok')){titlePanel();return}
   panel.className='';closePanel()}
 function closePanel(){panel.style.display='none'}
+const FEEDBACK_URL='';
+function fbQueue(){try{return JSON.parse(localStorage.getItem('mgr_fbq')||'[]')}catch(e){return[]}}
+function fbSetQ(q){try{localStorage.setItem('mgr_fbq',JSON.stringify(q.slice(-20)))}catch(e){}}
+function fbPost(m){if(!FEEDBACK_URL)return Promise.reject(0);return fetch(FEEDBACK_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(m)}).then(r=>{if(!r.ok)throw r.status})}
+function fbFlush(){const q=fbQueue();if(!q.length||!FEEDBACK_URL||!navigator.onLine)return;const m=q[0];fbPost(m).then(()=>{fbSetQ(fbQueue().filter(x=>x.at!==m.at));fbFlush()}).catch(()=>{})}
+function feedbackPanel(back){
+  openPanel('<h2>Feedback</h2><button id="fbx" style="display:none"></button><div class="t">Found a bug? Got an idea? Tell the developer (up to 1000 characters).</div><textarea id="fbt" rows="5" maxlength="1000" placeholder="Type your feedback here..."></textarea><div class="t" id="fbc" style="text-align:right;font-size:.7em">0 / 1000</div><button id="fbs">Send feedback</button>');
+  const ta=document.getElementById('fbt'),c=document.getElementById('fbc'),sb=document.getElementById('fbs');
+  ta.oninput=()=>{if(ta.value.length>1000)ta.value=ta.value.slice(0,1000);c.textContent=ta.value.length+' / 1000'};
+  ta.onkeydown=e=>e.stopPropagation();
+  document.getElementById('fbx').onclick=()=>back();
+  sb.onclick=()=>{const txt=ta.value.trim().slice(0,1000);if(!txt){c.textContent='Type something first!';return}
+    const m={text:txt,at:Date.now(),day:S&&S.day||0,loc:S&&S.loc||'',ua:navigator.userAgent.slice(0,120)};sb.disabled=true;sb.textContent='Sending...';
+    const ok=msg=>{openPanel('<h2>Thank you!</h2><div class="t">'+msg+'</div><button id="fbd">Done</button>');document.getElementById('fbd').onclick=()=>back()};
+    fbPost(m).then(()=>ok('Your feedback was sent. The developer reads every one.')).catch(()=>{fbSetQ(fbQueue().concat([m]));ok('No connection right now, so your feedback is saved on this device. It will send by itself next time you are online.')})}}
+setTimeout(fbFlush,4000);addEventListener('online',fbFlush);
 function titlePanel(){
   phase='title';showLock(false);const sv=load();if(sv){const k=S;S=sv;bg=mkBg();buildGrid();S=k}
   openPanel('<h2>Manic Girlie Rush</h2>'+(sv&&sv.name?'<div style="color:#ffe066">'+esc(sv.name)+'\'s Books &amp; Brews</div>':'')+'<div class="t">Run your bookstore cafe. Serve drinks and treats, sell books, deal with difficult guests, clean up at closing and save up for upgrades.</div>'+
-   (sv?'<button id="cont">Continue: day '+sv.day+(sv.mid?' (in progress)':'')+', $'+Math.floor(sv.coins)+'</button><button id="newg" class="warn">New game</button>':'<button id="newg">Open the cafe</button>')+'<div class="row" style="justify-content:flex-start"><button id="wardT" class="alt">Wardrobe</button><button id="albT" class="alt">Sticker album</button><button id="achT" class="alt">Achievements</button></div>'+
+   (sv?'<button id="cont">Continue: day '+sv.day+(sv.mid?' (in progress)':'')+', $'+Math.floor(sv.coins)+'</button><button id="newg" class="warn">New game</button>':'<button id="newg">Open the cafe</button>')+'<div class="row" style="justify-content:flex-start"><button id="wardT" class="alt">Wardrobe</button><button id="albT" class="alt">Sticker album</button><button id="achT" class="alt">Achievements</button><button id="fbT" class="alt">Feedback</button></div>'+
    '<div class="t">Tap a guest to take her order or kick her out. Tap the counter to make orders, litter to clean it and shelves to restock books. Rent is due every week, so keep some cash aside.</div><div class="row" style="justify-content:flex-start"><button id="sndT" class="alt">Test sound</button><span id="sndI" class="t" style="font-size:.7em"></span></div>');
   document.getElementById('sndT').onclick=()=>{muted=false;muteBtn.textContent='Sound on';unlockAudio();sfx.bell();tone(523,.25,'square',.25,.15);tone(784,.35,'square',.25,.4);
     const info=()=>{const el=document.getElementById('sndI');if(el)el.textContent='v12 · '+(ac?ac.state+' '+ac.sampleRate:'no audio')+' · session '+(navigator.audioSession?navigator.audioSession.type:'n/a')+' · bg '+(silentEl?(silentEl.paused?'paused':'playing'):'none')};info();setTimeout(info,800)};
   const c=document.getElementById('cont');if(c)c.onclick=()=>{S=sv;audio();if(!S.name)namePanel(()=>{save();startDay()});else startDay()};
   document.getElementById('albT').onclick=()=>{S=sv||fresh();albumPanel(titlePanel)};document.getElementById('achT').onclick=()=>{S=sv||fresh();achPanel(titlePanel)};
-  document.getElementById('wardT').onclick=()=>{if(sv)S=sv;wardrobePanel(titlePanel)};
+  document.getElementById('fbT').onclick=()=>feedbackPanel(titlePanel);document.getElementById('wardT').onclick=()=>{if(sv)S=sv;wardrobePanel(titlePanel)};
   document.getElementById('newg').onclick=e=>{if(sv&&e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Tap again to erase save';return}S=fresh();audio();namePanel(()=>{save();startDay()})};
 }
 lockBtn.onclick=()=>{if(G&&G.landlord&&G.landlord.state!=='out')return;if(phase!=='chores'||(G.litter.length&&!G.noChores)||G.back||G.pendingBack)return;S.litter=G.noChores?G.litter.map(l=>({...l})):[];showLock(false);if(S.day%30===0||window.__therapy)startCut(summary);else summary()};
@@ -2705,12 +2724,12 @@ const menuB=document.getElementById('menuB');
 function gameMenu(msg){
   musicStop();
   openPanel('<div class="hdr"><h2>Paused</h2><button id="mres">Resume</button></div><div class="t">Day '+S.day+', '+(phase==='day'?clock():'after closing')+'. Cash $'+Math.floor(S.coins)+'.</div>'+(msg?'<div class="t" style="color:#9ff0e6">'+esc(msg)+'</div>':'')+
-    '<div class="stack2"><button id="msave" class="alt">Save game</button><button id="mward" class="alt">Wardrobe</button>'+(S.staff.length?'<button id="muni" class="alt">Staff uniforms</button>':'')+(S.loc==='bahamas'||NYC()||TKY()?'<button id="mboat" class="alt">Your boat</button>':'')+'<button id="malb" class="alt">Sticker album</button><button id="mach" class="alt">Achievements</button><button id="mexit" class="warn">Exit to main menu</button></div>'+
+    '<div class="stack2"><button id="msave" class="alt">Save game</button><button id="mward" class="alt">Wardrobe</button>'+(S.staff.length?'<button id="muni" class="alt">Staff uniforms</button>':'')+(S.loc==='bahamas'||NYC()||TKY()?'<button id="mboat" class="alt">Your boat</button>':'')+'<button id="malb" class="alt">Sticker album</button><button id="mach" class="alt">Achievements</button><button id="mfb" class="alt">Feedback</button><button id="mexit" class="warn">Exit to main menu</button></div>'+
     '<div class="t">A save keeps the time of day, cash, stock, mess and hearts. Guests already in the shop are gone when you continue.</div>');
   document.getElementById('mres').onclick=()=>closePanel();
   document.getElementById('msave').onclick=()=>{saveGame();sfx.pick();gameMenu('Game saved.')};
   document.getElementById('mward').onclick=()=>wardrobePanel(()=>{Object.assign(G.me,ownerBase());dressUp(G.me,look(),S.look.apron);gameMenu()});
-  document.getElementById('malb').onclick=()=>albumPanel(()=>gameMenu());{const u=document.getElementById('muni');if(u)u.onclick=()=>uniformPanel(()=>gameMenu());const bt=document.getElementById('mboat');if(bt)bt.onclick=()=>boatPanel(()=>gameMenu())}document.getElementById('mach').onclick=()=>achPanel(()=>gameMenu());
+  document.getElementById('malb').onclick=()=>albumPanel(()=>gameMenu());{const u=document.getElementById('muni');if(u)u.onclick=()=>uniformPanel(()=>gameMenu());const bt=document.getElementById('mboat');if(bt)bt.onclick=()=>boatPanel(()=>gameMenu())}document.getElementById('mach').onclick=()=>achPanel(()=>gameMenu());document.getElementById('mfb').onclick=()=>feedbackPanel(()=>gameMenu());
   document.getElementById('mexit').onclick=()=>{
     openPanel('<div class="hdr"><h2>Exit to main menu?</h2></div><div class="t">Progress since your last save will be lost unless you save now.</div><div class="stack2"><button id="xs">Save and exit</button><button id="xn" class="warn">Exit without saving</button><button id="xc" class="alt">Cancel</button></div>');
     const out=()=>{musicStop();G=null;closePop();titlePanel()};
