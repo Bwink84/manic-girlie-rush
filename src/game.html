@@ -278,7 +278,7 @@ function wantTrack(){
   if(muted||!ac||ac.state!=='running')return null;
   if(phase==='title')return'title';
   if(phase==='summary'||phase==='shop')return'night';
-  if(phase==='cutscene')return CUT.kind==='beach'?'tropic':CUT.kind==='kitchen'?'bigband':CUT.kind==='sea'?(CUT.mode==='storm'?'tense':CUT.mode==='dolphin'&&CUT.mt>18?'tropic':'sea'):CUT.kind==='cabaret'?'bigband':CUT.kind==='gnight'?'club':CUT.kind==='walk'?'night':CUT.kind==='jail'?'night':CUT.kind==='chase'?'rampage':CUT.kind==='offer'?'tokyo':CUT.kind==='busk'?(CUT.club?'club':null):CUT.kind==='box'||CUT.kind==='hammock'?'night':CUT.kind==='coco'?'tropic':CUT.kind==='town'?'reggae':CUT.kind==='ferry'?'night':CUT.kind==='tv'?'tense':CUT.kind==='esb'?'rampage':CUT.kind==='poppy'?'tropic':CUT.kind==='court'?'court':CUT.kind==='hulk'?(CUT.stage==='bong'?'reggae':'rampage'):CUT.kind==='fish'?(CUT.stage==='rock'||CUT.stage==='seduce'?'romance':CUT.stage==='shoot'?'tense':'tropic'):'therapy';
+  if(phase==='cutscene')return CUT.kind==='kaiju'?(CUT.stage==='pier'?'sea':CUT.stage==='quake'?'tense':'rampage'):CUT.kind==='beach'?'tropic':CUT.kind==='kitchen'?'bigband':CUT.kind==='sea'?(CUT.mode==='storm'?'tense':CUT.mode==='dolphin'&&CUT.mt>18?'tropic':'sea'):CUT.kind==='cabaret'?'bigband':CUT.kind==='gnight'?'club':CUT.kind==='walk'?'night':CUT.kind==='jail'?'night':CUT.kind==='chase'?'rampage':CUT.kind==='offer'?'tokyo':CUT.kind==='busk'?(CUT.club?'club':null):CUT.kind==='box'||CUT.kind==='hammock'?'night':CUT.kind==='coco'?'tropic':CUT.kind==='town'?'reggae':CUT.kind==='ferry'?'night':CUT.kind==='tv'?'tense':CUT.kind==='esb'?'rampage':CUT.kind==='poppy'?'tropic':CUT.kind==='court'?'court':CUT.kind==='hulk'?(CUT.stage==='bong'?'reggae':'rampage'):CUT.kind==='fish'?(CUT.stage==='rock'||CUT.stage==='seduce'?'romance':CUT.stage==='shoot'?'tense':'tropic'):'therapy';
   if(!G)return null;
   if(G.back||G.pendingBack)return'romance';
   if(G.party&&G.party.on&&phase==='day'||G.fbiDance&&phase==='day')return'club';
@@ -761,6 +761,7 @@ function startDay(){
   startStaff();
   G.hero=NYC()&&S.hero===S.day;if(G.hero){G.banner={s:'LOCAL HERO DAY! 3X PAY',t:3.5}}
   if(NYC()&&!S.mid&&!S.esb&&!G.tut&&((S.nycDay||0)>=40||window.__esb)){window.__esb=null;setTimeout(startTV,0)}
+  if(TKY()&&!S.mid&&!S.kaiju&&!G.tut&&((S.tkyDay||0)>40||window.__kaiju)){window.__kaiju=null;G.shake=3;G.banner={s:'THE GROUND IS SHAKING!',t:3};tone(50,2.5,'sawtooth',.05);setTimeout(startKaiju,2600)}
   if(S.poppyCut&&!S.mid&&S.loc==='bahamas'){delete S.poppyCut;setTimeout(startPoppyCut,0)}
   if(S.mid){const m=S.mid;delete S.mid;G.journo=null;G.t=m.t;G.hearts=m.hearts;G.litter=m.litter||[];G.log=Object.assign(G.log,m.log);G.me.tray=m.tray||[];G.me.high=m.high||0;G.noChores=m.noChores;G.hint=0;G.spawn=3;
     G.banner={s:'WELCOME BACK',t:2};G.ct=m.ct||m.t;if(m.phase!=='day'){phase='closing';G.ct=Math.max(G.ct,dayLen())}}
@@ -1975,7 +1976,7 @@ function drawToast(){const o=TOASTS[0],w=o.s.length*4+10,x=160-w/2;ctx.globalAlp
 
 /* stickers */
 const STICKERS=[['normal','Regular girlie',1],['suit','Businesswoman',1],['drunk','Tipsy beachgoer',1],['hippie','Hippie girlie',1],['polo','Cargo shorts man',1],['influencer','Influencer',1],['laptop','Laptop squatter',1],['sniffer','Book sniffer',1],['mom','Mom group',1],['ex','Your ex',1],['ghost','The ghost',1],['inspector','Health inspector',1],['club','Book club',1],['rival','Basic Bean owner',1],['rival2','Coco Loco owner',1],['rival3',"Gina's owner",1],['rival4','Neko Sushi owner',1],['samurai','Samurai girlie',1],['cosplay','Cosplay girlie',1],['therapist','Your therapist',1],['suitman','The gentleman?',1],['admirer','Your admirer',1],['journo','The critic',1],
-  ['cat','The cat'],['lunchlady','Lunch lady'],['heist','Stick-up'],['shanty','Sea shanty'],['harmony','Perfect harmony'],['hideseek','Master seeker'],['tug','Tug of war'],['bellyflop','Belly flop champ'],['junk','Ocean junk'],['pizzarat','Pizza rat'],['busker','Subway serenade'],['coconut','Captain Sally'],['lobster','Lobster red'],['pelican','Pelican problems'],['wetdog','Wet dog'],['proposal','She said yes'],['awkward','Wrong girl'],['hamster','Mr. Nibbles'],['lostfound','Finders keepers... not'],['poppyhero','Good girl, hero'],['roborider','Robo rider'],['billboard','Ten feet tall'],['gold','Solid gold'],['esb','Empire State hero'],['muffin','Couch potato'],['lawyer','Lawyered up'],['smack','Cheeky'],['moon','Full moon'],['outage','Blackout'],['karaoke','Karaoke night'],['kiss','First kiss'],['back','The back room'],['high','Secondhand high'],['mellow','Chill businesswoman'],['cops','Called the cops'],['hulk','Hulked out'],['bahamas','Island life'],['ferry','Big Apple'],['tsq','Times Square hustle'],['pizza','Perfect pie'],['party','Club night'],['hotbox','Hotbox night'],['dog','Island dog'],['bestie','Poppy'],['dogbed','Nap time'],['poppydt',"Poppy's drive-thru"],['landlord','The landlord'],['repair','Repair bill'],['box','Rock bottom'],['jail','Jailbird'],['detective','Undercover'],['kidney','Spare parts'],['strip','Night shift'],['boatdeco','Pimped-out boat'],['acquit','Not guilty'],['busk','Street musician'],['hammock','Beach bum'],['coco','Coconut hustler'],['fbi','Good girl'],['town','Night on the town'],['biscuit','Biscuit'],['treasure','Buried treasure'],['marisol','Marisol'],['spy','The powder secret'],['torch','Marked territory'],['takeout','Takeout'],['qr','Contactless'],['fishing','Gone fishing'],['marlin','Big catch'],['boat','Rocked the boat'],['overboard','Overboard'],['shot','Took matters into her own hands'],['meltdown','Meltdown'],['brawl','Book brawl'],['therapy','Therapy'],['stain','Coffee stain'],['jitter','Jittery'],['combo','Girlboss combo'],['mystery','Mystery guest'],['gift','Morning gift'],['rain','Rainy day'],['heat','Heatwave'],['love',"Valentine's"],['exam','Exam week'],['staff','Your staff'],['romance','Office romance'],['lawsuit','The lawsuit'],['husky','Krypto'],['hplay','Puppy playdate'],['dogbow','Fancy girl'],['voyage','Bon voyage'],['dolphin','Dolphin steak'],['storm','Weathered the storm'],['huskysea','Krypto at sea'],['msgbottle','Message in a bottle'],['gull','Seagull attack'],['flyfish','Flying fish'],['cabin','Cabin chic'],['shower','Sea shower'],['tokyo','Tokyo'],['cabaret','The Velvet Koi'],['girlsnight',"Girls' night"],['protest','The sit-in'],['bandit','Booty Cheek Bandit'],['walkies','Walkies'],['jailout','Free girlie'],['getaway','Murder-girlie getaway'],['novelist','Juniper',1],['openmic','Open mic Friday'],['kryptohide','What dog?'],['cleanup','Beach cleanup'],['finger','Finders keepers'],['hurricane','Survived the hurricane'],['boarded','Boarded up'],['stowaway','The stowaway'],['pirates','Pirates?!'],['gwen','Queen Gwen']].map(a=>({k:a[0],n:a[1],g:a[2]}));
+  ['cat','The cat'],['lunchlady','Lunch lady'],['heist','Stick-up'],['shanty','Sea shanty'],['harmony','Perfect harmony'],['hideseek','Master seeker'],['tug','Tug of war'],['kaiju','Lizard girlie'],['sealegs','Sea legs'],['makeover','Makeover'],['penpal','Pen pal'],['gullguard','Sandwich guard'],['stargazer','Stargazer'],['bellyflop','Belly flop champ'],['junk','Ocean junk'],['pizzarat','Pizza rat'],['busker','Subway serenade'],['coconut','Captain Sally'],['lobster','Lobster red'],['pelican','Pelican problems'],['wetdog','Wet dog'],['proposal','She said yes'],['awkward','Wrong girl'],['hamster','Mr. Nibbles'],['lostfound','Finders keepers... not'],['poppyhero','Good girl, hero'],['roborider','Robo rider'],['billboard','Ten feet tall'],['gold','Solid gold'],['esb','Empire State hero'],['muffin','Couch potato'],['lawyer','Lawyered up'],['smack','Cheeky'],['moon','Full moon'],['outage','Blackout'],['karaoke','Karaoke night'],['kiss','First kiss'],['back','The back room'],['high','Secondhand high'],['mellow','Chill businesswoman'],['cops','Called the cops'],['hulk','Hulked out'],['bahamas','Island life'],['ferry','Big Apple'],['tsq','Times Square hustle'],['pizza','Perfect pie'],['party','Club night'],['hotbox','Hotbox night'],['dog','Island dog'],['bestie','Poppy'],['dogbed','Nap time'],['poppydt',"Poppy's drive-thru"],['landlord','The landlord'],['repair','Repair bill'],['box','Rock bottom'],['jail','Jailbird'],['detective','Undercover'],['kidney','Spare parts'],['strip','Night shift'],['boatdeco','Pimped-out boat'],['acquit','Not guilty'],['busk','Street musician'],['hammock','Beach bum'],['coco','Coconut hustler'],['fbi','Good girl'],['town','Night on the town'],['biscuit','Biscuit'],['treasure','Buried treasure'],['marisol','Marisol'],['spy','The powder secret'],['torch','Marked territory'],['takeout','Takeout'],['qr','Contactless'],['fishing','Gone fishing'],['marlin','Big catch'],['boat','Rocked the boat'],['overboard','Overboard'],['shot','Took matters into her own hands'],['meltdown','Meltdown'],['brawl','Book brawl'],['therapy','Therapy'],['stain','Coffee stain'],['jitter','Jittery'],['combo','Girlboss combo'],['mystery','Mystery guest'],['gift','Morning gift'],['rain','Rainy day'],['heat','Heatwave'],['love',"Valentine's"],['exam','Exam week'],['staff','Your staff'],['romance','Office romance'],['lawsuit','The lawsuit'],['husky','Krypto'],['hplay','Puppy playdate'],['dogbow','Fancy girl'],['voyage','Bon voyage'],['dolphin','Dolphin steak'],['storm','Weathered the storm'],['huskysea','Krypto at sea'],['msgbottle','Message in a bottle'],['gull','Seagull attack'],['flyfish','Flying fish'],['cabin','Cabin chic'],['shower','Sea shower'],['tokyo','Tokyo'],['cabaret','The Velvet Koi'],['girlsnight',"Girls' night"],['protest','The sit-in'],['bandit','Booty Cheek Bandit'],['walkies','Walkies'],['jailout','Free girlie'],['getaway','Murder-girlie getaway'],['novelist','Juniper',1],['openmic','Open mic Friday'],['kryptohide','What dog?'],['cleanup','Beach cleanup'],['finger','Finders keepers'],['hurricane','Survived the hurricane'],['boarded','Boarded up'],['stowaway','The stowaway'],['pirates','Pirates?!'],['gwen','Queen Gwen']].map(a=>({k:a[0],n:a[1],g:a[2]}));
 function sticker(k){if(!S.album||S.album[k]||!STICKERS.some(s=>s.k===k))return;S.album[k]=1;const s=STICKERS.find(s=>s.k===k);toast('NEW STICKER: '+s.n,'#9ff0e6');if(Object.keys(S.album).length>=25)achieve('collector')}
 const ICON={
   openmic:()=>{R(7,4,3,5,'#888');R(7,4,3,1,'#bbb');R(8,9,1,10,'#555');R(5,19,7,1,'#555');R(12,3,1,5,'#ff7fbf');R(11,7,2,2,'#ff7fbf');R(3,5,1,4,'#9ff0e6');R(2,8,2,2,'#9ff0e6')},
@@ -2024,6 +2025,12 @@ const ICON={
   shanty:()=>{R(5,6,6,6,'#f6c9a8');R(5,4,6,3,'#2a1a2a');R(6,13,4,6,'#3a6a9a');R(11,2,1,6,'#ff7fbf');R(9,7,3,2,'#ff7fbf')},
   harmony:()=>{for(let i=0;i<3;i++){R(2+i*5,4+i*2,1,8,'#ffe066');R(0+i*5,11+i*2,3,2,'#ffe066')}R(2,18,12,1,'#9ff0e6')},
   hideseek:()=>{R(3,8,10,10,'#8a5a3a');R(3,11,10,1,'#5a3a2a');R(5,4,6,5,'#f6c9a8');R(6,6,1,1,'#111');R(9,6,1,1,'#111')},
+  sealegs:()=>{R(2,10,12,2,'#8a5a3a');R(4,4,8,6,'#e8c07a');R(10,2,3,3,'#e8c07a');R(5,10,1,3,'#e8c07a');R(10,10,1,3,'#e8c07a');R(1,13,14,2,'#1f8fc0')},
+  makeover:()=>{R(4,2,8,10,'#f6c9a8');R(4,1,8,3,'#ff7a3a');R(5,6,2,1,'#1a1a2a');R(9,6,2,1,'#1a1a2a');R(6,9,4,1,'#e0283c');R(3,7,2,2,'#ff8fb0');R(11,7,2,2,'#ff8fb0');R(13,2,1,1,'#ffe066');R(2,3,1,1,'#ffe066')},
+  penpal:()=>{R(2,3,12,10,'#f2e3c6');for(let i=0;i<4;i++)R(4,5+i*2,8,1,'#8a6a4a');R(11,10,3,3,'#e0283c')},
+  gullguard:()=>{R(2,9,12,2,'#e8c07a');R(2,11,12,1,'#5fd16b');R(2,12,12,2,'#e8c07a');R(5,2,6,3,'#f4f4f4');R(11,3,2,1,'#ffb020');R(3,1,3,2,'#c8c8c8')},
+  stargazer:()=>{R(0,0,16,16,'#2a2a5a');R(3,3,1,1,'#fff');R(7,5,1,1,'#ffe066');R(11,3,1,1,'#fff');R(12,9,1,1,'#ffe066');R(5,11,1,1,'#fff');R(9,12,1,1,'#fff')},
+  kaiju:()=>{R(3,6,8,9,'#3f5f4a');R(8,3,7,5,'#3f5f4a');R(11,4,2,1,'#ffe066');R(1,5,2,4,'#dfe6d6');R(3,3,2,3,'#dfe6d6');R(6,0,3,3,'#ff7fbf');R(10,0,3,3,'#ff7fbf');R(9,1,1,2,'#ff4fa3');R(0,12,4,3,'#3f5f4a')},
   tug:()=>{R(1,10,14,2,'#e0a24e');R(0,8,4,6,'#e8c07a');R(12,7,4,6,'#ff8fc7')},
   bellyflop:()=>{R(2,14,12,4,'#1f8fc0');for(let i=0;i<5;i++)R(2+i*3,8+(i%2)*3,2,3,'#e8f8ff');R(6,4,4,4,'#ffe066');R(7,3,2,1,'#ffe066')},
   junk:()=>{R(3,9,9,6,'#ffe066');R(10,7,4,4,'#ffe066');R(13,8,2,1,'#ff9020');R(11,8,1,1,'#111');R(2,15,12,2,'#1f8fc0')},
@@ -2526,6 +2533,7 @@ function toGame(e){const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left
 cv.addEventListener('pointerdown',e=>{
   e.preventDefault();audio();
   if(phase==='cutscene'&&CUT.kind==='town'&&panel.style.display!=='flex'){const q=toGame(e);townTap(q.x,q.y);return}
+  if(phase==='cutscene'&&CUT.kind==='kaiju'){kaijuTap(toGame(e));return}
   if(phase==='cutscene'&&CUT.kind==='esb'){esbTap();return}
   if(phase==='cutscene'&&CUT.kind==='sea'&&panel.style.display!=='flex'){seaTap(toGame(e));return}
   if(phase==='cutscene'&&CUT.kind==='cabaret'){cabTap(toGame(e));return}
@@ -2540,6 +2548,7 @@ cv.addEventListener('pointerdown',e=>{
   const{x,y}=toGame(e),me=G.me;
   if(G.pelican&&pelicanTap(x,y))return;if(G.busk&&buskTap(x,y))return;if(G.rat&&ratTap(x,y))return;if(G.rob&&robTap(x,y))return;if(G.lostO&&lostTap(x,y))return;if(G.kpop&&kpopTap(x,y))return;if(G.hurr&&hurrTap(x,y))return;
   if(G.edit){editDown(x,y);return}
+  if(phase==='chores'&&!G.noChores){const l=G.litter.find(l=>Math.abs(l.x-x)<8&&Math.abs(l.y-y)<8);if(l){const p=snap(l.x,l.y);goDo(p.x,p.y,{type:'litter',l});return}}
   if(G.landlord&&G.landlord.state==='wait'&&Math.abs(x-G.landlord.x)<9&&y>G.landlord.y-24&&y<G.landlord.y+4){openLandlordPop();return}
   if(S.up.takeout&&x>=144&&x<180&&y>=6&&y<46){const tc=G.custs.find(c=>c.takeout&&c.state!=='gone');if(tc&&(phase==='day'||phase==='closing')){openPop(tc);return}}
   if(G.gift&&x>=48&&x<66&&y>=12&&y<32){openGift();return}
@@ -2974,15 +2983,15 @@ function startSeaDay(){closePanel();closePop();hdInit();phase='cutscene';skipBtn
   if(v.lulu&&v.luluDay!==v.day){v.luluDay=v.day;v.food++;save();CUT.fx.push({x:166,y:92,s:'LULU CAUGHT BREAKFAST! +1 FISH',c:'#9ff0e6',t:3})}
   const ev=SEA_EV[v.day];if(ev&&!v.ev[ev])seaMode(ev);else seaHub()}
 function seaHub(){const k=CUT,v=S.sea;k.mode='deck';k.mt=0;k.st={};closePanel();const L=[];
-  if(v.act>0){L.push(['Fish',()=>seaMode('fish')]);seaToday().forEach(g=>L.push([g[1],()=>seaMode(g[0])]))}
+  if(v.msg&&!v.msg.rep&&v.day>=v.msg.day+2)L.push(['A bottle washed up!',()=>seaMode('reply')]);if(v.act>0){L.push(['Fish',()=>seaMode('fish')]);seaToday().forEach(g=>L.push([g[1],()=>seaMode(g[0])]))}
   L.push(['Cabin',()=>seaMode('cabin'),'alt'],['Sleep',()=>seaSleep(),'warn']);hulkButtons(L)}
-function seaMode(m){const k=CUT,v=S.sea;hulkButtons(null);if(['fish','flying','swab','fetch','shanty','hide','tug','flop'].includes(m))v.act=Math.max(0,v.act-1);k.mode=m;k.mt=0;k.st={};
+function seaMode(m){const k=CUT,v=S.sea;hulkButtons(null);if(SEA_ACT.includes(m))v.act=Math.max(0,v.act-1);k.mode=m;k.mt=0;k.st={};
   if(m==='fish')Object.assign(k.st,{cast:3,s:'wait',w:1.2+Math.random()*2.2});
   if(m==='flying')Object.assign(k.st,{fish:[],sp:.3,got:0,dur:14});
   if(m==='swab')Object.assign(k.st,{sp:[],tm:12,score:0,spT:0,gx:-30});
   if(m==='fetch')Object.assign(k.st,{n:0,s:'aim',pw:0,dir:1,dx:110});
   if(m==='storm')Object.assign(k.st,{water:.3,tm:14,fl:0});
-  if(m==='shanty')shantyInit(k);if(m==='hide')hideInit(k);if(m==='tug')tugInit(k);if(m==='flop')flopInit(k);
+  if(m==='shanty')shantyInit(k);if(m==='hide')hideInit(k);if(m==='tug')tugInit(k);if(m==='flop')flopInit(k);if(m==='legs')legsInit(k);if(m==='makeover')makeInit(k);if(m==='note')noteInit(k);if(m==='reply')replyInit(k);if(m==='gullwar')gwInit(k);if(m==='stars')starsInit(k);
   if(m==='cabin'){k.cab={sit:0,tv:0,sh:0,dogBed:0};hulkButtons([['Decorate',()=>cabinPanel()],['Back on deck',()=>seaHub(),'alt']])}}
 function seaEvDone(m){S.sea.ev[m]=1;save();if(m==='landho'){arriveTokyo();return}seaHub()}
 function seaSleep(){hulkButtons(null);const v=S.sea,need=1+(S.dog?1:0);let msg;
@@ -3030,9 +3039,9 @@ function drawWhaler(k,t){const m=k.mt,x=Math.round(m<23.5?360-(m-20)*30:m<39.5?2
 function renderSea(){const k=CUT,t=k.t,dt=k.dtLast||0,v=S.sea;ctx.setTransform(1,0,0,1,0,0);VW=320;k.mt+=dt;const m=k.mode,at=(a,b)=>k.mt>=a&&k.mt<b;
   if(m==='cabin'){drawCabin(k,t,dt);seaFx(k,dt);seaHUD();return}
   if(m==='swab'){drawSwab(k,t,dt);seaFx(k,dt);seaHUD();return}
-  const storm=m==='storm',dusk=m==='dolphin'&&k.mt>20;seaSky(t,m==='landho'||m==='depart'?3:dusk?1:v.act,storm);
+  const storm=m==='storm',dusk=m==='dolphin'&&k.mt>20;seaSky(t,m==='landho'||m==='depart'?3:m==='stars'?0:dusk?1:v.act,storm);
   let wx=0;if(m==='depart')drawLiberty(t,k.mt);if(m==='landho')drawTokyoShore(k.mt);if(m==='cruise')wx=drawCruise(k,t);if(dusk)wx=drawWhaler(k,t);if(k.preDraw&&(m==='pirates'||m==='castaway'))k.preDraw();
-  seaWater(t,storm?128:136,storm);const rock=storm?Math.sin(t*2.2)*.06:m==='seasick'?Math.sin(t*1.8)*.035:0;drawYacht(t,rock);
+  seaWater(t,storm?128:136,storm);const rock=m==='legs'?(k.st.rock||0):storm?Math.sin(t*2.2)*.06:m==='seasick'?Math.sin(t*1.8)*.035:0;drawYacht(t,rock);
   const S0=k.st,B=(x,y,s,c)=>tbubble(x,y,s,c||'#2a1a2a');
   if(m==='deck'){seaChars(k,t,{mx:96,dx:72,face:Math.floor(t/4)%2?'r':'l'});k.idle=(k.idle||4)-dt;if(k.idle<=0){k.idle=7+Math.random()*5;k.say={s:rnd(SEA_IDLE),t:2.6}}
     if(k.say){k.say.t-=dt;if(k.say.t>0)B(96,76,k.say.s,'#c2185b');else k.say=null}
@@ -3042,7 +3051,7 @@ function renderSea(){const k=CUT,t=k.t,dt=k.dtLast||0,v=S.sea;ctx.setTransform(1
   else if(m==='stowaway')seaStow(k,t,dt,B);else if(m==='pirates')seaPirates(k,t,dt,B);else if(m==='castaway')seaCastaway(k,t,dt,B);
   else if(m==='flying')seaFlying(k,t,dt,B);
   else if(m==='fetch')seaFetch(k,t,dt,B);
-  else if(m==='shanty')seaShanty(k,t,dt,B);else if(m==='hide')seaHide(k,t,dt,B);else if(m==='tug')seaTug(k,t,dt,B);else if(m==='flop')seaFlop(k,t,dt,B);
+  else if(m==='shanty')seaShanty(k,t,dt,B);else if(m==='hide')seaHide(k,t,dt,B);else if(m==='tug')seaTug(k,t,dt,B);else if(m==='flop')seaFlop(k,t,dt,B);else if(m==='legs')seaLegs(k,t,dt,B);else if(m==='makeover')seaMakeover(k,t,dt,B);else if(m==='note')seaNote(k,t,dt,B);else if(m==='reply')seaReply(k,t,dt,B);else if(m==='gullwar')seaGullWar(k,t,dt,B);else if(m==='stars')seaStars(k,t,dt,B);
   else if(m==='storm')seaStorm(k,t,dt,B,rock);
   else if(m==='dolphin')seaDolphin(k,t,dt,B,wx);
   else if(m==='seasick'){const dx=78+Math.sin(t*3)*3;seaChars(k,t,{mx:98,dx,face:'l',dlr:'r',rock});ctx.save();deckT(rock,t);R(Math.round(dx)+5,104,5,4,'#9ac84a88');if(k.mt>4)R(88,115,14,2,'#9ac84a');ctx.restore();
@@ -3082,7 +3091,7 @@ function seaTap(p){const k=CUT,m=k.mode,S1=k.st;
   if(m==='flying'){const f=S1.fish.find(f=>!f.got&&Math.hypot(f.x-p.x,f.y-p.y)<18);if(f){f.got=1;S1.got++;seaFloat(f.x,f.y-8,'GOT IT!','#9ff0e6');tone(700+S1.got*40,.06,'square',.05)}return}
   if(m==='swab'){const sp=S1.sp.filter(s=>Math.hypot(s.x-p.x,s.y-p.y)<18).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];if(sp){sp.hp--;seaFloat(sp.x,sp.y-8,sp.hp>0?'SCRUB!':'CLEAN!','#9ff0e6');tone(sp.hp>0?400:800,.05,'triangle',.05);if(sp.hp<=0){S1.score++;S1.sp=S1.sp.filter(s=>s!==sp)}}return}
   if(m==='fetch'){if(S1.s==='aim'){S1.s='throw';S1.bt=0;S1.pow=S1.pw;S1.over=S1.pw>.88;S1.bx1=S1.over?-20:96-(26+S1.pw*60);tone(500,.08,'triangle',.05)}return}
-  if(m==='shanty'){shantyTap(k);return}if(m==='hide'){hideTap(k,p);return}if(m==='tug'){tugTap(k);return}if(m==='flop'){flopTap(k);return}
+  if(m==='shanty'){shantyTap(k);return}if(m==='hide'){hideTap(k,p);return}if(m==='tug'){tugTap(k);return}if(m==='flop'){flopTap(k);return}if(m==='legs'){legsTap(k,p);return}if(m==='makeover'){makeTap(k);return}if(m==='gullwar'){gwTap(k);return}if(m==='stars'){starsTap(k,p);return}
   if(m==='storm'){S1.water=Math.max(0,S1.water-.075);S1.fl=.2;tone(300,.04,'triangle',.04);return}
   if(m==='deck'){if(k.dog&&Math.abs(p.x-72)<12&&p.y>96&&p.y<122){bark();seaFloat(72,96,'*TAIL WAGS*','#ffe6a8');STRESS(-2)}return}
   if(m==='cabin')cabinTap(k,p)}
@@ -3935,6 +3944,214 @@ function seaFlop(k,t,dt,B){const S1=k.st,lulu=S.sea.lulu,judge=k.dog?'POPPY':'A 
   ctx.save();deckT(0,t);if(!meHide)drawChar({...k.me,face:'l',moving:S1.s==='jump'&&S1.turn==='me',say:null,outfit:'bikini',top:'#ff4fa3',bottom:'#ff4fa3'},Math.round(mx),Math.round(my),t);
   if(lulu&&!luHide)drawChar({...LULU,face:'l',moving:false},Math.round(lx),Math.round(ly),t);if(k.dog)drawDog(72,116,'l',t,false,true);ctx.restore()}
 function flopTap(k){const S1=k.st;if(S1.s!=='aim'||S1.turn!=='me')return;S1.acc=Math.abs(S1.pw-.5);S1.s='jump';S1.jt=0;tone(500,.08,'triangle',.05)}
+/* ---------- voyage minigames 3: sea legs, makeover, bottle note + reply, seagull standoff, stargazing ---------- */
+SEA_GAMES.push(['legs','Poppy\'s sea legs',()=>S.dog],['makeover','Lulu\'s makeover',()=>S.sea.lulu],['note','Write a bottle note',()=>!S.sea.msg],['gullwar','Seagull standoff',()=>S.dog],['stars','Stargaze (ends day)']);
+const SEA_ACT=['fish','flying','swab','fetch','shanty','hide','tug','flop','legs','makeover','note','gullwar','stars'];
+/* Poppy's sea legs: the boat rocks, tap left/right to keep her in the middle */
+function legsInit(k){Object.assign(k.st,{px:96,v:0,tm:14,falls:0,ev:null,et:0,done:0,dt:0,rock:0})}
+function seaLegs(k,t,dt,B){const S1=k.st,lulu=S.sea.lulu;
+  if(!S1.done){S1.tm-=dt;S1.rock=Math.sin(k.mt*1.4)*.05+Math.sin(k.mt*3.3)*.02*(1+(14-S1.tm)/7);
+    if(!S1.ev){S1.gust=clamp((S1.gust||0)+(Math.random()-.5)*dt*.12,-.035,.035);S1.v+=(S1.rock+S1.gust)*1500*dt;S1.v*=1-dt*.8;S1.px+=S1.v*dt;
+      if(S1.px<40){S1.ev='left';S1.et=0;S1.falls++;tone(120,.2,'square',.05);S1.line=rnd(['*BONK*','SHE HIT THE BARREL!','POPPY, NO!'])}
+      else if(S1.px>148){S1.ev='right';S1.et=0;S1.falls++;noise(.3,.06);S1.line=lulu?rnd(['MY PINA COLADA!','NOT THE DRINK! ANYTHING BUT THE DRINK!','POPPY! THAT HAD A TINY UMBRELLA!']):'*THUD* SHE HIT THE CABIN DOOR!'}}
+    else{S1.et+=dt;if(S1.et>1.6){S1.ev=null;S1.px=96;S1.v=0}}
+    if(S1.tm<=0){S1.done=1;S1.dt=0;S1.ev=null}}
+  else{S1.dt+=dt;S1.rock*=1-dt*2}
+  const dx=S1.ev==='left'?40:S1.ev==='right'?(lulu?156:148):S1.px;
+  seaChars(k,t,{mx:210,dx,dmv:!S1.ev&&Math.abs(S1.v)>8,dlr:S1.v>=0?'r':'l',face:'l',rock:S1.rock});
+  ctx.save();deckT(S1.rock,t);
+  if(lulu&&S1.ev!=='right')R(172,100,3,4,'#ffe6a0'),R(172,99,3,1,'#ff4fa3');
+  if(S1.ev==='right'&&lulu){const p=Math.min(1,S1.et/1);R(Math.round(172+p*120),Math.round(100-Math.sin(p*Math.PI)*30+p*50),3,4,'#ffe6a0')}
+  if(S1.ev)for(let i=0;i<3;i++){const a=t*6+i*2.1;R(Math.round(dx+4+Math.cos(a)*7),Math.round(100+Math.sin(a)*3),2,2,'#ffe066')}
+  ctx.restore();
+  if(S1.ev&&S1.et<1.5)B(S1.ev==='right'&&lulu?166:96,76,S1.line,S1.ev==='right'&&lulu?'#6a3a1a':'#c2185b');
+  if(!S1.done){R(4,148,30,26,'#1a0d1fb0');R(286,148,30,26,'#1a0d1fb0');for(let i=0;i<8;i++){R(12+i,161-i,2,i*2+1,'#ffe066');R(306-i,161-i,2,i*2+1,'#ffe066')}
+    seaHint('KEEP POPPY STEADY! TAP LEFT OR RIGHT TO NUDGE HER.  '+Math.ceil(S1.tm)+'S')}
+  else{const f=S1.falls;B(210,76,f===0?'NOT ONE SLIP! WHAT A SEA DOG!':f<3?'SHE\'S... MOSTLY STEADY.':'POPPY HAS NO SEA LEGS. AT ALL.','#c2185b');
+    if(S1.dt>2.6){STRESS(f?-6:-12);if(!f)sticker('sealegs');seaFloat(160,90,(f?'-6':'-12')+' STRESS','#9ff0e6');save();seaHub()}}}
+function legsTap(k,p){const S1=k.st;if(S1.done||S1.ev)return;S1.v+=p.x<160?-38:38;tone(p.x<160?420:520,.04,'triangle',.04)}
+/* Lulu's makeover hour: keep your head still while the boat rocks */
+const MK_STEPS=[['EYELINER','#1a1a2a'],['LIPSTICK','#e0283c'],['BLUSH','#ff8fb0'],['GLITTER','#ffe066']];
+const MK_GOOD=['RUNWAY READY. I\'M A GENIUS.','STUNNING. THE FISH ARE STARING.'],MK_MID=['IT\'S... AVANT-GARDE.','VERY BRAVE. VERY EUROPEAN.'],MK_BAD=['YOU LOOK LIKE A CLOWN WHO LOST A BET.','I\'M CALLING THIS ONE "SHIPWRECK".'];
+function makeInit(k){Object.assign(k.st,{h:0,hv:0,step:0,st:1.8,marks:[],s:'go',dt:0,sp:[]})}
+function seaMakeover(k,t,dt,B){const S1=k.st,me=k.me;seaChars(k,t,{mx:130,dx:72,face:'r'});
+  if(S1.s==='go'){S1.hv+=(Math.random()-.5)*dt*160+Math.sin(k.mt*2.1)*dt*14;S1.hv*=1-dt*.6;S1.h=clamp(S1.h+S1.hv*dt,-14,14);if(Math.abs(S1.h)>=14)S1.hv*=-.5;
+    S1.st-=dt;if(S1.st<=0){const o=S1.h;S1.marks.push({k:S1.step,o,bad:Math.abs(o)>4});tone(Math.abs(o)>4?200:700,.08,'triangle',.05);seaFloat(160,118,Math.abs(o)>4?rnd(['OOPS.','HOLD STILL!','...THAT\'S FINE.']):'PERFECT!',Math.abs(o)>4?'#ff9f6b':'#9ff0e6');S1.step++;S1.st=1.8;
+      if(S1.step>=MK_STEPS.length){S1.s='reveal';S1.dt=0;S1.h=0;const bad=S1.marks.filter(m=>m.bad).length;S1.line=rnd(bad===0?MK_GOOD:bad<3?MK_MID:MK_BAD)}}}
+  else S1.dt+=dt;
+  const x0=100,y0=40,w=120,h=82,cx=Math.round(160+S1.h),cy=80;R(x0-2,y0-2,w+4,h+4,'#1a0d1f');R(x0,y0,w,h,'#bfe6f4');
+  ctx.save();ctx.beginPath();ctx.rect(x0,y0,w,h);ctx.clip();
+  R(cx-24,cy-30,48,14,me.hair);R(cx-24,cy-18,6,34,me.hair);R(cx+18,cy-18,6,34,me.hair);R(cx-18,cy-20,36,42,me.skin);R(cx-8,cy+22,16,10,me.skin);
+  R(cx-11,cy-6,5,5,'#fff');R(cx+6,cy-6,5,5,'#fff');R(cx-9,cy-5,3,3,'#1a1a2a');R(cx+8,cy-5,3,3,'#1a1a2a');R(cx-2,cy+2,3,4,'#0001');R(cx-5,cy+11,10,2,'#a0524a');
+  S1.marks.forEach(m=>{const ox=Math.round(m.o*1.6),oy=Math.round(Math.abs(m.o)*.7),c=MK_STEPS[m.k][1];
+    if(m.k===0){R(cx-12+ox,cy-8+oy,7,1,c);R(cx+5+ox,cy-8+oy,7,1,c);if(m.bad)R(cx-12+ox,cy-7+oy,24,1,c)}
+    else if(m.k===1){R(cx-6+ox,cy+10+oy,12,4,c);if(m.bad)R(cx-6+ox,cy+6+oy,12,2,c)}
+    else if(m.k===2){R(cx-16+ox,cy+3+oy,6,4,c);R(cx+10+ox,cy+3+oy,6,4,c)}
+    else for(let i=0;i<9;i++)R(cx-16+ox+(i*13)%32,cy-26+oy+(i*7)%(m.bad?30:10),1,1,c)});
+  if(S1.s==='go'){const st=MK_STEPS[S1.step],bx=180+Math.round(Math.max(0,S1.st-.3)*20);R(bx,96,12,3,'#c8a070');R(bx-3,96,3,3,st[1]);mtext(st[0],160,y0+3,'#2a1a2a',true,false)}
+  if(S1.s==='reveal'&&S1.dt>2.6&&k.dog){if(!S1.sneezed){S1.sneezed=1;tone(900,.05,'square',.06);noise(.25,.08);for(let i=0;i<40;i++)S1.sp.push([Math.random()*48-24,Math.random()*54-30,rnd(['#ffe066','#e8c07a','#9ad4f4'])])}
+    S1.sp.forEach(q=>R(cx+Math.round(q[0]),cy+Math.round(q[1]),1,1,q[2]))}
+  ctx.restore();
+  if(S1.s==='go')seaHint('HOLD STILL! TAP TO STEADY YOUR HEAD. NEXT: '+MK_STEPS[S1.step][0]);
+  else{if(S1.dt<2.6)B(166,34,S1.line,'#6a3a1a');else if(k.dog&&S1.dt<4.4)B(72,84,'ACHOO!','#8a5a1a');else if(S1.dt<6.4)B(130,34,k.dog?'...POPPY SNEEZED ON MY FACE.':'I LOOK... MEMORABLE.','#c2185b');
+    if(S1.dt>6.6){const bad=S1.marks.filter(m=>m.bad).length;STRESS(-10);if(bad===0)sticker('makeover');seaFloat(160,90,'-10 STRESS','#9ff0e6');save();seaHub()}}}
+function makeTap(k){const S1=k.st;if(S1.s!=='go')return;S1.h*=.25;S1.hv*=.2;tone(500,.03,'triangle',.03)}
+/* message in a bottle, but you write it; a reply washes up a few days later */
+const NOTE_A=['HAVE A DOG NAMED POPPY','RUN A CAFE (KIND OF)','AM LOST AT SEA, ON PURPOSE','ONCE WENT TO GIRLIE JAIL'];
+const NOTE_B=['SNACKS','A GIRLFRIEND (OPTIONAL)','DIRECTIONS TO TOKYO','YOUR BEST PASTA RECIPE'];
+const NOTE_C=['A MYSTERIOUS STRANGER','THE CAPTAIN','POPPY (THE DOG WROTE THIS)','YOUR FUTURE BESTIE'];
+const NOTE_LULU=['SAY SOMETHING MYSTERIOUS.','ASK FOR SNACKS. ALWAYS SNACKS.','SIGN IT SOMETHING DRAMATIC!'];
+const REPLY_A=['A DOG NAMED POPPY?! PET HER FOR ME.','A CAFE? I\'LL HAVE A LATTE. BY BOTTLE.','ON PURPOSE?! ICONIC. RECKLESS. ICONIC.','JAIL? SAME. HI. I\'M ALSO WANTED.'];
+const REPLY_B=['I TAPED TWO FISH STICKS TO THIS LETTER.','I\'M SENDING MY EX. SHE\'S ON A RAFT. GOOD LUCK.','GO LEFT AT THE BIG WAVE. YOU\'RE WELCOME.','BOIL WATER. ADD PASTA. THAT\'S $5, PLEASE.'];
+function noteInit(k){Object.assign(k.st,{step:0,pick:[],s:'write',dt:0});noteBtns(k)}
+function noteBtns(k){const S1=k.st,L=[NOTE_A,NOTE_B,NOTE_C][S1.step];hulkButtons(L.map((s,i)=>[s.charAt(0)+s.slice(1).toLowerCase(),()=>{S1.pick.push(i);tone(600+S1.step*100,.06,'square',.04);S1.step++;if(S1.step<3)noteBtns(k);else{hulkButtons(null);S1.s='throw';S1.dt=0}}]))}
+function notePaper(lines,stamp){const x0=58,y0=44,w=204;R(x0-2,y0-2,w+4,lines.length*9+12,'#8a6a4a');R(x0,y0,w,lines.length*9+8,'#f2e3c6');lines.forEach((s,i)=>mtext(s,x0+6,y0+5+i*9,'#4a2a1a',false,false));
+  if(stamp){const px=x0+w-18,py=y0+lines.length*9-6;R(px,py+3,6,5,'#8a5a3a');R(px-2,py,2,2,'#8a5a3a');R(px+1,py-1,2,2,'#8a5a3a');R(px+4,py-1,2,2,'#8a5a3a');R(px+7,py,2,2,'#8a5a3a')}}
+function seaNote(k,t,dt,B){const S1=k.st,P=S1.pick;let dx=72,dy=116,dmv=false;
+  if(S1.s==='throw'){S1.dt+=dt;const p=clamp((S1.dt-1.6)/1,0,1);if(S1.dt>1.6&&p<1){R(Math.round(96-70*p),Math.round(96-Math.sin(p*Math.PI)*36+p*56),5,3,'#8fd0a0')}if(p>=1&&S1.dt<3.4)splash(26,154,t);if(S1.dt>1.2&&S1.dt<1.6&&!S1.sw){S1.sw=1;sfx.swish()}}
+  seaChars(k,t,{mx:96,dx,dy,dmv,face:'l'});
+  const lines=['DEAR STRANGER,','I '+(P[0]!=null?NOTE_A[P[0]]:'...')+'.',P.length>0?'PLEASE SEND '+(P[1]!=null?NOTE_B[P[1]]:'...')+'.':'',P.length>1?'LOVE, '+(P[2]!=null?NOTE_C[P[2]]:'...'):''].filter(Boolean);
+  if(S1.s==='write'||S1.dt<1.4)notePaper(lines,P.length>=3&&k.dog);
+  if(S1.s==='write'){if(S.sea.lulu)B(166,31,NOTE_LULU[S1.step],'#6a3a1a');else seaHint('WRITE A MESSAGE IN A BOTTLE. PICK BELOW.')}
+  else{if(S1.dt<1.4&&k.dog)B(72,90,'*PAW STAMP*','#8a5a1a');if(S1.dt>3&&S1.dt<5.2)B(96,76,'SEE YOU IN A FEW DAYS, LITTLE BOTTLE!','#c2185b');
+    if(S1.dt>5.4){S.sea.msg={a:P[0],b:P[1],c:P[2],day:S.sea.day};STRESS(-6);seaFloat(160,90,'-6 STRESS','#9ff0e6');save();seaHub()}}}
+function replyInit(k){Object.assign(k.st,{s:'float',dt:0})}
+function seaReply(k,t,dt,B){const S1=k.st,m=S.sea.msg;S1.dt+=dt;const by=156+Math.sin(t*2)*2;
+  if(S1.dt<2.2){R(28,by-6,5,8,'#8fd0a0');R(29,by-8,3,2,'#c8a070')}
+  seaChars(k,t,{mx:96,dx:72,face:'l'});if(S1.dt<2)B(96,76,'WAIT... IS THAT MY BOTTLE?!','#c2185b');
+  if(S1.dt>=2.2){notePaper(['DEAR '+NOTE_C[m.c]+',',REPLY_A[m.a],REPLY_B[m.b],'LOVE, MARGARET (LIGHTHOUSE, ROOM 2)'],false);seaHint('A REPLY!');
+    if(!S1.btn){S1.btn=1;hulkButtons([['Ha!',()=>{hulkButtons(null);if(m.b===0){S.sea.food+=2;seaFloat(160,96,'+2 FOOD','#9ff0e6')}if(m.b===3){S.coins=Math.max(0,S.coins-5);seaFloat(160,96,'-$5 (FAIR)','#ffe066')}STRESS(-8);m.rep=1;sticker('penpal');save();seaHub()}]])}}}
+/* seagull standoff: Poppy guards the sandwich, tap when the gull dives close */
+function gwInit(k){Object.assign(k.st,{n:0,s:'circle',ct:1.6+Math.random(),a:0,gx:250,gy:50,sx:0,sy:0,p:0,lost:0,dt:0,bark:0,cool:0})}
+function seaGullWar(k,t,dt,B){const S1=k.st,tx=118,ty=104,D=Math.max(.6,1.15-S1.n*.12);let jump=0;S1.cool-=dt;if(S1.bark>0)S1.bark-=dt;
+  if(S1.s==='circle'){S1.a+=dt*2.2;S1.gx=170+Math.cos(S1.a)*70;S1.gy=56+Math.sin(S1.a*2)*8;S1.ct-=dt;if(S1.ct<=0){S1.s='warn';S1.dt=0;tone(1400,.08,'square',.04)}}
+  else if(S1.s==='warn'){S1.dt+=dt;if(S1.dt>.5){S1.s='dive';S1.p=0;S1.sx=S1.gx;S1.sy=S1.gy}}
+  else if(S1.s==='dive'){S1.p+=dt/D;S1.gx=S1.sx+(tx-S1.sx)*S1.p;S1.gy=S1.sy+(ty-S1.sy)*S1.p*S1.p;if(S1.p>=1){S1.s='fight';S1.dt=0;S1.lost=1;noise(.6,.1)}}
+  else if(S1.s==='flee'){S1.dt+=dt;S1.gx+=dt*160;S1.gy-=dt*90;if(S1.dt>1){if(S1.n>=5){S1.s='end';S1.dt=0}else{S1.s='circle';S1.ct=.8+Math.random()*1.6;S1.gx=330;S1.a=0}}}
+  else S1.dt+=dt;
+  if(S1.bark>0)jump=Math.abs(Math.sin(S1.bark*12))*7;
+  const fight=S1.s==='fight'&&S1.dt<2.2;
+  seaChars(k,t,{mx:150,dx:96,dy:116-jump,dmv:S1.bark>0,dlr:'r',face:'l',noDog:fight});
+  ctx.save();deckT(0,t);R(110,106,16,10,'#8a5a3a');R(110,106,16,1,'#b07a50');if(!S1.lost||S1.s==='fight'&&S1.dt<.6){R(112,100,12,3,'#e8c07a');R(112,103,12,1,'#5fd16b');R(112,104,12,1,'#ff7a6a');R(112,105,12,2,'#e8c07a')}ctx.restore();
+  if(fight){for(let i=0;i<26;i++){const a=i*1.7+t*9,r=6+((i*5+Math.floor(t*20))%12);R(Math.round(108+Math.cos(a)*r),Math.round(100+Math.sin(a)*r*.6),2,2,i%3?'#f4f4f4':'#e8c07a')}
+    B(110,74,rnd(['*SQUAWK*','*WOOF*','*FLAP FLAP*','*GRRR*']),'#2a1a2a')}
+  else if(S1.s!=='end'&&S1.s!=='fight'){ctx.save();ctx.translate(Math.round(S1.gx),Math.round(S1.gy));ctx.scale(1.5,1.5);drawGull(0,0,t,false);ctx.restore();if(S1.s==='warn')mtext('!',Math.round(S1.gx)+2,Math.round(S1.gy)-12,'#ff4d4d',true)}
+  if(S1.bark>0)B(96,82,'WOOF! WOOF!','#8a5a1a');if(S1.msg){S1.msg.t-=dt;if(S1.msg.t>0)B(S1.msg.x,S1.msg.y,S1.msg.s,S1.msg.c);else S1.msg=null}
+  if(S1.s==='end'||S1.s==='fight'&&S1.dt>2.2){const win=!S1.lost;if(S1.s==='fight'){S1.s='end';S1.dt=0}
+    B(150,76,win?'VICTORY SANDWICH. TASTES LIKE FREEDOM.':'POPPY GOT HALF. THE GULL GOT HALF. I GOT CRUMBS.','#c2185b');
+    if(S1.dt>2.8){STRESS(win?-12:-4);if(win)sticker('gullguard');seaFloat(160,90,(win?'-12':'-4')+' STRESS','#9ff0e6');save();seaHub();return}}
+  if(S1.s!=='end'&&S1.s!=='fight')seaHint('GUARD THE SANDWICH! TAP WHEN THE GULL DIVES CLOSE  '+S1.n+'/5')}
+function gwTap(k){const S1=k.st;if(S1.cool>0||S1.s==='fight'||S1.s==='end'||S1.s==='flee')return;bark();S1.bark=.6;
+  if(S1.s==='dive'&&S1.p>=.5){S1.n++;S1.s='flee';S1.dt=0;tone(1200,.1,'square',.05);seaFloat(S1.gx,S1.gy-10,rnd(['SQUAWK?!','*FLEES*','NOT TODAY!']),'#9ff0e6')}
+  else{S1.cool=1;S1.msg={s:rnd(['TOO EARLY! POPPY BARKED AT A CLOUD.','POPPY IS BARKING AT NOTHING.','THE GULL: "HEH."']),t:1.4,x:150,y:76,c:'#c2185b'}}}
+/* stargazing: connect stars, Lulu names them, Poppy falls asleep on you and ends the night */
+const STAR_NAMES=['THE SAD LOBSTER','A CAT, DISAPPOINTED','BIG BERTHA','THE SOGGY SANDWICH','MOM\'S MINIVAN','THE TAX AUDIT','A SPOON WITH ANXIETY','POPPY, BUT LONGER','THE EX','A VERY TALL SHRIMP','GERALD THE PLANT','THE ONE THAT GOT AWAY (A TUNA)'];
+function starsInit(k){let seed=S.sea.day*13+5;const r=()=>{seed=(seed*9301+49297)%233280;return seed/233280},st=[];let g=0;
+  while(st.length<14&&g++<400){const x=16+r()*288,y=46+r()*48;if(x>142&&x<252&&y>50)continue;if(Math.abs(x-113)<7)continue;if(x<120&&y<40)continue;if(st.some(q=>Math.hypot(q[0]-x,q[1]-y)<22))continue;st.push([Math.round(x),Math.round(y)])}
+  Object.assign(k.st,{stars:st,chain:[],done:[],round:0,s:'pick',dt:0,names:[...STAR_NAMES].sort(()=>Math.random()-.5)})}
+function seaStars(k,t,dt,B){const S1=k.st,lulu=S.sea.lulu;S1.dt+=dt;
+  ctx.lineWidth=1;const line=(ch,c)=>{ctx.strokeStyle=c;ctx.beginPath();ch.forEach((i,j)=>{const q=S1.stars[i];j?ctx.lineTo(q[0]+.5,q[1]+.5):ctx.moveTo(q[0]+.5,q[1]+.5)});ctx.stroke()};
+  S1.done.forEach(d=>line(d.ch,'#ffe06666'));if(S1.chain.length>1)line(S1.chain,'#ffe066');
+  S1.stars.forEach((q,i)=>{const on=S1.chain.includes(i),tw=Math.floor(t*2+i)%5===0;R(q[0]-1,q[1],3,1,on?'#ffe066':'#fff');R(q[0],q[1]-1,1,3,on?'#ffe066':'#fff');if(!tw&&!on){R(q[0]-1,q[1]-1,1,1,'#fff4');R(q[0]+1,q[1]+1,1,1,'#fff4')}});
+  S1.done.forEach(d=>{const q=S1.stars[d.ch[0]];mtext(d.n,clamp(q[0],40,280),q[1]+6,'#ffe06699',true,false)});
+  const sleepy=Math.min(1,(S1.round+(S1.s==='name'?.5:0))/3);
+  if(S1.s==='sleep'){ctx.save();deckT(0,t);drawChar({...k.me,face:'d',moving:false,say:null,sitting:true},96,116,t);if(k.dog)drawDog(98,112,'l',t,false,true);if(lulu)drawChar({...LULU,face:'l',moving:false,sitting:true},166,116,t);ctx.restore()}
+  else seaChars(k,t,{mx:96,dx:80,face:'r',sit:1});
+  if(k.dog&&sleepy>0){const n=S1.s==='sleep'?3:Math.ceil(sleepy*3);for(let i=0;i<n;i++)mtext('Z',(S1.s==='sleep'?104:84)+i*4+Math.round(Math.sin(t*2+i)*1),(S1.s==='sleep'?98:104)-i*6-Math.round((t*6+i*4)%6),'#dfe8ff',false)}
+  if(S1.s==='pick')seaHint('TAP 4 STARS TO MAKE A CONSTELLATION ('+(S1.round+1)+'/3)');
+  else if(S1.s==='name'){const d=S1.done[S1.done.length-1];if(S1.dt<1.9||!lulu)B(lulu?166:96,84,lulu?'THAT ONE IS CALLED... '+d.n+'.':'I\'LL CALL IT '+d.n+'.',lulu?'#6a3a1a':'#c2185b');else if(S1.dt<3.4)B(96,84,rnd(['...WHAT?','THAT\'S NOT A THING.','BEAUTIFUL.']),'#c2185b');
+    if(S1.dt>3.5){S1.round++;S1.dt=0;S1.s=S1.round>=3?'sleep':'pick'}}
+  else if(S1.s==='sleep'){B(96,84,k.dog?'...POPPY FELL ASLEEP ON ME. GUESS WE LIVE HERE NOW.':'*YAWN* ...JUST FIVE MORE MINUTES.','#c2185b');if(lulu&&S1.dt>2.2)B(166,96,'NIGHT, CAPTAIN.','#6a3a1a');
+    if(S1.dt>4.4&&!S1.slept){S1.slept=1;STRESS(-15);sticker('stargazer');save();seaSleep()}}}
+function starsTap(k,p){const S1=k.st;if(S1.s!=='pick')return;let bi=-1,bd=14;S1.stars.forEach((q,i)=>{const d=Math.hypot(q[0]-p.x,q[1]-p.y);if(d<bd&&!S1.chain.includes(i)){bd=d;bi=i}});if(bi<0)return;
+  S1.chain.push(bi);tone(800+S1.chain.length*120,.08,'sine',.05);if(S1.chain.length>=4){S1.done.push({ch:S1.chain,n:S1.names[S1.round%S1.names.length]});S1.chain=[];S1.s='name';S1.dt=0;sfx.coin()}}
+/* ---------- Tokyo finale: a giant lizard girlie (with a pink bow) attacks; run to the pier ---------- */
+const KJ_LANES=[126,146,166];
+function drawKaiju(x,y,sc,t,o){o=o||{};ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(sc*(o.flip?-1:1),sc);
+  const C='#3f5f4a',D='#2c4636',L='#8aa874',SP='#dfe6d6',st=o.walk?Math.round(Math.sin(t*5)*2):0,jaw=o.roar?4:0,lean=o.lean||0;
+  R(-24,-22,12,10,C);R(-34,-16,12,8,C);R(-46,-10,14,6,C);R(-58,-6,14,4,D);R(-66,-4,10,3,D);
+  [[-30,-22],[-40,-16],[-52,-10]].forEach(([sx,sy])=>{R(sx,sy-4,3,4,SP);R(sx+1,sy-6,1,2,SP)});
+  R(-12+st,-20,11,20,D);R(-14+st,-2,14,2,'#e8e8d8');R(3-st,-20,11,20,C);R(2-st,-2,14,2,'#e8e8d8');
+  ctx.translate(0,0);R(-17,-50,32,32,C);R(4,-46,9,28,L);for(let i=0;i<5;i++)R(4,-44+i*5,9,1,'#6f8a5c');
+  R(12+lean,-42,9,4,C);R(19+lean,-40,2,5,C);R(18+lean,-36,1,2,'#e8e8d8');R(20+lean,-36,1,2,'#e8e8d8');
+  [[-19,-44,7],[-15,-51,8],[-9,-57,9],[-2,-62,8],[3,-66,6]].forEach(([sx,sy,h])=>{R(sx,sy-h,4,h,SP);R(sx+1,sy-h-2,2,2,SP);R(sx-1,sy-h+3,6,h-3,SP)});
+  const hx=lean;R(2+hx,-60,16,14,C);R(8+hx,-70,22,12,C);R(26+hx,-66,6,6,C);R(14+hx,-58+jaw,16,4,C);
+  if(o.roar){R(16+hx,-59,13,jaw+1,'#7a1a2a');for(let i=0;i<4;i++){R(17+hx+i*3,-59,1,2,'#fff');R(17+hx+i*3,-56+jaw,1,2,'#fff')}}else R(16+hx,-59,12,1,'#fff');
+  R(20+hx,-67,4,3,'#ffe066');R(22+hx,-66,1,2,'#1a1a1a');R(19+hx,-69,1,2,'#111');R(21+hx,-70,1,2,'#111');R(23+hx,-69,1,2,'#111');R(29+hx,-65,1,1,'#1a1a1a');R(24+hx,-62,3,2,'#ff8fb0');
+  const by=-76,bx=13+hx;R(bx-9,by-3,8,8,'#ff7fbf');R(bx+3,by-3,8,8,'#ff7fbf');R(bx-9,by-3,8,1,'#c2185b');R(bx+3,by-3,8,1,'#c2185b');R(bx-9,by+4,8,1,'#c2185b');R(bx+3,by+4,8,1,'#c2185b');R(bx-7,by-1,3,4,'#ffb0d8');R(bx+6,by-1,3,4,'#ffb0d8');R(bx-1,by-1,4,5,'#ff4fa3');R(bx-3,by+4,2,4,'#ff4fa3');R(bx+3,by+4,2,4,'#ff4fa3');
+  ctx.restore()}
+function kjCity(scroll,t,mid){const P=['#f0a878','#f4b888','#f8c89a','#fad8b0'];P.forEach((c,i)=>R(0,i*30,W,30,c));R(250,50,18,18,'#ffd080');
+  for(let i=0;i<14;i++){const bw=22+(i*7)%14,h=40+((i*37)%40),x=((i*31-scroll*.3)%(W+60)+W+60)%(W+60)-30;R(x,118-h,bw,h,'#8a7a98');for(let w=4;w<h-4;w+=7)for(let c=3;c<bw-3;c+=6)R(x+c,118-h+w,2,3,(i+w+c)%5?'#ffe6a855':'#ff8fc7aa')}
+  if(mid)mid();
+  for(let i=0;i<10;i++){const bw=34+(i*11)%18,h=26+((i*23)%30),x=((i*47-scroll)%(W+80)+W+80)%(W+80)-40;R(x,118-h,bw,h,['#6a5a7a','#5a6a8a','#7a5a6a'][i%3]);for(let w=4;w<h-4;w+=8)for(let c=4;c<bw-4;c+=7)R(x+c,118-h+w,3,4,'#ffe6a888');if(i%3===0){R(x+4,118-h+6,bw-8,6,'#ff4fa3');R(x+6,118-h+8,bw-12,2,'#ffd1e6')}}
+  R(0,118,W,62,'#5a5a66');R(0,118,W,2,'#8a8a96');for(let i=0;i<12;i++){const x=((i*40-scroll)%W+W)%W;R(x,155,16,2,'#e8e8d8')}}
+function startKaiju(){if(phase!=='day'||!G||CUT.kind==='kaiju')return;closePop();closePanel();musicStop();
+  CUT={t:0,kind:'kaiju',ret:'summary',stage:'quake',st:0,dog:!!S.dog,lulu:(S.staff||[]).some(w=>w.name==='Lulu'),me:dressUp({...ownerBase(),face:'r'},look(),false),fx:[],tries:0,done:()=>{hulkButtons(null);kaijuEnd()}};
+  phase='cutscene';skipBtn.style.display='none';sticker('kaiju')}
+function kjRunInit(k){k.stage='run';k.st=0;Object.assign(k,{lane:1,ly:KJ_LANES[1],gap:1,prog:0,scroll:0,hz:[],spT:1.2,stun:0,dogY:KJ_LANES[1]});hulkButtons(null)}
+function kjShake(k,a){k.shk=Math.max(k.shk||0,a)}
+function renderKaiju(){const k=CUT,t=k.t,dt=k.dtLast||0;ctx.setTransform(1,0,0,1,0,0);VW=320;k.st+=dt;
+  if(k.shk>0){k.shk-=dt;ctx.setTransform(1,0,0,1,Math.round((Math.random()-.5)*k.shk*6),Math.round((Math.random()-.5)*k.shk*4))}
+  const B=(x,y,s,c)=>tbubble(x,y,s,c||'#2a1a2a'),at=(a,b)=>k.st>=a&&k.st<b,me=k.me;
+  if(k.stage==='quake'){const s=k.st,rise=clamp((s-2.6)/2.4,0,1),ky=250-rise*105;kjCity(0,t,()=>{if(s>2.6)drawKaiju(236,ky,1.6,t,{flip:true,roar:at(6.6,8.4),lean:at(8.4,9.4)?-4:0})});
+    if(s>8.6){const p=clamp((s-8.6)/1,0,1);ctx.save();ctx.translate(184,118);ctx.rotate(-p*1.3);R(-12,-58,24,58,'#6a5a7a');for(let w=4;w<54;w+=8)R(-8,-58+w,16,3,'#ffe6a888');ctx.restore();if(p>=1&&!k.fell){k.fell=1;sfx.crash();kjShake(k,1)}}
+    R(20,96,70,22,'#f2e3c6');R(20,92,70,6,'#ff7fbf');mtext('CAFE',55,102,'#c2185b',true,false);
+    drawChar({...me,face:s>9.4?'r':'u',moving:s>9.8,say:null},Math.round(84+Math.max(0,s-9.8)*90),140,t);if(k.dog)drawDog(Math.round(68+Math.max(0,s-9.8)*90),140,'r',t,s>9.8,true);
+    if(s<2.6){kjShake(k,.6);if(!k.rum){k.rum=1;tone(50,2.4,'sawtooth',.06)}R(0,60,W,18,'#000a');mtext('TOKYO, DAY '+(S.tkyDay||40),160,66,'#ffe066',true)}
+    if(at(.8,2.6))B(84,112,'EARTHQUAKE?!','#c2185b');if(at(1.4,2.6)&&k.dog)B(66,118,'*WHIMPER*','#8a5a1a');
+    if(at(3.4,5.4))B(84,112,'...THAT IS NOT AN EARTHQUAKE.','#c2185b');if(at(5.4,6.6))B(84,112,'IS THAT... A BOW?!','#c2185b');
+    if(at(6.6,8.4)){if(!k.roared){k.roared=1;tone(90,1.4,'sawtooth',.09,0,60);tone(140,1.2,'square',.05,.1,70);kjShake(k,1.6)}text('ROOOAAAR!',160,40,'#ff4fa3','center')}
+    if(at(9.4,11))B(110,112,k.dog?'RUN, POPPY! RUN!!':'RUUUN!!','#c2185b');if(at(9.8,11)&&k.dog)B(70,126,'AWOOO!','#8a5a1a');
+    if(s>11.2)kjRunInit(k)}
+  else if(k.stage==='run')kjRun(k,t,dt,B);
+  else if(k.stage==='caught'){const s=k.st;kjCity(k.scroll,t);drawKaiju(110,176,1.5,t,{roar:s<1.2,lean:Math.min(6,s*6)});
+    if(s<.3)kjShake(k,.8);R(0,56,W,22,'#000c');mtext('SHE CAUGHT YOU!',160,60,'#ff4fa3',true);mtext(rnd2(k,['SHE BOOPED YOU WITH HER NOSE. IT HURT.','SHE TRIED TO PUT YOU IN HER BOW.','SHE SNIFFED YOU. RUDE.']),160,70,'#fff',true);
+    if(s>1.2&&!k.btn){k.btn=1;hulkButtons([['Try again',()=>{k.tries++;kjRunInit(k)}]])}}
+  else if(k.stage==='pier')kjPier(k,t,dt,B);
+  k.fx=k.fx.filter(f=>{f.t-=dt;mtext(f.s,f.x,f.y-(1.2-f.t)*10,f.c,true);return f.t>0});
+  ctx.setTransform(1,0,0,1,0,0)}
+function rnd2(k,a){if(k.pick==null||k.pickS!==k.stage+k.tries){k.pickS=k.stage+k.tries;k.pick=Math.floor(Math.random()*a.length)}return a[k.pick%a.length]}
+function kjRun(k,t,dt,B){const v=95;if(k.stun>0)k.stun-=dt;
+  k.scroll+=v*(k.stun>0?.4:1)*dt;k.prog=Math.min(1,k.prog+dt/26*(k.stun>0?.4:1));k.gap=Math.min(1,k.gap+dt*.035);
+  k.ly+=(KJ_LANES[k.lane]-k.ly)*Math.min(1,dt*18);k.dogY+=(KJ_LANES[k.lane]-k.dogY)*Math.min(1,dt*6);
+  kjCity(k.scroll,t);for(let i=0;i<3;i++)R(0,KJ_LANES[i]+2,W,1,'#4a4a56');
+  k.spT-=dt;if(k.spT<=0&&k.prog<.96){k.spT=Math.max(.6,1.15-k.prog*.6)*(.8+Math.random()*.4);const busy=l=>k.hz.some(h=>h.lane===l&&h.x>170),open=[0,1,2].filter(l=>!busy(l));if(open.length<2){k.spT=.25;return kjRunRest(k,t,dt,B)}let ls=[rnd(open)];if(open.length===3&&Math.random()<k.prog*.6){const o=open.filter(l=>l!==ls[0]);ls.push(rnd(o))}
+    ls.forEach(l=>{const kind=Math.random()<.35?'car':Math.random()<.5?'sign':'chunk';k.hz.push({lane:l,x:340,kind,fall:kind==='car'?0:1,h:0})})}
+  kjRunRest(k,t,dt,B)}
+function kjRunRest(k,t,dt,B){const v=95;
+  k.hz.forEach(h=>{h.x-=v*(k.stun>0?.4:1)*dt;if(h.kind!=='car'){const tl=(h.x-110)/v;h.fall=clamp(tl/((340-110)/v),0,1)}});
+  k.hz=k.hz.filter(h=>h.x>-30&&!h.gone);
+  const hit=k.hz.find(h=>!h.hit&&h.lane===k.lane&&Math.abs(h.x-110)<9&&h.fall<=.04&&Math.abs(k.ly-KJ_LANES[k.lane])<6);
+  if(hit&&k.stun<=0){hit.hit=1;k.stun=.7;k.gap-=.3;sfx.crash();kjShake(k,.6);k.fx.push({x:110,y:k.ly-36,s:rnd(['OOF!','MY HAIR!','OW OW OW!','*CLONK*']),t:1.2,c:'#ff9f6b'})}
+  [...k.hz].sort((a,b)=>a.lane-b.lane).forEach(h=>{const gy=KJ_LANES[h.lane],x=Math.round(h.x);
+    if(h.kind==='car'){R(x-10,gy-8,20,8,h.lane%2?'#4c7fd9':'#e0283c');R(x-6,gy-12,12,5,'#bfe6f4');R(x-8,gy-1,4,3,'#1a1a1a');R(x+4,gy-1,4,3,'#1a1a1a')}
+    else{const sw=Math.round(6+(1-h.fall)*8);ctx.globalAlpha=.35;R(x-sw,gy-1,sw*2,3,'#000');ctx.globalAlpha=1;const y=Math.round(gy-4-h.fall*130);
+      if(h.kind==='sign'){R(x-10,y-6,20,8,'#ff4fa3');R(x-8,y-4,16,4,'#ffd1e6');mtext('SALE',x,y-4,'#c2185b',true,false)}else{R(x-8,y-8,16,10,'#9a9aa6');R(x-6,y-8,4,3,'#7a7a86');R(x+2,y-12,1,5,'#8a5a3a');R(x+5,y-11,1,4,'#8a5a3a')}}});
+  const kx=-18+(1-k.gap)*100;drawKaiju(kx,178,1.5,t,{walk:1,roar:k.gap<.35&&Math.floor(t*2)%2});if(Math.floor(t*1.6)%2===0&&!k.stomp){k.stomp=1;kjShake(k,.25);tone(60,.15,'square',.05)}if(Math.floor(t*1.6)%2)k.stomp=0;
+  if(k.dog)drawDog(88,Math.round(k.dogY),'r',t,true,true);drawChar({...k.me,face:'r',moving:true,say:null},110,Math.round(k.ly),t);if(k.stun>0&&Math.floor(t*10)%2)R(104,Math.round(k.ly)-30,12,2,'#ffe066');
+  R(60,4,200,8,'#1a0d1fd0');R(61,5,Math.round(198*k.prog),6,'#5fd16b');mtext('PIER',250,14,'#fff',true);R(Math.round(60+198*k.prog)-2,3,4,10,'#fff');
+  R(4,16,46,6,'#1a0d1fd0');R(5,17,Math.round(44*clamp(k.gap,0,1)),4,k.gap<.35?'#ff4d4d':'#ffe066');mtext('DANGER',27,24,k.gap<.35?'#ff4d4d':'#fff',true);
+  R(0,170,W,10,'#1a0d1fd0');mtext('TAP ABOVE OR BELOW YOU TO DODGE THE DEBRIS!',160,172,'#fff',true);
+  if(k.gap<=0){k.stage='caught';k.st=0;k.btn=0;tone(90,1,'sawtooth',.08,0,60);STRESS(5)}
+  if(k.prog>=1&&!k.hz.some(h=>h.x>100&&h.x<140)){k.stage='pier';k.st=0}}
+function kaijuTap(p){const k=CUT;if(k.stage!=='run')return;if(p.y<k.ly-14&&k.lane>0){k.lane--;tone(600,.04,'triangle',.04)}else if(p.y>k.ly+2&&k.lane<2){k.lane++;tone(500,.04,'triangle',.04)}}
+function kjPier(k,t,dt,B){const s=k.st;const P=['#e88a6a','#f0a878','#f4b888','#c86a7a'];P.forEach((c,i)=>R(0,i*24,W,24,c));R(60,70,22,22,'#ffb060');
+  for(let i=0;i<12;i++){const bw=18+(i*7)%10,h=30+((i*37)%34),x=10+i*25,fell=s>2+i*.9&&(i*13)%3!==0;if(fell){R(x,96-6,bw,6,'#6a5a78');R(x+4,92,3,3,'#6a5a78')}else{R(x,96-h,bw,h,'#6a5a78');for(let w=4;w<h-4;w+=7)R(x+3,96-h+w,bw-6,2,'#ffd08055')}}
+  const kx=150+Math.sin(s*.7)*40;drawKaiju(kx,98,.9,t,{flip:Math.sin(s*.7)<0,walk:1,roar:Math.floor(s/3)%2===1});if(Math.floor(s/3)%2===1&&!k['r'+Math.floor(s/3)]){k['r'+Math.floor(s/3)]=1;tone(90,.9,'sawtooth',.06,0,60);kjShake(k,.4)}
+  for(let i=0;i<6;i++){const sx=(i*53+s*20)%W;R(sx,80-((s*14+i*9)%40),3,3,'#5a5a66aa')}
+  R(0,96,W,84,'#2f7fb0');R(0,96,W,1,'#bff0ff');for(let i=0;i<24;i++){const x=((i*47+t*16)%360+360)%360-20;R(x,100+((i*13)%76),10,1,'#7fd0f0')}
+  const bx=Math.round(Math.min(150,-10+s*24));ctx.save();ctx.translate(bx,70);ctx.scale(.6,.6);drawYacht(t,0);ctx.save();deckT(0,t);drawChar({...k.me,face:'l',moving:false,say:null},96,116,t);if(k.dog)drawDog(72,116,'l',t,false,true);if(k.lulu)drawChar({...LULU,face:'l',moving:false},166,116,t);ctx.restore();ctx.restore();
+  R(0,150,60,8,'#8a5a3a');for(let i=0;i<5;i++)R(6+i*12,158,3,22,'#6a4a2a');
+  if(at2(s,1,3.4))B(bx+58,110,k.lulu?'GET IN, CAPTAIN! I STARTED THE ENGINE!':'MADE IT!! GO GO GO!','#c2185b');
+  if(at2(s,3.6,5.6)&&k.dog)B(bx+44,114,'WOOF! WOOF!','#8a5a1a');
+  if(at2(s,5.8,8.4))B(bx+58,110,'BYE, TOKYO! SORRY ABOUT... ALL OF THAT.','#c2185b');
+  if(at2(s,8.6,10.8))B(bx+58,110,k.lulu?'LULU: WAS THAT A BOW?!':'...SHE HAD GREAT LASHES, THOUGH.',k.lulu?'#6a3a1a':'#c2185b');
+  if(s>11){R(0,24,W,30,'#000c');text('TOKYO 0   LIZARD GIRLIE 1',160,30,'#ff8fc7','center')}
+  if(s>14.5&&!k.ended){k.ended=1;endCut()}}
+function at2(s,a,b){return s>=a&&s<b}
+function kaijuEnd(){S.kaiju=1;S.stats.kaiju=1;STRESS(-5);save();phase='summary';
+  openPanel('<h2>You escaped!</h2><div class="t">You, '+(S.dog?'Poppy':'your nerves')+(CUT.lulu?' and Lulu':'')+' bob around in the bay until the lizard girlie gets bored and wades back into the ocean. She waves. Her bow is a little crooked.<br><br>Tokyo rebuilds in record time (they\'ve had practice). She sends a handwritten apology. It is mostly claw marks.</div><button id="nx">Back to the cafe</button>');
+  document.getElementById('nx').onclick=()=>{closePanel();G.closedEarly=true;summary()}}
 /* ---------- detective: notices any murder while she's in, or evidence when she walks in ---------- */
 function detWatch(dt){const d=detIn();if(!d||G.cops||phase!=='day')return;if(d.killMark==null){d.killMark=S.kills||0;return}
   if((S.kills||0)>d.killMark){detArrest(d,'saw');return}
@@ -4174,7 +4391,7 @@ function renderCut(){
   if(CUT.kind==='beach'){renderBeach();return}
   if(CUT.kind==='gnight'){renderGirlsNight();return}
   if(CUT.kind==='sea'){renderSea();return}if(CUT.kind==='offer'){renderOffer();return}if(CUT.kind==='cabaret'){renderCabaret();return}
-  if(CUT.kind==='tv'){renderTV();return}if(CUT.kind==='esb'){renderESB();return}if(CUT.kind==='poppy'){renderPoppy();return}if(CUT.kind==='ferry'){renderFerry();return}if(CUT.kind==='box'){renderBox();return}if(CUT.kind==='hammock'){renderHammock();return}if(CUT.kind==='coco'){renderCoco();return}if(CUT.kind==='town'){renderTown();return}if(CUT.kind==='busk'){renderBusk();return}if(CUT.kind==='court'){renderCourt();return}if(CUT.kind==='fish'){renderFish();return}if(CUT.kind==='hulk'){renderHulk();return}
+  if(CUT.kind==='kaiju'){renderKaiju();return}if(CUT.kind==='tv'){renderTV();return}if(CUT.kind==='esb'){renderESB();return}if(CUT.kind==='poppy'){renderPoppy();return}if(CUT.kind==='ferry'){renderFerry();return}if(CUT.kind==='box'){renderBox();return}if(CUT.kind==='hammock'){renderHammock();return}if(CUT.kind==='coco'){renderCoco();return}if(CUT.kind==='town'){renderTown();return}if(CUT.kind==='busk'){renderBusk();return}if(CUT.kind==='court'){renderCourt();return}if(CUT.kind==='fish'){renderFish();return}if(CUT.kind==='hulk'){renderHulk();return}
   let t=CUT.t,i=0;while(i<SCENES.length&&t>SCENES[i].d){t-=SCENES[i].d;i++}
   if(i>=SCENES.length){endCut();return}
   const sc=SCENES[i],me=CUT.me;ctx.setTransform(1,0,0,1,0,0);VW=320;
@@ -4681,8 +4898,8 @@ let last=performance.now(),paused=false;
 
 /* ---------- help line under the screen follows what's on screen ---------- */
 const HELP_CAFE='Tap guests for options. Tap the counter to make orders, litter to clean it, shelves to restock. Tap the espresso machine for a caffeine boost. Killing raises your heat: past the white line, detectives start visiting in plain clothes.';
-const HELP_SEA={fish:'Fishing: wait for the bobber to dip, tap on the bite, then keep tapping to reel her in.',flying:'Flying fish! Tap the fish as they leap over the deck.',swab:'Swab the deck: tap each stain until it is clean.',fetch:'Fetch: tap when the power bar is high to throw, but not too high or it goes overboard.',storm:'Storm! Tap fast to bail the water out.',cabin:'Your cabin: tap things to use them, then tap the bed to sleep.',shanty:'Lulu\'s shanty: tap when each note reaches the yellow line, then rate her performance.',hide:'Hide and seek: tap the spot where she is hiding. Poppy may sniff out a hint.',tug:'Tug of war: tap as fast as you can to pull the rope toy from Poppy.',flop:'Belly flop contest: tap when the bar is in the green for the perfect flop.',deck:'Sailing. Tap your dog for a cuddle. Use the buttons when they appear.'};
-const HELP_CUT={jail:'Girlie jail: tap the yellow arrow to walk to a chore. Each chore is its own little game: swipe, mop back and forth, scrub, time the fold, hold to water. Finish all four before the timer runs out.',kitchen:'Kitchen duty: tap the pan each inmate asks for. Wrong food makes them grumpy.',beach:'Beach cleanup: tap the trash before time runs out. Keep an eye out for treasure.',cabaret:'Cabaret: tap the tables that show a drink to serve them.',esb:'Tap the bad guys to punch them. Keep tapping!',town:'Tap a place to walk there.'};
+const HELP_SEA={fish:'Fishing: wait for the bobber to dip, tap on the bite, then keep tapping to reel her in.',flying:'Flying fish! Tap the fish as they leap over the deck.',swab:'Swab the deck: tap each stain until it is clean.',fetch:'Fetch: tap when the power bar is high to throw, but not too high or it goes overboard.',storm:'Storm! Tap fast to bail the water out.',cabin:'Your cabin: tap things to use them, then tap the bed to sleep.',shanty:'Lulu\'s shanty: tap when each note reaches the yellow line, then rate her performance.',hide:'Hide and seek: tap the spot where she is hiding. Poppy may sniff out a hint.',tug:'Tug of war: tap as fast as you can to pull the rope toy from Poppy.',flop:'Belly flop contest: tap when the bar is in the green for the perfect flop.',legs:'Sea legs: the boat is rocking! Tap the left or right side to nudge Poppy back to the middle.',makeover:'Makeover: the boat keeps rocking your head. Tap to hold still each time Lulu goes in with the brush.',note:'Write a message in a bottle with the buttons. A reply may wash up in a few days.',reply:'A reply to your bottle!',gullwar:'Seagull standoff: tap when the gull dives close so Poppy barks it away. Too early and she barks at nothing.',stars:'Stargazing: tap 4 stars to make a constellation. After three, Poppy falls asleep on you and the night ends.',deck:'Sailing. Tap your dog for a cuddle. Use the buttons when they appear.'};
+const HELP_CUT={kaiju:'RUN! Tap above or below yourself to switch lanes and dodge the falling debris. Get to the pier before she catches you.',jail:'Girlie jail: tap the yellow arrow to walk to a chore. Each chore is its own little game: swipe, mop back and forth, scrub, time the fold, hold to water. Finish all four before the timer runs out.',kitchen:'Kitchen duty: tap the pan each inmate asks for. Wrong food makes them grumpy.',beach:'Beach cleanup: tap the trash before time runs out. Keep an eye out for treasure.',cabaret:'Cabaret: tap the tables that show a drink to serve them.',esb:'Tap the bad guys to punch them. Keep tapping!',town:'Tap a place to walk there.'};
 function helpFor(){
   if(phase==='title')return 'Tap Open the cafe to start. Turn your device sideways for the biggest screen. Sound and saving are in the Menu.';
   if(phase==='cutscene'){const k=CUT.kind;if(k==='sea'){const m=CUT.mode;return HELP_SEA[m]||(CUT.choice?'Pick an option with the buttons.':'Sit back and enjoy the voyage. Use the buttons when they appear.')}return HELP_CUT[k]||'Enjoy the scene. Use the buttons when they appear.'}
