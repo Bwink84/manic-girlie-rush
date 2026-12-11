@@ -875,7 +875,7 @@ function update(dt){
   if(me.caf>0)me.caf=Math.max(0,me.caf-dt/25);if(me.say){me.say.t-=dt;if(me.say.t<=0)me.say=null}
   if(G.shake>0)G.shake=Math.max(0,G.shake-dt);
   if((S.stress||0)>=100&&!G.melt&&!G.prep&&!G.busy&&!G.back&&!G.pendingBack)meltdown();
-  if(phase==='day'&&S.loc==='bahamas'&&!S.fbiDone&&((S.bahDay||0)>60&&G.t>18||G.fbiAt&&G.t>=G.fbiAt)&&!G.cops&&!G.back&&!G.pendingBack&&!G.melt&&!G.tut&&!G.landlord&&!G.art&&!G.rush)startFbi();
+  if(phase==='day'&&S.loc==='bahamas'&&!S.fbiDone&&((S.bahDay||0)>30&&G.t>18||G.fbiAt&&G.t>=G.fbiAt)&&!G.cops&&!G.back&&!G.pendingBack&&!G.melt&&!G.tut&&!G.landlord&&!G.art&&!G.rush)startFbi();
   if(phase==='day'&&G.t>3&&arrestDue()&&!G.cops&&!G.back&&!G.pendingBack&&!G.melt&&!G.tut&&!G.landlord)startArrest();
   extraUpdate(dt);if(G.tut)tutUpdate(dt);if(G.staff)G.staff.forEach(w=>staffAI(w,dt));
   if(phase==='day'&&G.lawyer&&!G.lawyer.done&&G.t>=G.lawyer.at){G.lawyer.done=true;const c=makeGuest('lawyer'),p=snap(G.me.x+(G.me.x>160?-16:16),G.me.y+2);c.path=path(c.x,c.y+4,p.x,p.y);G.custs.push(c);ring()}if(TOASTS.length){TOASTS[0].t-=dt;if(TOASTS[0].t<=0)TOASTS.shift()}
@@ -1104,7 +1104,7 @@ function rollEvents(){
   if(TKY()&&!S.mid)S.tkyDay=(S.tkyDay||0)+1;
   if(S.loc==='bahamas'||NYC()||TKY()&&S.dog||F.includes('dog')){if(S.dog)G.dog=newDog(G.me.x-12,G.me.y+3,true);else if((S.bahDay||0)>=3||F.includes('dog'))G.dogAt=F.includes('dog')?2:4}
   if(F.includes('fbi'))G.fbiAt=4;
-  S.heat=S.heat||0;if(!G.tut&&!S.mid&&(F.includes('det')||(S.heat>=HEAT_DET&&Math.random()<.8+(S.heat-HEAT_DET)/100||S.heat>=35&&Math.random()<.3))&&!(S.loc==='bahamas'&&!S.fbiDone&&(S.bahDay||0)>60))G.detAt=F.includes('det')?3:8+Math.random()*40;
+  S.heat=S.heat||0;if(!G.tut&&!S.mid&&(F.includes('det')||(S.heat>=HEAT_DET&&Math.random()<.8+(S.heat-HEAT_DET)/100||S.heat>=35&&Math.random()<.3))&&!(S.loc==='bahamas'&&!S.fbiDone&&(S.bahDay||0)>30))G.detAt=F.includes('det')?3:8+Math.random()*40;
   if(S.loc==='bahamas'&&S.mari&&S.mari.kissed&&!G.visitor&&Math.random()<(window.__mari?1:.3))G.visitor={...MARI_LOOK,vname:'Marisol'};
   {const fp=F.includes('party'),fh=F.includes('hotbox'),r=Math.random(),ok=S.loc==='bahamas'&&S.bahDay!==3;
    if(fp||(ok&&!fh&&r<.22))G.party={at:fp?2:10+Math.random()*40};else if(fh||(ok&&r<.42))G.hotbox={at:fh?2:8+Math.random()*30}}
@@ -1565,7 +1565,7 @@ function townEvent(id){const dog=!!S.dog,cash=n=>{S.coins+=n;sfx.coin()};
     if(m.kissed)L.push(['Dance with her',()=>{STRESS(-20);return{h:'Marisol',t:'The band plays one more song just for you two.'+(dog?' Poppy howls along.':'')}},'alt']);
     townPanel('Conch Shack',intro,L);return}
   if(id==='dock'){
-    if((S.bahDay||0)>=45){townPanel('The pier','The night ferry to New York City is boarding. A sign says ONE WAY. '+(dog?'Poppy, your':'Your')+' cash, your stickers and your boat can come. Your staff, upgrades, extra tables and extra shelves stay behind. A pizzeria near Times Square wants $500 rent up front. If you can\'t pay it, you\'re stranded busking in Times Square until you can.',[
+    if((S.bahDay||0)>=30){townPanel('The pier','The night ferry to New York City is boarding. A sign says ONE WAY. '+(dog?'Poppy, your':'Your')+' cash, your stickers and your boat can come. Your staff, upgrades, extra tables and extra shelves stay behind. A pizzeria near Times Square wants $500 rent up front. If you can\'t pay it, you\'re stranded busking in Times Square until you can.',[
       ['Board the ferry (one way)',()=>{townPanel('No way back','Are you sure? <b>Once you board, you can never return to the Bahamas.</b> Your beach cafe, your staff, your upgrades and everyone on the island are gone for good. This can\'t be undone.',[['Yes, board the ferry',()=>{closePanel();hulkButtons(null);CUT.done=()=>startFerry();endCut()},'warn'],['Stay in the Bahamas',()=>({h:'The pier',t:'You step back off the gangway. The ferry will be here another night.'})]])},'warn'],
       ['Not tonight',()=>{STRESS(-10);return{h:'The pier',t:'You watch the ferry pull out'+(dog?' with Poppy leaning on your leg':'')+'. Maybe another night.'}}]]);return}
     if(S.bottle===1){townPanel('The dock','You follow the map to the last post of the dock.',[['Dig around',()=>{S.bottle=2;cash(80);sticker('treasure');return{h:'Buried treasure!',t:(dog?'Poppy sniffs, then paws':'You pry')+' at a loose plank. Underneath is a rusty tin with $80 inside.'}}]]);return}
