@@ -753,6 +753,7 @@ function startDay(){
     log:{sales:0,tips:0,books:0,served:0,angry:0,kicked:0,kickedN:0,joint:0},
     me:dressUp({...ownerBase(),x:60,y:70,face:'d',path:[],act:null,tray:[],moving:false,high:0,caf:0},look(),S.look.apron),
     guard:S.up.security&&S.sec?{x:POST.x,y:POST.y,face:'d',skin:S.sec.skin,hair:S.sec.hair,top:'#232838',outfit:'guard',style:S.sec.style,name:S.sec.name,path:[],state:'post',moving:false}:null};
+  G.dirty=S.dirty&&G.litter.length?{left:4}:null;if(G.dirty)G.bannerQ.push({s:'YESTERDAY\'S MESS...',t:2.5});delete S.dirty;
   S.litter=[];musicStop();phase='day';showLock(false);closePanel();
   G.journo=S.day%15===0?{at:20+Math.random()*60}:null;
   if(S.article)setTimeout(showArticle,0);
@@ -837,6 +838,14 @@ function leave(c,how){
   if(c.ghost){c.state='gone'}
   if(G.hearts<=0&&phase==='day'){G.hearts=0;G.closedEarly=true;closeShop()}
 }
+/* keep litter out from under on-screen buttons, so it can always be tapped */
+function litterBlocks(){const b=cv.getBoundingClientRect();if(!b.width)return[];const out=[],els=[...document.querySelectorAll('#ui button')].filter(e=>!e.closest('#panel,#pop'));if(typeof hulkUI!=='undefined'&&hulkUI)els.push(...hulkUI.querySelectorAll('button'));
+  els.forEach(el=>{if(!el.offsetParent&&getComputedStyle(el).position!=='fixed')return;const r=el.getBoundingClientRect();if(!r.width||!r.height)return;out.push({x0:(r.left-b.left)/b.width*W-5,x1:(r.right-b.left)/b.width*W+5,y0:(r.top-b.top)/b.height*H-7,y1:(r.bottom-b.top)/b.height*H+5})});return out}
+function litterHidden(x,y,bl){return bl.some(r=>x>r.x0&&x<r.x1&&y>r.y0&&y<r.y1)}
+function unhideLitter(l,bl){bl=bl||litterBlocks();if(!litterHidden(l.x,l.y,bl))return;let best=null,bd=1e9;
+  for(let rad=8;rad<=120&&!best;rad+=8)for(let a=0;a<16;a++){const q=snap(l.x+Math.cos(a/16*Math.PI*2)*rad,l.y+Math.sin(a/16*Math.PI*2)*rad);if(q.y<20||q.y>H-4||q.x<4||q.x>W-4||litterHidden(q.x,q.y,bl))continue;const d=Math.hypot(q.x-l.x,q.y-l.y);if(d<bd){bd=d;best=q}}
+  if(best){l.x=best.x;l.y=best.y}}
+function sweepLitter(){if(!G||!G.litter||!G.litter.length)return;const bl=litterBlocks();if(bl.length)G.litter.forEach(l=>unhideLitter(l,bl))}
 function dropLitter(x,y,k){const p=snap(x,y);G.litter.push({x:p.x+(Math.random()*4-2|0),y:p.y+(Math.random()*4-2|0),k,col:rnd(['#d94c6e','#4c7fd9','#e6b84a','#5aa86b','#8b5bd1'])})}
 function pay(c,amt,tip){if(G.protest&&G.protest.on){amt=Math.round(amt*.5);tip=Math.round(tip*.5)}if(S.rebuild>0){amt=Math.round(amt*.6);tip=Math.round(tip*.6)}if(G.hero){amt*=3;tip*=3}if(S.loc==='bahamas'&&tip>0){const n=(G.staff||[]).filter(w=>uniOf(w.ref).sw&&w.state!=='out').length;if(n)tip=Math.round(tip*(1+.1*n))}if(amt>0&&S.up.remodel)amt+=1;if(tip>0){let m=1;if(S.up.tipjar)m+=.25;if(S.up.gold)m+=.1;if(S.up.tiki&&S.loc==='bahamas'&&partyOn())m*=2;tip=Math.round(tip*m)}S.coins+=amt+tip;if(S.coins>=1000)achieve('rich');G.log.sales+=amt;G.log.tips+=tip;float(c.x,c.y-30,'+$'+(amt+tip),'#ffe066');sfx.coin()}
 function closeShop(){
@@ -901,6 +910,7 @@ function update(dt){
   }
   if(phase==='day'&&G.journo&&!G.journo.spawned&&G.t>=G.journo.at)spawnJourno();
   if(G.event)updateEvent(dt);
+  if(G.dirty)dirtyTick();
   const drain=(1+G.litter.length*.04)*(1+Math.min(.5,S.day*.04));
   for(const c of G.custs){
     if(G.event&&c!==G.event.c&&c.state!=='leave'&&c.state!=='gone')continue;
@@ -915,7 +925,7 @@ function update(dt){
   if(phase==='closing'&&!guests().length){G.evening=true;saveGame();shopPanel()}
   if(phase==='chores'&&G.edit)lockBtn.style.display='none';
   if(phase==='chores'&&G.landlord&&G.landlord.state!=='out'){lockBtn.disabled=true;lockBtn.textContent='See the landlord'}
-  else if(phase==='chores')lockBtn.disabled=(G.litter.length>0&&!G.noChores)||!!G.busy||!!G.back||!!G.pendingBack,lockBtn.textContent=G.noChores?'Lock up (too tired)':G.litter.length?'Clean up '+G.litter.length+' more':'Lock up';
+  else if(phase==='chores')lockBtn.disabled=!!G.busy||!!G.back||!!G.pendingBack,lockBtn.textContent=G.noChores?'Lock up (too tired)':G.litter.length?'Skip chores ('+G.litter.length+' left)':'Lock up';
 }
 function updateGuest(c,dt,drain){
   c.tremble=false;c.scared=false;
@@ -2677,6 +2687,7 @@ function render(){
   else if(G&&(G.shake>0||G.me.caf>=4)){const a=G.shake>0?2:1;ctx.setTransform(1,0,0,1,Math.round((Math.random()*2-1)*a),Math.round((Math.random()*2-1)*a))}
   ctx.drawImage(bg,0,0);drawDecorBack();drawDoor();if(G&&G.hurr)drawHurr(now);if(S.up.takeout)drawHatch();if(S.up.qr)drawQR();if(G){drawCapBtn();drawPhone();drawBus()}
   if(!G){shelves().forEach(drawShelf);TABLES.forEach(t=>ctx.drawImage(tableImg,t.x-14,t.y-6));SEATS.forEach(drawChair);plants().forEach(drawPlant);return}
+  {const q=performance.now();if(!G._lsw||q-G._lsw>500){G._lsw=q;sweepLitter()}}
   G.litter.forEach(l=>(LITTER[l.k]||LITTER.cup)(l.x,l.y,l.col,l));
   const list=[];
   shelves().forEach(s=>list.push({y:s.y+s.h,d:()=>drawShelf(s)}));
@@ -2793,7 +2804,10 @@ function titlePanel(){
   document.getElementById('fbT').onclick=()=>feedbackPanel(titlePanel);document.getElementById('wardT').onclick=()=>{if(sv)S=sv;wardrobePanel(titlePanel)};
   document.getElementById('newg').onclick=e=>{if(sv&&e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Tap again to erase save';return}S=fresh();audio();namePanel(()=>{save();startDay()})};
 }
-lockBtn.onclick=()=>{if(G&&G.landlord&&G.landlord.state!=='out')return;if(phase!=='chores'||(G.litter.length&&!G.noChores)||G.back||G.pendingBack)return;S.litter=G.noChores?G.litter.map(l=>({...l})):[];showLock(false);if(G.snow&&!G.snowDone){G.snowDone=1;startSnowball();return}if(S.day%30===0||window.__therapy)startCut(summary);else summary()};
+lockBtn.onclick=()=>{if(G&&G.landlord&&G.landlord.state!=='out')return;if(phase!=='chores'||G.back||G.pendingBack)return;
+  if(G.litter.length&&!G.noChores){const n=G.litter.length;openPanel('<h2>Skip chores?</h2><div class="t">You leave '+n+' mess'+(n>1?'es':'')+' for tomorrow. If they\'re still there when the first guests walk in, they\'ll be grossed out: less patience, and your reputation takes a hit.</div><button id="skY" class="warn">Leave it. I\'m going home.</button><button id="skN" class="alt">Keep cleaning</button>');
+    document.getElementById('skN').onclick=closePanel;document.getElementById('skY').onclick=()=>{closePanel();S.dirty=G.litter.length;G.noChores=true;G.skipped=true;lockBtn.onclick()};return}
+  S.litter=G.noChores?G.litter.map(l=>({...l})):[];showLock(false);if(G.snow&&!G.snowDone){G.snowDone=1;startSnowball();return}if(S.day%30===0||window.__therapy)startCut(summary);else summary()};
 function summary(){
   musicStop();phase='summary';const L=G.log,wage=S.up.security&&S.sec?S.sec.wage:0,before=S.coins,sw=(G.staff||[]).reduce((a,w)=>a+w.ref.wage,0);S.coins-=wage+sw;const fix=S.rebuild>0?25:0;S.coins-=fix;if(G.fled)S.coins=Math.max(S.coins,200);
   const lines=[['Food and drink',L.sales-L.books*BOOK.p],['Book sales',L.books*BOOK.p],['Tips',L.tips]];if(G.rentPaid)lines.push(['Rent (paid to the landlord)',-G.rentPaid]);if(L.repairs)lines.push(['Repairs and maintenance',-L.repairs]);if(L.fees)lines.push(['Book club entry fees',L.fees]);if(L.robbed)lines.push(['Robbed!',-L.robbed]);if(TKY()&&S.up.vending){S.coins+=30;lines.push(['Vending machine',30])}if(NYC()&&S.up.rope)S.rep=clamp(S.rep+2,0,100);
@@ -2818,6 +2832,9 @@ function summary(){
   {const cb=document.getElementById('club');if(cb)cb.onclick=()=>{closePanel();startStrip()};const kb=document.getElementById('kid');if(kb){const keep=panel.innerHTML;kb.onclick=()=>kidneyPanel(()=>{S.coins+=300;save();openPanel('<h2>Cash in hand</h2><div class="line"><span>Cash</span><span class="money">$'+Math.floor(S.coins)+'</span></div><button id="nx">Open day '+(S.day+1)+'</button>');document.getElementById('nx').onclick=()=>{S.day++;if(S.rebuild>0)S.rebuild--;delete S.mid;save();startDay()}},()=>{openPanel(keep);bind()})}}
   document.getElementById('nx').onclick=()=>{if(broke){closePanel();G.broke=false;goBroke()}else{S.day++;if(S.rebuild>0)S.rebuild--;delete S.mid;save();startDay()}};
 };bind()}
+const DIRTY_SAY=['EW. DID ANYONE CLEAN LAST NIGHT?','WHY IS THE FLOOR STICKY?','IS THAT... YESTERDAY\'S CUP?','I\'M LEAVING A REVIEW ABOUT THIS.','SMELLS LIKE BAD DECISIONS IN HERE.','I\'LL... STAND.'];
+function dirtyTick(){const d=G.dirty;if(!G.litter.length||d.left<=0||phase!=='day'){if(!G.litter.length&&d.hit)G.banner={s:'SPOTLESS AGAIN!',t:1.8};G.dirty=null;return}
+  G.custs.forEach(c=>{if(d.left>0&&!c.dirtSeen&&!c.isStaff&&c.state==='want'&&c.alpha>.9&&['normal','club','suit','hippie','mom','drunk'].includes(c.type)){c.dirtSeen=1;d.left--;d.hit=(d.hit||0)+1;c.pat=Math.max(.2,c.pat-.3);S.rep=Math.max(0,S.rep-1);c.say={s:rnd(DIRTY_SAY),t:2.4};float(c.x,c.y-34,'-1 REP','#ff9f6b')}})}
 function startChores(){closePanel();phase='chores';G.litterAtClose=G.litter.length;if(S.day>=dueDay()&&!G.rentDone&&!G.landlord)setTimeout(()=>spawnLandlord(false),1500);if(G.visitor)G.knockT=3;if(G.ghostNight)G.ghostT=4+Math.random()*5;G.banner={s:'CHORES TIME',t:3};showLock(true)}
 function shopReserve(){return G?rentTonight()+(S.up.security&&S.sec?S.sec.wage:0)+(G.staff||[]).reduce((a,w)=>a+w.ref.wage,0):0}
 function shopPanel(){const spendC=()=>S.coins-shopReserve();
