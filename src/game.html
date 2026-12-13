@@ -355,7 +355,7 @@ const UPS=[
   {id:'shelf5',n:'New bookshelf',d:'A 5th shelf by the door, 8 more books.',p:240},
   {id:'shelf6',n:'Another bookshelf',d:'A 6th shelf by the door.',p:320,req:'shelf5'},
   {id:'security',n:'Security certification',d:'A framed certificate from the Girlie Guard Academy (online, four hours, mostly a module called "Saying No With Your Eyes"). Lets you hire a security girlie from the Staff section. She throws out troublemakers, makes litterbugs pick up their trash and hauls bodies out for you.',p:150},
-  {id:'fixer',n:'Discreet security',d:'Your guard makes bodies disappear before anyone calls the cops. Those kills don\'t count toward the fifteen, and they draw half the heat. Not if a detective is watching.',p:250,req:'security'},
+  {id:'fixer',n:'Discreet security',d:'Your guard makes bodies disappear before anyone calls the cops. Those kills don\'t count toward the five, and they draw half the heat. Not if a detective is watching.',p:250,req:'security'},
   {id:'comfy',n:'Comfy cushions',d:'Seated guests wait 30% longer.',p:200},
   {id:'sign',n:'Sidewalk sign',d:'More guests walk in each day.',p:120},
   {id:'karaoke',n:'Karaoke machine',d:'Karaoke night once a week. Drunks love it, businesswomen do not.',p:260},
@@ -1690,8 +1690,9 @@ function fbiPanel(){openPanel('<h2 id="arrestP">The FBI</h2><div class="t">Two a
   document.getElementById('fRun').onclick=()=>{closePanel();const k=G.cops,me=G.me;k.state='run';k.t=1.1;me.say={s:'NOPE!',t:1.2};const p=snap(me.x<160?me.x+60:me.x-60,me.y+20);me.path=path(me.x,me.y,p.x,p.y);k.units[0].say={s:'HEY! STOP!',t:1.2}};
   document.getElementById('fChat').onclick=()=>{closePanel();const k=G.cops;k.state='chat';k.t=1.4;G.me.say={s:'SO... WHAT IS THIS ABOUT?',t:1.4};k.units[0].say={s:'A FEW MISSING PERSONS...',t:1.4}}}
 function fbiPounce(k){const me=G.me;me.path=[];k.state='pounce';k.vi=0;if(!G.dog){G.dog=newDog(DOOR.spot.x,DOOR.spot.y,true);G.dog.state='in'}G.dog.fed=true;if(!S.dog)S.dog={since:S.day,name:'Poppy'};bark();G.banner={s:'POPPY!',t:1.4};float(G.dog.x,G.dog.y-18,'WOOF!!','#ffe6a8')}
-/* ---------- 15 bodies: the cops come for you ---------- */
-const arrestDue=()=>!S.loc&&(S.kills||0)>=15;
+/* ---------- 5 bodies: the cops come for you ---------- */
+const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'],numW=n=>NUMW[n]||String(n),capW=n=>{const w=numW(n);return w[0].toUpperCase()+w.slice(1)};
+const KILL_LIMIT=5,arrestDue=()=>!S.loc&&(S.kills||0)>=KILL_LIMIT;
 function startArrest(){G.cops={arrest:true,state:'wait',t:2.2,units:[copUnit(0),copUnit(1)],c:null};G.q=[];G.spawn=999;sfx.siren();sticker('cops');G.banner={s:'THE COPS ARE HERE FOR YOU!',t:2.5};
   G.custs.forEach(o=>{if(!['leave','gone','dead','busted','squished'].includes(o.state)&&!o.ghost&&!o.takeout&&!o.isStaff){o.say={s:rnd(['FINALLY!','ARREST HER!','I KNEW IT!','SHE DID IT!']),t:2};o.fled=true;leave(o,'self')}})}
 function detArrest(d,why){G.custs=G.custs.filter(o=>o!==d);if(d.seat){d.seat.c=null;d.seat=null}if(G.reg===d)G.reg=null;if(G.dog&&G.dog.fed){G.dog.alert=null}
@@ -1713,7 +1714,7 @@ function arrestTick(k,dt){const u=k.units,me=G.me;if(k.lastS!==k.state){k.lastS=
     if(t>3.6){G.cops=null;S.kills=(S.kills||0)+2;S.stats.copkill=1;fleeToBahamas();S.heat=30;G.closedEarly=true;S.litter=[];showLock(false);summary()}return}
   if(k.state==='cuff'){if(k.t<=0){k.state='lead';me.path=path(me.x,me.y,DOOR.spot.x,DOOR.spot.y);u.forEach((o,i)=>{o.gun=null;o.path=path(o.x,o.y,DOOR.spot.x+(i?6:-6),DOOR.spot.y+4)})}return}
   if(k.state==='lead'){me.act=null;let d=true;u.forEach(o=>{if(!step(o,dt,30))d=false});if(d&&!me.path.length){k.state='gone';G.cops=null;jailPanel(k.det)}}}
-function arrestPanel(){openPanel('<h2 id="arrestP">Busted</h2><div class="t">Fifteen bodies. Two cops have their guns on you and the cuffs out.</div>'+
+function arrestPanel(){openPanel('<h2 id="arrestP">Busted</h2><div class="t">'+capW(Math.max(KILL_LIMIT,S.kills||0))+' bodies. Two cops have their guns on you and the cuffs out.</div>'+
   '<button id="arShoot" class="warn">Shoot the cops and flee to the Bahamas</button><div class="t">Grab what you can and run. '+BAH_TXT+'</div>'+
   '<button id="arJail" class="alt">Go to jail and wait for court</button><div class="t">Three days in a cell, then the judge decides. Walk free and you keep the cafe. If not, it\'s over.</div>');
   document.getElementById('arShoot').onclick=()=>{closePanel();G.cops.state='shoot';G.cops.st=0};
@@ -1722,15 +1723,15 @@ function jailPanel(det){musicStop();phase='summary';showLock(false);if(!det){S.d
   const LAW=300;openPanel((det?'<h2>Booked</h2><div class="t">The detective books you, takes your mugshot (you look great) and marches you straight into court that afternoon.</div>':'<h2>Jail</h2><div class="t">Orange jumpsuit. Bad coffee. Three days of staring at a wall. On day '+S.day+' a guard bangs on the bars: "You\'re up."</div>')+'<button id="nx" class="alt">Use the public defender (free)</button><div class="t">She has 40 other cases today. About a coin flip.</div><button id="law"'+(S.coins<LAW?' disabled':'')+'>Hire a real lawyer ($'+LAW+')</button><div class="t">'+(S.coins<LAW?'You can\'t afford one. You have $'+Math.floor(S.coins)+'.':'Much better odds of walking free.')+'</div>');
   const go=law=>{closePanel();if(law){S.coins-=LAW;sticker('lawyer')}const win=Math.random()<(window.__acquit!=null?window.__acquit:law?.78:.5);
     startCourt(win,()=>verdict(win,det));CUT.ret='summary';CUT.lawyer=law;
-    CUT.lines=det?[[.6,2.8,80,22,'ORDER IN THE COURT!'],[3,5.4,32,52,'OUR DETECTIVE WAS IN THE CAFE.'],[5.5,7.9,32,52,'SHE SAW WHAT THE DEFENDANT DID.'],[8,10.6,32,52,'IN BROAD DAYLIGHT, YOUR HONOR.'],[10.8,12.2,128,52,'SHE WAS DRUNK.'],[12.3,14.5,80,22,'THAT IS NOT A DEFENSE.'],[14.7,16.4,128,52,'...IT IS AT MY CAFE.'],[16.6,19.6,80,22,win?'NOT GUILTY!':'GUILTY!']]:[[.6,2.8,80,22,'ORDER IN THE COURT!'],[3,5.4,32,52,'FIFTEEN VICTIMS, YOUR HONOR.'],[5.5,7.9,32,52,'ALL AT HER LITTLE CAFE.'],[8,10.6,32,52,'SHOT. SQUISHED. FED TO FISH.'],[10.8,12.2,128,52,'SELF-DEFENSE.'],[12.3,14.5,80,22,'ALL FIFTEEN TIMES?'],[14.7,16.4,128,52,'...YES.'],[16.6,19.6,80,22,win?'NOT GUILTY!':'GUILTY!']]};
+    CUT.lines=det?[[.6,2.8,80,22,'ORDER IN THE COURT!'],[3,5.4,32,52,'OUR DETECTIVE WAS IN THE CAFE.'],[5.5,7.9,32,52,'SHE SAW WHAT THE DEFENDANT DID.'],[8,10.6,32,52,'IN BROAD DAYLIGHT, YOUR HONOR.'],[10.8,12.2,128,52,'SHE WAS DRUNK.'],[12.3,14.5,80,22,'THAT IS NOT A DEFENSE.'],[14.7,16.4,128,52,'...IT IS AT MY CAFE.'],[16.6,19.6,80,22,win?'NOT GUILTY!':'GUILTY!']]:[[.6,2.8,80,22,'ORDER IN THE COURT!'],[3,5.4,32,52,numW(Math.max(KILL_LIMIT,S.kills||0)).toUpperCase()+' VICTIMS, YOUR HONOR.'],[5.5,7.9,32,52,'ALL AT HER LITTLE CAFE.'],[8,10.6,32,52,'SHOT. SQUISHED. FED TO FISH.'],[10.8,12.2,128,52,'SELF-DEFENSE.'],[12.3,14.5,80,22,'ALL '+numW(Math.max(KILL_LIMIT,S.kills||0)).toUpperCase()+' TIMES?'],[14.7,16.4,128,52,'...YES.'],[16.6,19.6,80,22,win?'NOT GUILTY!':'GUILTY!']]};
   document.getElementById('nx').onclick=()=>go(false);document.getElementById('law').onclick=()=>{if(S.coins>=LAW)go(true)}}
 function verdict(win,det){phase='summary';
-  if(win){S.kills=0;S.heat=0;S.rep=Math.max(0,S.rep-20);save();sticker('acquit');
-    openPanel('<h2>Not guilty!</h2><div class="t">'+(det?'The jury bought it. Somehow. The detective is furious.':'The jury bought "self-defense". All fifteen times.')+' You get your keys back, but the town has questions. -20 reputation.</div><button id="nx">Open day '+(S.day+1)+'</button>');
+  if(win){const kn=S.kills||0;S.kills=0;S.heat=0;S.rep=Math.max(0,S.rep-20);save();sticker('acquit');
+    openPanel('<h2>Not guilty!</h2><div class="t">'+(det?'The jury bought it. Somehow. The detective is furious.':'The jury bought "self-defense". All '+numW(Math.max(KILL_LIMIT,kn))+' times.')+' You get your keys back, but the town has questions. -20 reputation.</div><button id="nx">Open day '+(S.day+1)+'</button>');
     document.getElementById('nx').onclick=()=>{S.day++;save();startDay()}}
   else if(det){S.rep=Math.max(0,S.rep-10);save();openPanel('<h2>Guilty!</h2><div class="t">The judge sentences you to <b>two days in girlie jail</b>. Do your chores in there, or they add a day. Your cafe will be waiting'+(S.dog?', and so will Poppy':'')+'.</div><button id="nx">Put on the orange jumpsuit</button>');document.getElementById('nx').onclick=()=>startJail(2)}
   else{const keep={album:S.album,ach:S.ach,unl:S.unl},d=S.day,k=S.kills;S=Object.assign(fresh(),keep);save();
-    openPanel('<h2 id="arrestP">Guilty</h2><div class="t">'+(det?'Life without parole. A detective saw everything.':'Fifteen consecutive life sentences.')+' The cafe is seized and turned into a Basic Bean. You lasted '+d+' days and racked up '+k+' bodies.</div><div class="t">Your stickers and achievements are kept.</div><button id="goT">Start over</button>');
+    openPanel('<h2 id="arrestP">Guilty</h2><div class="t">'+(det?'Life without parole. A detective saw everything.':capW(Math.max(KILL_LIMIT,k||0))+' consecutive life sentences.')+' The cafe is seized and turned into a Basic Bean. You lasted '+d+' days and racked up '+k+' bodies.</div><div class="t">Your stickers and achievements are kept.</div><button id="goT">Start over</button>');
     document.getElementById('goT').onclick=()=>{G=null;titlePanel()}}}
 /* ---------- NYC day 40: the Empire State hostage crisis ---------- */
 const HERO_LINES=['MY HERO!','YOU SAVED THE EMPIRE STATE!','CAN I GET A SELFIE?','KEEP THE CHANGE, HERO!','THANK YOU FOR YOUR SERVICE!','THE PIZZA SAVIOR!'],
