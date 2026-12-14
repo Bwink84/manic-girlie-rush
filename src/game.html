@@ -248,6 +248,8 @@ const TRACKS={
   lead:mel('E5 . A5 . B5 . C6 . | A5 . . . E5 . G5 . | D5 . E5 . G5 . A5 . | G5 . E5 . . - - -'),lt:'square',lv:.028,lp:n=>n%2===0},
  bigband:{bpm:156,spb:8,sw:.32,ch:[[48,52,55,57],[45,49,52,55],[50,53,57,60],[43,47,50,53]],pad:[0,3,5],pt:'sawtooth',pv:.014,pl:.45,po:12,bass:{0:0,2:4,4:7,6:9},bt:'triangle',bv:.15,bl:.9,kick:[0,4],kv:.1,snare:[2,6],sv:.02,hat:[0,2,3,4,6,7],hv:.014,
   lead:mel('E5 . G5 . A5 . G5 . | E5 . C5 . . - - - | D5 . F5 . A5 . C6 . | B5 . G5 . . - - -'),lt:'sawtooth',lv:.022,lp:n=>true},
+ atlantis:{bpm:76,spb:8,ch:[[52,56,59,63],[49,52,56,59],[45,49,52,56],[47,51,54,57]],pad:'arp',arp:[0,1,2,3,2,1,0,2],pt:'sine',pv:.04,pl:1.6,po:12,bass:{0:-12,4:-5},bt:'triangle',bv:.11,bl:2.5,sw:.12,
+  lead:mel('B5 . . G#5 . E5 . . | C#5 . . . - - - - | E5 . F#5 . G#5 . B5 . | A5 . . . G#5 . - -'),lt:'triangle',lv:.045,lp:n=>n%2===1,ex:(e,t,sd)=>{if(Math.random()<.12){const f=m2f(79+(Math.random()*8|0));mtone(f,t+Math.random()*sd,.08,'sine',.02,.3,f*1.6)}}},
  sea:{bpm:70,spb:8,ch:[[50,57,62,66],[47,54,59,62],[43,50,55,59],[45,52,57,61]],pad:'hold',pt:'sine',pv:.04,bass:{0:0,4:7},bt:'triangle',bv:.1,bl:2,sw:.1,
   lead:mel('A5 . . F#5 . . D5 . | E5 . . . - - - - | B4 . . D5 . . F#5 . | E5 . . . - - - -'),lt:'triangle',lv:.05,lp:n=>n%2===1}
 };
@@ -291,7 +293,7 @@ function wantTrack(){
   if(G.moon)return'moon';
   if(phase==='closing'||phase==='chores')return'closing';
   if(G.karaoke)return'karaoke';
-  return G.theme&&TRACKS[{rain:'rain',heat:'heat',love:'love',exam:'study'}[G.theme]]?{rain:'rain',heat:'heat',love:'love',exam:'study'}[G.theme]:(S.loc==='bahamas'?'tropic':TKY()?'tokyo':'cafe');
+  return G.theme&&TRACKS[{rain:'rain',heat:'heat',love:'love',exam:'study'}[G.theme]]?{rain:'rain',heat:'heat',love:'love',exam:'study'}[G.theme]:(S.loc==='bahamas'?'tropic':TKY()?'tokyo':ATL()?'atlantis':'cafe');
 }
 function musicUpdate(){const w=paused?null:wantTrack();if(w){if(!music||music.name!==w)musicStart(w)}else if(music)musicStop();musicTick()}
 
@@ -338,9 +340,15 @@ const MENU={
   maki:{n:'Tuna Roll',p:5,c:1.4,tok:1,ico:(x,y)=>{[[0,3],[4,3]].forEach(([a,b])=>{R(x+a,y+b,4,4,'#1c2a1c');R(x+a+1,y+b+1,2,2,'#f8f8f0');R(x+a+1,y+b+1,1,1,'#e0283c')})}},
   tempura:{n:'Shrimp Tempura',p:9,c:2.8,tok:1,up:'tempura',ico:(x,y)=>{R(x+1,y+2,6,4,'#e8b860');R(x+6,y+1,2,2,'#ff7a5a');R(x+2,y+3,1,1,'#fff3c8');R(x+4,y+4,1,1,'#fff3c8');R(x,y+6,8,1,'#c8c8c8')}},
   mochi:{n:'Mochi',p:6,c:1.8,tok:1,up:'mochi',ico:(x,y)=>{[[0,4,'#ffb6d3'],[3,2,'#f8f8f0'],[5,4,'#a8d88a']].forEach(([a,b,c])=>{R(x+a,y+b,3,3,c);R(x+a,y+b,1,1,'#fff8')})}},
-  cannoli:{n:'Cannoli',p:6,c:2,nyc:1,up:'cannoli',ico:(x,y)=>{R(x+1,y+3,6,3,'#d9a35a');R(x,y+3,1,3,'#fff6e6');R(x+7,y+3,1,3,'#fff6e6');R(x+2,y+3,1,1,'#b87428');R(x+5,y+4,1,1,'#b87428');R(x,y+4,1,1,'#3a8a3a')}}
+  cannoli:{n:'Cannoli',p:6,c:2,nyc:1,up:'cannoli',ico:(x,y)=>{R(x+1,y+3,6,3,'#d9a35a');R(x,y+3,1,3,'#fff6e6');R(x+7,y+3,1,3,'#fff6e6');R(x+2,y+3,1,1,'#b87428');R(x+5,y+4,1,1,'#b87428');R(x,y+4,1,1,'#3a8a3a')}},
+  kelp:{n:'Iced Kelp Tea',p:4,c:1,atl:1,ico:(x,y)=>{R(x+1,y+1,6,7,'#cff4f0');R(x+2,y+3,4,4,'#5fae55');R(x+2,y+2,2,2,'#fff');R(x+4,y+4,2,2,'#eaffff');R(x+5,y-1,1,3,'#3fd9c0');R(x+1,y+7,6,1,'#9ad8d0')}},
+  foam:{n:'Iced Sea-Foam Latte',p:7,c:2,atl:1,ico:(x,y)=>{R(x+1,y+2,6,6,'#d8f0f4');R(x+2,y+4,4,3,'#c8a070');R(x+3,y+5,2,1,'#fff');R(x+1,y+1,6,2,'#fff');R(x+2,y-1,1,1,'#fff');R(x+5,y,1,1,'#e8fcff');R(x+1,y+7,6,1,'#9ad8d0')}},
+  pearl:{n:'Pearl Milk Tea',p:9,c:2.6,atl:1,up:'pearl',ico:(x,y)=>{R(x+1,y+1,6,7,'#f6ead8');R(x+2,y+2,4,5,'#e8c8a0');R(x+2,y+6,1,1,'#fff');R(x+4,y+6,1,1,'#fff');R(x+3,y+5,1,1,'#f8f0ff');R(x+5,y+5,1,1,'#fff');R(x+4,y-1,2,3,'#ff8fc7')}},
+  sdollar:{n:'Sand Dollar Cookie',p:3,c:.8,atl:1,ico:(x,y)=>{R(x+1,y+2,6,4,'#f0dcb0');R(x+2,y+1,4,6,'#f0dcb0');R(x+3,y+2,2,1,'#c8a870');R(x+2,y+4,1,1,'#c8a870');R(x+5,y+4,1,1,'#c8a870');R(x+3,y+5,2,1,'#c8a870')}},
+  crisps:{n:'Seaweed Crisps',p:3,c:.7,atl:1,ico:(x,y)=>{R(x,y+3,8,4,'#1c3a1c');R(x+1,y+2,6,1,'#2a5a2a');R(x+2,y+4,1,1,'#fff8');R(x+5,y+5,1,1,'#fff8');R(x+1,y+7,6,1,'#c8c8c8')}},
+  coral:{n:'Coral Cake',p:8,c:2.4,atl:1,up:'coral',ico:(x,y)=>{R(x+1,y+4,6,3,'#ff9f8a');R(x+1,y+3,6,1,'#fff');R(x+3,y,1,3,'#ff6f6f');R(x+2,y+1,1,1,'#ff6f6f');R(x+4,y+1,1,1,'#ff6f6f');R(x+1,y+7,6,1,'#c98c55')}}
 };
-const NYC=()=>S.loc==='nyc',TKY=()=>S.loc==='tokyo',LOCK=()=>NYC()?'nyc':TKY()?'tokyo':'',PIES=['slice','pep','calzone'];
+const NYC=()=>S.loc==='nyc',TKY=()=>S.loc==='tokyo',ATL=()=>S.loc==='atlantis',LOCK=()=>NYC()?'nyc':TKY()?'tokyo':ATL()?'atlantis':'',PIES=['slice','pep','calzone'];
 const PACK=10,BOOK={p:12,c:6,pack:5},CAP=8,RENT=15,WAGE=30;
 const bookIco=(x,y)=>{R(x+1,y+1,6,6,'#4c7fd9');R(x+1,y+1,1,6,'#2c4f99');R(x+6,y+2,1,4,'#fff')};
 const UPS=[
@@ -353,6 +361,8 @@ const UPS=[
   {id:'cannoli',nyc:1,n:'Cannoli recipe',d:'Sell cannoli for $6.',p:180},
   {id:'tempura',tok:1,n:'Tempura fryer',d:'Sell shrimp tempura for $9.',p:260},
   {id:'mochi',tok:1,n:'Mochi maker',d:'Sell mochi for $6.',p:180},
+  {id:'pearl',atl:1,n:'Oyster bed',d:'Grow your own pearls. Sell Pearl Milk Tea (made with actual pearls) for $9.',p:280},
+  {id:'coral',atl:1,n:'Volcano vent oven',d:'Bakes underwater using a tiny volcano. Sell coral cake for $8.',p:220},
   {id:'shelf5',n:'New bookshelf',d:'A 5th shelf by the door, 8 more books.',p:240},
   {id:'shelf6',n:'Another bookshelf',d:'A 6th shelf by the door.',p:320,req:'shelf5'},
   {id:'security',n:'Security certification',d:'A framed certificate from the Girlie Guard Academy (online, four hours, mostly a module called "Saying No With Your Eyes"). Lets you hire a security girlie from the Staff section. She throws out troublemakers, makes litterbugs pick up their trash and hauls bodies out for you.',p:150},
@@ -385,7 +395,7 @@ const UPS=[
 
 /* ---------- save ---------- */
 const KEY='mgr-save-v1';
-const fresh=()=>({day:1,coins:40,stock:{coffee:12,tea:10,cookie:10,cake:6,latte:0,matcha:0,croissant:0,cheesecake:0,soda:0,slice:0,pep:0,knots:0,calzone:0,cannoli:0,gtea:0,miso:0,nigiri:0,maki:0,tempura:0,mochi:0,books:8},shelves:[6,6,6,6,0,0],up:{},rep:50,look:{id:'d-plum',apron:true},stats:{},stress:0,name:'',tut:false,album:{},ach:{},unl:{},cnt:{},decor:{owned:{},on:{},wall:'pink'},staff:[]});
+const fresh=()=>({day:1,coins:40,stock:{coffee:12,tea:10,cookie:10,cake:6,latte:0,matcha:0,croissant:0,cheesecake:0,soda:0,slice:0,pep:0,knots:0,calzone:0,cannoli:0,gtea:0,miso:0,nigiri:0,maki:0,tempura:0,mochi:0,kelp:0,foam:0,pearl:0,sdollar:0,crisps:0,coral:0,books:8},shelves:[6,6,6,6,0,0],up:{},rep:50,look:{id:'d-plum',apron:true},stats:{},stress:0,name:'',tut:false,album:{},ach:{},unl:{},cnt:{},decor:{owned:{},on:{},wall:'pink'},staff:[]});
 let S=fresh();
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.day){const f=fresh();d.stock=Object.assign(f.stock,d.stock);d.up=d.up||{};d.shelves=d.shelves||f.shelves;if(d.rep==null)d.rep=50;d.stats=d.stats||{};d.look=d.look||f.look;d.album=d.album||{};d.ach=d.ach||{};d.unl=d.unl||{};d.cnt=d.cnt||{};d.decor=d.decor||f.decor;if(d.tut==null)d.tut=true;if(d.name==null)d.name='';d.staff=d.staff||[];if(d.up.security&&d.sec===undefined)d.sec={id:'g0',name:'Brenda',skin:'#c68a5e',hair:'#1c1c28',style:'pony',wage:WAGE,quirk:'Former mall cop. Will not stop mentioning it.'};return d}}catch(e){}return null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -393,7 +403,7 @@ function saveGame(){
   if(G&&(phase==='day'||phase==='closing'||phase==='chores'))S.mid={t:G.t,ct:G.ct,hearts:G.hearts,litter:G.litter.map(l=>({...l})),log:{...G.log},tray:[...G.me.tray],high:G.me.high,noChores:!!G.noChores,phase};
   else delete S.mid;save()}
 const dayLen=()=>S.day===1?60:S.day===2?95:S.day===3?130:165;
-const menuItems=()=>Object.keys(MENU).filter(k=>(MENU[k].nyc?'nyc':MENU[k].tok?'tokyo':'')===LOCK()&&(!MENU[k].up||S.up[MENU[k].up])&&(!MENU[k].snow||G&&G.snow));
+const menuItems=()=>Object.keys(MENU).filter(k=>(MENU[k].nyc?'nyc':MENU[k].tok?'tokyo':MENU[k].atl?'atlantis':'')===LOCK()&&(!MENU[k].up||S.up[MENU[k].up])&&(!MENU[k].snow||G&&G.snow));
 
 /* ---------- layout ---------- */
 const DEF_TABLES=[{x:44,y:92},{x:132,y:92},{x:88,y:146}],TABLES=DEF_TABLES.map(t=>({...t}));
@@ -480,13 +490,14 @@ function browseSpot(s){const sides=[];if(s.y-5>58)sides.push(s.y-5);if(s.y+s.h+5
 /* ---------- pre-rendered art ---------- */
 function off(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return c}
 const WALLS={pink:['#c46a8c','#b65c7e','#e59ab5'],mint:['#6aae9c','#5c9e8c','#9ad8c6'],lav:['#8a6ac4','#7c5cb6','#b59ae5'],butter:['#c9a85a','#b8984c','#e8d08a']};
-const mkBg=()=>off(W,H,o=>{const BAH=S.loc==='bahamas',NY=NYC(),TK=TKY(),WC=NY?['#9a3b2e','#86321f','#c9b8a8']:TK?['#ece0c4','#8a6a44','#d8c8a4']:BAH?['#3fb6bf','#35a6ae','#9ae8ec']:WALLS[(S.decor&&S.decor.wall)||'pink']||WALLS.pink,FL=NY?['#d4cec4','#a49ea8','#c8c2b8','#f4f0e8','#d0c8bc']:TK?['#cfc890','#c2bb82','#5a4a2a','#d8d29c','#b8b078']:BAH?['#e6c98e','#dcbd80','#c2a065','#f2dcaa','#cfae72']:['#a46f48','#9a6641','#764a30','#b98257','#8d5b3a'];
+const mkBg=()=>off(W,H,o=>{const BAH=S.loc==='bahamas',NY=NYC(),TK=TKY(),AT=ATL(),WC=AT?['#1d6a86','#17586f','#7fd8e8']:NY?['#9a3b2e','#86321f','#c9b8a8']:TK?['#ece0c4','#8a6a44','#d8c8a4']:BAH?['#3fb6bf','#35a6ae','#9ae8ec']:WALLS[(S.decor&&S.decor.wall)||'pink']||WALLS.pink,FL=AT?['#e8d6a0','#e2cf96','#c8b070','#f8ecc4','#b89a60']:NY?['#d4cec4','#a49ea8','#c8c2b8','#f4f0e8','#d0c8bc']:TK?['#cfc890','#c2bb82','#5a4a2a','#d8d29c','#b8b078']:BAH?['#e6c98e','#dcbd80','#c2a065','#f2dcaa','#cfae72']:['#a46f48','#9a6641','#764a30','#b98257','#8d5b3a'];
   const r=(x,y,w,h,c)=>{o.fillStyle=c;o.fillRect(x,y,w,h)};const rn=seeded(7);
-  r(0,0,W,48,WC[0]);if(NY){for(let y=0;y<36;y+=4){r(0,y+3,W,1,WC[2]);for(let x=((y/4)%2)*6;x<W;x+=12)r(x,y,1,3,WC[2])}}else if(TK){for(let x=0;x<W;x+=24){r(x,0,2,36,WC[1]);for(let q=8;q<24;q+=8)r(x+q,0,1,36,'#b89a70')}[12,24].forEach(y=>r(0,y,W,1,'#b89a70'))}else for(let x=0;x<W;x+=8){r(x,0,3,36,WC[1]);r(x+5,4,1,1,WC[2]);r(x+5,20,1,1,WC[2])}
+  r(0,0,W,48,WC[0]);if(NY){for(let y=0;y<36;y+=4){r(0,y+3,W,1,WC[2]);for(let x=((y/4)%2)*6;x<W;x+=12)r(x,y,1,3,WC[2])}}else if(TK){for(let x=0;x<W;x+=24){r(x,0,2,36,WC[1]);for(let q=8;q<24;q+=8)r(x+q,0,1,36,'#b89a70')}[12,24].forEach(y=>r(0,y,W,1,'#b89a70'))}else if(AT){for(let x=0;x<W;x++){const h=Math.round(4+4*Math.cos((x%64)/64*Math.PI*2));r(x,0,1,h,'#0e3e52')}for(let x=32;x<W;x+=64){r(x,0,2,36,WC[1]);r(x+2,0,1,36,'#2f8aa6')}for(let i=0;i<40;i++)r((rn()*W)|0,8+((rn()*26)|0),1,1,'#9fe8ff')}else for(let x=0;x<W;x+=8){r(x,0,3,36,WC[1]);r(x+5,4,1,1,WC[2]);r(x+5,20,1,1,WC[2])}
   r(0,36,W,12,'#6b3a2c');r(0,36,W,1,'#9a5a40');r(0,47,W,1,'#3e2018');for(let x=4;x<W;x+=16)r(x,39,10,6,'#5c3024');
-  if(NY){for(let y=48;y<H;y+=8)for(let x=0;x<W;x+=8)r(x,y,8,8,((x+y)/8)%2?FL[0]:FL[1])}else if(TK){for(let y=48;y<H;y+=24)for(let x=((y-48)/24%2)*24-24;x<W;x+=48){r(x,y,48,24,FL[0]);for(let q=2;q<24;q+=2)r(x,y+q,48,1,FL[1]);r(x,y,48,1,FL[2]);r(x,y,1,24,FL[2]);r(x+1,y+1,46,1,FL[3])}}else for(let y=48;y<H;y+=8){const of=((y/8)%3)*13;r(0,y,W,8,(y/8)%2?FL[0]:FL[1]);r(0,y+7,W,1,FL[2]);
+  if(AT){r(0,36,W,12,'#c8706a');r(0,36,W,1,'#ffb0a0');r(0,47,W,1,'#7a3a3a');for(let x=4;x<W;x+=16){r(x,39,10,6,'#b05a5a');r(x+4,41,2,2,'#f4f0ff')}}
+  if(AT){for(let y=48;y<H;y+=4)r(0,y,W,4,(y/4)%3?FL[0]:FL[1]);for(let i=0;i<260;i++)r((rn()*W)|0,48+((rn()*(H-48))|0),1,1,rn()<.5?FL[2]:FL[3]);[[200,62],[300,150],[232,168],[20,64],[190,120]].forEach(([x,y],i)=>{const c=i%2?'#ff8a6a':'#ffb347';r(x,y,5,1,c);r(x+2,y-2,1,5,c);r(x+1,y+1,1,1,c);r(x+3,y+1,1,1,c)})}else if(NY){for(let y=48;y<H;y+=8)for(let x=0;x<W;x+=8)r(x,y,8,8,((x+y)/8)%2?FL[0]:FL[1])}else if(TK){for(let y=48;y<H;y+=24)for(let x=((y-48)/24%2)*24-24;x<W;x+=48){r(x,y,48,24,FL[0]);for(let q=2;q<24;q+=2)r(x,y+q,48,1,FL[1]);r(x,y,48,1,FL[2]);r(x,y,1,24,FL[2]);r(x+1,y+1,46,1,FL[3])}}else for(let y=48;y<H;y+=8){const of=((y/8)%3)*13;r(0,y,W,8,(y/8)%2?FL[0]:FL[1]);r(0,y+7,W,1,FL[2]);
     for(let x=-of;x<W;x+=40){r(x,y,1,7,FL[2]);r(x+1,y,1,7,FL[3])}for(let i=0;i<6;i++)r((rn()*W)|0,y+2+((rn()*4)|0),3,1,FL[4])}
-  if(NY){r(12,72,166,100,'#6a2e2a');for(let x=14;x<176;x+=8)for(let y=74;y<170;y+=8)r(x,y,8,8,((x+y)/8)%2?'#b0857c':'#d8cfc3')}else if(TK){r(12,72,166,100,'#3a2214');r(14,74,162,96,'#6a3f26');for(let y=78;y<170;y+=8){r(14,y,162,1,'#5a3420');for(let x=14+((y/8)%3)*20;x<176;x+=60)r(x,y,1,8,'#5a3420')}for(let x=14;x<176;x+=6){r(x,72,3,2,'#c43d3d');r(x,170,3,2,'#c43d3d')}}else{
+  if(AT){r(12,72,166,100,'#1f5f6f');r(14,74,162,96,'#3f9fb0');for(let y=78;y<166;y+=8)for(let x=18+((y/8)%2)*5;x<170;x+=10){r(x,y,6,3,'#5fc0d0');r(x+1,y,4,1,'#8fe0e8')}for(let x=14;x<176;x+=4){r(x,172,2,2,'#f4f0ff');r(x,70,2,2,'#f4f0ff')}}else if(NY){r(12,72,166,100,'#6a2e2a');for(let x=14;x<176;x+=8)for(let y=74;y<170;y+=8)r(x,y,8,8,((x+y)/8)%2?'#b0857c':'#d8cfc3')}else if(TK){r(12,72,166,100,'#3a2214');r(14,74,162,96,'#6a3f26');for(let y=78;y<170;y+=8){r(14,y,162,1,'#5a3420');for(let x=14+((y/8)%3)*20;x<176;x+=60)r(x,y,1,8,'#5a3420')}for(let x=14;x<176;x+=6){r(x,72,3,2,'#c43d3d');r(x,170,3,2,'#c43d3d')}}else{
   r(12,72,166,100,'#7b2f4f');r(14,74,162,96,'#c45a82');r(18,78,154,88,'#b14c74');
   for(let x=22;x<170;x+=8)for(let y=82;y<164;y+=8)if(((x+y)/8)%2<1)r(x+2,y+2,2,2,'#d9799d');
   for(let x=14;x<176;x+=4){r(x,172,1,2,'#e8b8c8');r(x,70,1,2,'#e8b8c8')}}
@@ -508,9 +519,13 @@ const mkBg=()=>off(W,H,o=>{const BAH=S.loc==='bahamas',NY=NYC(),TK=TKY(),WC=NY?[
     for(let i=0;i<4;i++){r(43+i*7,27,5,3,'#f8f8f0');r(43+i*7,26,5,2,i%2?'#ff8a5a':'#d8304a');r(44+i*7,26,1,1,'#fff8')}r(4,0,28,10,'#2b2233');o.fillStyle='#ff8fc7';o.shadowColor='#ff8fc7';o.shadowBlur=3;o.font='7px monospace';o.fillText('SUSHI',6,8);o.shadowBlur=0;
     [108,186].forEach(x=>{r(x+2,0,1,4,'#2a1a1a');r(x,4,6,9,'#e0283c');r(x,4,6,1,'#2a1a1a');r(x,12,6,1,'#2a1a1a');r(x+2,6,2,5,'#ff7060')});r(DOOR.x,DOOR.y,DOOR.w,6,'#2a3a6a');for(let q=DOOR.x+4;q<DOOR.x+DOOR.w;q+=6)r(q,DOOR.y,1,6,'#1a2448')}
   if(BAH){[121,151].forEach(x=>{r(x,17,26,9,'#9fe3ff');r(x,24,26,4,'#2f8fd0');r(x,28,26,4,'#f2d9a0');r(x+18,19,2,9,'#8a5a3a');r(x+14,18,10,2,'#4f9a4a');r(x+13,20,3,1,'#4f9a4a');r(x+22,20,3,1,'#4f9a4a')});r(124,19,2,3,'#fff');r(160,18,4,3,'#ffe066')}
+  if(AT){r(118,15,62,19,'#c8a04a');[121,151].forEach((x,i)=>{r(x,17,26,15,'#1a5a8a');r(x,17,26,3,'#3a8ac0');for(let k=0;k<3;k++){r(x+3+k*8,23,1,9,'#3a9a4a');r(x+4+k*8,25,1,3,'#3a9a4a')}r(x+(i?14:6),20,5,3,i?'#ffb347':'#ff6f9f');r(x+(i?19:5),21,1,1,i?'#ffb347':'#ff6f9f');r(x+(i?14:10),20,1,1,'#111');r(x+20,18,1,1,'#cff6ff');r(x+21,19,1,1,'#cff6ff')});r(124,19,2,3,'#cff6ff');r(154,19,2,3,'#cff6ff');
+    r(116,34,66,3,'#7a4a5a');for(let x=120;x<180;x+=6){r(x,31,1,3,'#ff6f6f');r(x+2,30,1,4,'#ffb347');r(x+1,31,1,1,'#ff6f6f')}
+    for(let i=0;i<4;i++){r(43+i*7,26,5,4,'#f0dcb0');r(44+i*7,27,3,1,'#c8a870');r(45+i*7,26,1,3,'#c8a870')}r(4,0,28,10,'#0e3e52');o.fillStyle='#9fe8ff';o.shadowColor='#9fe8ff';o.shadowBlur=3;o.font='7px monospace';o.fillText('BUBBLE',5,8);o.shadowBlur=0;if(S.royal){r(220,3,9,9,'#e6c25a');r(221,4,7,6,'#b48cff');r(223,5,3,1,'#e6c25a');r(222,6,1,1,'#e6c25a');r(224,6,1,1,'#e6c25a');r(226,6,1,1,'#e6c25a');r(223,10,3,2,'#e6c25a')}}
   if(S.rebuild>0){r(150,0,74,11,'#3d6fd6');for(let x=152;x<222;x+=8)r(x,0,4,11,'#4f82e6');r(150,11,74,1,'#2a4fa0');[[148,12],[226,9]].forEach(([x,y])=>{r(x,y,1,6,'#3e2018');r(x+1,y+5,1,5,'#3e2018');r(x-1,y+9,1,4,'#3e2018')})}
 });
 let bg=mkBg();
+function drawAtlFx(now){for(let i=0;i<14;i++){const x=((i*53+Math.sin(now*1.3+i)*3+400)%W)|0,y=H-((now*(10+(i%4)*3)+i*37)%(H+10)),z=i%3?1:2;R(x,y,z,z,'#cff6ff80')}const fx=((now*14)%(W+40))-20|0;R(fx,8,5,3,'#ffb347');R(fx-2,7,2,5,'#ff9f2a');R(fx+3,8,1,1,'#111')}
 function mkShelf(w,seed){const cols=['#d94c6e','#4c7fd9','#e6b84a','#5aa86b','#8b5bd1','#f08a4b','#2f9c9c','#f2e3c6','#c43d3d'];
   return off(w,16,o=>{const r=(x,y,ww,h,c)=>{o.fillStyle=c;o.fillRect(x,y,ww,h)};const rn=seeded(seed);
   r(0,0,w,16,'#4a2a1c');r(0,0,w,6,'#5f3826');
@@ -569,7 +584,8 @@ const THONG_SUIT=['PUT SOME CLOTHES ON, HUSSY.','IS THIS A CAFE OR A STRIP CLUB?
 function dressUp(ch,w,apron){Object.assign(ch,{outfit:w.k,top:w.top,bottom:w.bottom||w.top,pat:w.pat,pc:w.pc,apron:apron&&['dress','skirt','shirt'].includes(w.k)});return ch}
 const TIEDYE=['#ff4f9a','#ffe066','#45d1c7','#b48cff','#ff9f6b'];
 function drawChar(ch,x,y,now){
-  let X=Math.round(x)-6;const Y=Math.round(y)-20;
+  if(ch.puffer){drawPuffer(ch,x,y,now);return}
+  let X=Math.round(x)-6;const Y=Math.round(y)-20-(ch.mer&&!ch.sitting?Math.round(1+Math.sin(now*4+(ch.seed||0))):0);
   if(ch.tremble)X+=Math.floor(now*30)%2?1:-1;
   if(ch.type==='drunk'&&ch.moving)X+=Math.round(Math.sin(now*5+ch.seed)*1.5);
   if(ch.high>0&&ch.moving)X+=Math.round(Math.sin(now*3));
@@ -580,7 +596,8 @@ function drawChar(ch,x,y,now){
   const LT={kimono:18,bodysuit:15,dress:16,skirt:16,suit:17,bikini:15,thong:15,onepiece:15,polo:17,guard:15,shirt:15,sportbra:15,track:15,tank:16,hippie:15}[o];
   const legC={kimono:top,bodysuit:top,suit:sk,polo:sk,guard:'#1d1d26',shirt:bot,sportbra:bot,track:bot,hippie:'#4c6fa8'}[o]||sk;
   const shoe={kimono:'#f2f2f2',suit:'#111',bikini:'#ffe066',polo:'#f2f2f2',guard:'#111',sportbra:'#f2f2f2',track:'#f2f2f2',tank:'#f2f2f2',hippie:'#8a5a3a'}[o]||ch.shoe||'#5a2a3a';
-  if(!sit){p(1,19,10,2,'#0004');
+  if(ch.mer){const tc=ch.mer,w=Math.round(Math.sin(now*5+(ch.seed||0)));if(!sit){p(1,19,10,2,'#0004');p(3,14,6,3,tc);p(4+w,17,4,2,tc);p(2+w,19,3,1,tc);p(7+w,19,3,1,tc);p(3,15,1,1,'#fff5');p(6,16,1,1,'#fff5');p(5+w,18,1,1,'#fff5')}else{const sx=face==='l'?10:-2;p(sx,16,4,2,tc);p(face==='l'?13:-3,15,1,4,tc)}}
+  else if(!sit){p(1,19,10,2,'#0004');
     const l1=f?18:19,l2=f?19:18;
     p(3,LT,2,l1-LT,legC);p(7,LT,2,l2-LT,legC);p(3,l1-1,2,1,shoe);p(7,l2-1,2,1,shoe);
     if(o==='polo'){p(3,l1-2,2,1,'#fff');p(7,l2-2,2,1,'#fff')}
@@ -652,6 +669,7 @@ function drawChar(ch,x,y,now){
   if(ch.acc==='tiara'){p(3,0,6,1,'#e6c25a');p(4,-1,1,1,'#e6c25a');p(6,-2,1,2,'#e6c25a');p(7,-1,1,1,'#e6c25a');p(6,-2,1,1,'#9ff0e6')}
   if(ch.acc==='flower'){p(0,1,3,3,'#ff7fbf');p(1,2,1,1,'#ffe066')}
   if(ch.acc==='kanzashi'){p(8,-2,1,4,'#e6c25a');p(8,-3,3,2,'#e0283c');p(9,-3,1,1,'#ffb0d0')}
+  if(ch.crown){p(2,-3,8,2,'#e6c25a');p(2,-5,1,2,'#e6c25a');p(5,-6,2,3,'#e6c25a');p(9,-5,1,2,'#e6c25a');p(5,-3,2,1,'#ff4fa3')}if(ch.spear&&face!=='u'){p(face==='l'?-2:12,-6,1,22,'#c8a04a');p(face==='l'?-3:11,-8,3,2,'#e0e0e8')}
   if(ch.acc==='pirate'){p(0,-1,12,2,'#1c1c28');p(2,-3,8,2,'#1c1c28');p(5,-3,2,1,'#fff');if(face!=='u'){const ex=face==='d'?3:face==='l'?2:6;p(ex,4,3,3,'#111');p(1,4,10,1,'#111')}}
   if(ch.acc==='bandana'){p(2,0,8,2,'#e0283c');p(3,0,1,1,'#fff');p(7,1,1,1,'#fff');p(face==='l'?9:1,1,2,3,'#e0283c')}
   if(ch.acc==='beret'){p(1,-1,10,2,'#2a1a2a');p(3,-2,6,1,'#2a1a2a');p(6,-3,1,1,'#2a1a2a')}
@@ -693,7 +711,7 @@ function makeGuest(type,plain){
   else if(type==='novelist'){c.outfit='skirt';c.top='#d9a441';c.bottom='#5a3a5a';c.style='bun';c.hair='#b8452f';c.glasses=true;c.skin='#f6d8c0'}
   else if(type==='performer'){c.outfit='dress';c.top='#ff8fc7';c.style='long'}
   else if(type==='inspector'){c.outfit='suit';c.top='#6b7078';c.bottom='#6b7078';c.style='bun';c.glasses=true;c.clip=true;c.hair='#3a3640'}
-  else if(type==='rival'){if(S.loc==='bahamas'){c.outfit='bikini';c.top='#ff7a3a';c.bottom='#ff7a3a';c.skin='#b0703f';c.hair='#2a1610';c.style='long';c.shades=true;c.acc='flower';c.apron=false;c.glasses=false}else if(TKY()){c.outfit='kimono';c.top='#2a2a4a';c.bottom='#2a2a4a';c.pc='#ff4fa3';c.pat='flower';c.acc='ears';c.hair='#ff8fc7';c.style='long';c.skin='#f6d8c0';c.apron=false;c.glasses=false;c.shades=false}else if(NYC()){c.outfit='shirt';c.top='#f2f2f2';c.bottom='#2b2233';c.apron=true;c.apronC='#c4182c';c.style='long';c.hair='#1c1c28';c.skin='#e8b08a';c.glasses=false}else{c.outfit='shirt';c.top='#f2f2f2';c.bottom='#2b2233';c.apron=true;c.apronC='#2f8a4a';c.style='pony';c.hair='#45b4c7'}}
+  else if(type==='rival'){if(ATL()){c.outfit='bikini';c.top='#ff6f6f';c.bottom='#ff6f6f';c.mer='#e0508a';c.hair='#3fd9c0';c.style='long';c.apron=false;c.glasses=false}else if(S.loc==='bahamas'){c.outfit='bikini';c.top='#ff7a3a';c.bottom='#ff7a3a';c.skin='#b0703f';c.hair='#2a1610';c.style='long';c.shades=true;c.acc='flower';c.apron=false;c.glasses=false}else if(TKY()){c.outfit='kimono';c.top='#2a2a4a';c.bottom='#2a2a4a';c.pc='#ff4fa3';c.pat='flower';c.acc='ears';c.hair='#ff8fc7';c.style='long';c.skin='#f6d8c0';c.apron=false;c.glasses=false;c.shades=false}else if(NYC()){c.outfit='shirt';c.top='#f2f2f2';c.bottom='#2b2233';c.apron=true;c.apronC='#c4182c';c.style='long';c.hair='#1c1c28';c.skin='#e8b08a';c.glasses=false}else{c.outfit='shirt';c.top='#f2f2f2';c.bottom='#2b2233';c.apron=true;c.apronC='#2f8a4a';c.style='pony';c.hair='#45b4c7'}}
   else if(type==='therapist'){Object.assign(c,THER,{face:'d'});c.clip=true}
   else if(type==='samurai'){c.outfit='kimono';c.top=rnd(['#2a3a6a','#6a1a2a','#1c1c28','#f2f2f2','#3a5a3a','#5a2a6a']);c.bottom=c.top;c.pc=rnd(['#e6c25a','#e0283c','#f2f2f2','#ff8fc7']);c.pat=Math.random()<.5?'flower':null;c.style='bun';c.hair=rnd(['#1c1c28','#2d1b14','#1c1c28']);c.acc='kanzashi';c.katana=true;c.shoe='#f2f2f2'}
   else if(type==='cosplay'){const v=rnd(['suit','suit','maid','magic','dino']);c.cos=v;c.glasses=false;
@@ -712,7 +730,7 @@ function swimwear(c){const t=c.type;c.outfit=Math.random()<.5?'thong':'onepiece'
   c.top=t==='ghost'?'#e8f0ff':t==='hippie'?rnd(TIEDYE):(t==='suit'||t==='lawyer'||t==='inspector'||t==='ex')?rnd(['#1c1c28','#2d2f3a','#3a2a4a','#f2f2f2']):rnd(SWIM);
   c.bottom=c.top;c.pat=1;c.apron=false;c.shoe=t==='ghost'?'#e8f0ff':rnd(['#ffe066','#ff4f9a','#45d1c7','#f2f2f2']);
   if(t==='drunk'){c.drink=true;c.shades=true}}
-const RIV=()=>S.loc==='bahamas'?{shop:'COCO LOCO',Shop:'Coco Loco'}:TKY()?{shop:'NEKO SUSHI',Shop:'Neko Sushi'}:NYC()?{shop:"GINA'S",Shop:"Gina's Famous"}:{shop:'BASIC BEAN',Shop:'Basic Bean'};
+const RIV=()=>ATL()?{shop:'THE KRILL GRILL',Shop:'The Krill Grill'}:S.loc==='bahamas'?{shop:'COCO LOCO',Shop:'Coco Loco'}:TKY()?{shop:'NEKO SUSHI',Shop:'Neko Sushi'}:NYC()?{shop:"GINA'S",Shop:"Gina's Famous"}:{shop:'BASIC BEAN',Shop:'Basic Bean'};
 const NAMES={novelist:'Juniper',performer:'Performer',samurai:'Samurai girlie',cosplay:'Cosplay girlie',lawyer:'Lawyer',normal:'Guest',suit:'Businesswoman',drunk:'Tipsy beachgoer',polo:'A man?!',hippie:'Hippie',visitor:'Your admirer',admirer:'Your admirer',influencer:'Influencer',laptop:'Laptop squatter',sniffer:'Book sniffer',mom:'Mom group',ex:'Your ex',ghost:'Ghost',inspector:'Health inspector',club:'Book club',rival:'Basic Bean owner',therapist:'Your therapist',suitman:'A gentleman?'};
 
 /* ---------- bubbles & litter ---------- */
@@ -807,7 +825,7 @@ function spawn(){
   if(type==='suit'&&G.custs.filter(c=>c.type==='suit'&&c.state!=='gone'&&c.state!=='leave').length>=2)type='normal';
   if(type==='drunk')G.drunkCount=(G.drunkCount||0)+1;
   if(type==='mom')return spawnMoms();
-  const c=makeGuest(type);G.log['t_'+type]=1;if(type==='normal'&&!myst&&G.detAt&&!G.detDone&&G.t>=G.detAt&&openSeats.length){c.det=true;G.detDone=true;G.log.det=1}if(type==='polo'){S.stats.polo=1;S.stats.poloCount=(S.stats.poloCount||0)+1}
+  const c=makeGuest(type);atlGuest(c);G.log['t_'+type]=1;if(type==='normal'&&!myst&&G.detAt&&!G.detDone&&G.t>=G.detAt&&openSeats.length){c.det=true;G.detDone=true;G.log.det=1}if(type==='polo'){S.stats.polo=1;S.stats.poloCount=(S.stats.poloCount||0)+1}
   if(type==='ex'){G.exDone=true;G.ex=c;G.exQuiet=3.5;S.stats.ex=1;G.banner={s:'OH NO. YOUR EX.',t:2.5};STRESS(15);sfx.no()}
   if(type==='suitman')G.smDone=true;if(type==='therapist')G.thDone=true;sticker(type==='rival'&&S.loc==='bahamas'?'rival2':type==='rival'&&NYC()?'rival3':type==='rival'&&TKY()?'rival4':type);if(myst)c.mystery=true;if(type==='normal'&&G.theme==='exam'){c.student=true;if(Math.random()<.5)c.glasses=true}
   if(type==='polo'){G.poloCount++;c.path=path(c.x,c.y+4,POLO_SPOT.x,POLO_SPOT.y)}
@@ -916,7 +934,7 @@ function update(dt){
   if(phase==='day'&&G.journo&&!G.journo.spawned&&G.t>=G.journo.at)spawnJourno();
   if(G.event)updateEvent(dt);
   if(G.dirty)dirtyTick();
-  if(G.bugs)bugTick(dt);hgTick();mobTick(dt);playTick();
+  if(G.bugs)bugTick(dt);hgTick();mobTick(dt);playTick();atlTick(dt);
   const drain=(1+G.litter.length*.04)*(1+Math.min(.5,S.day*.04));
   for(const c of G.custs){
     if(G.event&&c!==G.event.c&&c.state!=='leave'&&c.state!=='gone')continue;
@@ -952,7 +970,7 @@ function updateGuest(c,dt,drain){
   if(st==='visit'){if(step(c,dt,40)){c.face='l';c.timer-=dt;if(!c.say&&c.timer>1)c.say={s:rnd(['I HAD TO SEE YOU AGAIN.','IT IS SO CUTE AT NIGHT.','THAT KISS THOUGH...','SAME TIME TOMORROW?']),t:2.4};if(c.timer<=0){c.slow=true;leave(c,'self')}}return}
   if(st==='toBack'){if(step(c,dt,60)){c.state='hidden';c.alpha=0}return}
   if(st==='hidden')return;
-  if(st==='mob'||st==='gina')return;
+  if(st==='mob'||st==='gina'||st==='royal')return;
   if(st==='enter'){if(c.delay>0){c.delay-=dt;return}c.alpha=Math.min(1,c.alpha+dt*3);
     if(step(c,dt,c.type==='polo'?38:40)){
       if(c.type==='polo'){c.state='freeze';c.face='d';G.event={c,phase:'freeze',t:0};closePop()}
@@ -1122,7 +1140,8 @@ function rollEvents(){
   if(S.loc==='bahamas'&&!S.mid)S.bahDay=(S.bahDay||0)+1;
   if(NYC()&&!S.mid)S.nycDay=(S.nycDay||0)+1;
   if(TKY()&&!S.mid)S.tkyDay=(S.tkyDay||0)+1;
-  if(S.loc==='bahamas'||NYC()||TKY()&&S.dog||F.includes('dog')){if(S.dog)G.dog=newDog(G.me.x-12,G.me.y+3,true);else if((S.bahDay||0)>=3||F.includes('dog'))G.dogAt=F.includes('dog')?2:4}
+  if(ATL()&&!S.mid)S.atlDay=(S.atlDay||0)+1;
+  if(S.loc==='bahamas'||NYC()||(TKY()||ATL())&&S.dog||F.includes('dog')){if(S.dog)G.dog=newDog(G.me.x-12,G.me.y+3,true);else if((S.bahDay||0)>=3||F.includes('dog'))G.dogAt=F.includes('dog')?2:4}
   if(F.includes('fbi'))G.fbiAt=4;
   S.heat=S.heat||0;if(!G.tut&&!S.mid&&(F.includes('det')||(S.heat>=HEAT_DET&&Math.random()<.8+(S.heat-HEAT_DET)/100||S.heat>=35&&Math.random()<.3))&&!(S.loc==='bahamas'&&!S.fbiDone&&(S.bahDay||0)>30))G.detAt=F.includes('det')?3:8+Math.random()*40;
   if(S.loc==='bahamas'&&S.mari&&S.mari.kissed&&!G.visitor&&Math.random()<(window.__mari?1:.3))G.visitor={...MARI_LOOK,vname:'Marisol'};
@@ -1155,7 +1174,7 @@ function rollEvents(){
   if(CITY()&&!G.tut&&!S.mid&&(S.day>=6&&Math.random()<.05||F.includes('propose')))G.propose={at:F.includes('propose')?2:15+Math.random()*50,state:'pending'};
   if(CITY()&&!G.tut&&(S.lost||[]).some(l=>S.day-l.day>=2)&&(Math.random()<.5||F.includes('lost')))G.lostAt=F.includes('lost')?3:20+Math.random()*60;
   if(!G.tut&&!S.mid&&(S.day>=8&&Math.random()<.04+(S.coins>800?.04:0)||F.includes('rob')))G.rob={at:F.includes('rob')?3:25+Math.random()*70};
-  capEvents(F);ginaRoll(F);playRoll(F)}
+  capEvents(F);ginaRoll(F);playRoll(F);atlRoll(F)}
 /* one big event per day: forced ones win, otherwise the highest priority */
 const BIG_EV=[['hurr','hurricane'],['mic','mic'],['club','club'],['insp','inspect'],['rob','rob'],['party','party'],['hotbox','hotbox'],['propose','propose'],['outage','outage']];
 function capEvents(F){const on=BIG_EV.filter(b=>G[b[0]]),forced=on.filter(b=>F.includes(b[1]));let keep=forced.length?forced:on.slice(0,1);on.forEach(b=>{if(!keep.includes(b))G[b[0]]=null});G.bigEv=keep.length?keep[0][0]:null}
@@ -1284,7 +1303,7 @@ function openCatPop(){
 
 
 /* ---------- rent: weekly, collected in person by a landlord with opinions ---------- */
-const rentAmt=()=>S.nycFirst?500:Math.round(((S.loc==='bahamas'?225:NYC()?250:TKY()?300:175)+15*Math.max(0,TABLES.length-3))*(S.rentMul||1)/5)*5;
+const rentAmt=()=>S.nycFirst?500:Math.round(((S.loc==='bahamas'?225:NYC()?250:TKY()?300:ATL()?320:175)+15*Math.max(0,TABLES.length-3))*(S.rentMul||1)/5)*5;
 function rentInit(){if(S.rentDue==null)S.rentDue=Math.max(7,Math.ceil(S.day/7)*7);if(S.ll==null)S.ll=50;if(!S.llw)S.llw={days:0,litter:0,served:0,angry:0,hippies:0}}
 const dueDay=()=>{rentInit();return S.rentLate?S.rentLate.due:S.rentDue};
 const amountDue=()=>S.rentLate?S.rentLate.amt:Math.round(rentAmt()*(1-(S.llDisc||0))/5)*5;
@@ -1340,7 +1359,7 @@ function doRepair(){const L=REPAIRS[S.loc==='bahamas'?'bahamas':'city'],r=rnd(L)
   G.banner={s:r[0]+'! -$'+cost,t:2.6};float(G.me.x,G.me.y-34,'REPAIR BILL -$'+cost,'#ff9f6b');sfx.bad();STRESS(8);G.shake=.3;sticker('repair')}
 /* rock bottom: a box outside basic bean, then busking for rent */
 function goBroke(){if(!G||G.broke)return;G.broke=true;closePop();closePanel();showLock(false);if(hulkUI)hulkButtons(null);G.landlord=null;S.homeless={n:0};delete S.mid;S.rentLate=null;save();
-  musicStop();const bah=S.loc==='bahamas';sticker(bah?'hammock':'box');CUT={t:0,kind:bah?'hammock':'box',ret:'summary',done:()=>{openPanel('<h2>Rock bottom</h2><div class="t">'+(bah?'You lost the cafe and spent the night in a hammock outside Coco Loco. Tomorrow you hustle: coconuts, dancing or worse.':TKY()?'You lost the sushi bar and spent the night in a cardboard box outside Neko Sushi. Tomorrow you hustle in Shibuya: busking, dancing or worse.':NYC()?'You lost the pizzeria and spent the night in a cardboard box outside Gina\'s Famous. Tomorrow you hustle in Times Square: busking, dancing or worse.':'You lost the cafe and spent the night in a cardboard box outside Basic Bean. Tomorrow you hustle: busking, dancing or worse.')+' You need $'+rentAmt()+' to get the keys back.</div><button id="nx">Wake up (day '+(S.day+1)+')</button>');
+  musicStop();const bah=S.loc==='bahamas';sticker(bah?'hammock':'box');CUT={t:0,kind:bah?'hammock':'box',ret:'summary',done:()=>{openPanel('<h2>Rock bottom</h2><div class="t">'+(ATL()?'You lost the bubble dome and spent the night in a giant clam outside the Krill Grill. Tomorrow you hustle on the coral streets: busking, dancing or worse.':bah?'You lost the cafe and spent the night in a hammock outside Coco Loco. Tomorrow you hustle: coconuts, dancing or worse.':TKY()?'You lost the sushi bar and spent the night in a cardboard box outside Neko Sushi. Tomorrow you hustle in Shibuya: busking, dancing or worse.':NYC()?'You lost the pizzeria and spent the night in a cardboard box outside Gina\'s Famous. Tomorrow you hustle in Times Square: busking, dancing or worse.':'You lost the cafe and spent the night in a cardboard box outside Basic Bean. Tomorrow you hustle: busking, dancing or worse.')+' You need $'+rentAmt()+' to get the keys back.</div><button id="nx">Wake up (day '+(S.day+1)+')</button>');
     document.getElementById('nx').onclick=()=>{S.day++;save();startStreet()}}};phase='cutscene';skipBtn.style.display='none'}
 function renderBox(){const t=CUT.t;ctx.setTransform(1,0,0,1,0,0);VW=320;
   ['#140c26','#1d1233','#271840','#33204c'].forEach((c,i)=>R(0,i*20,W,20,c));for(let i=0;i<20;i++)R((i*53)%W,(i*29)%70,1,1,'#fff8');R(260,14,10,10,'#fff6c8');
@@ -1433,7 +1452,7 @@ function startStreet(){const bah=S.loc==='bahamas';phase='summary';showLock(fals
   document.getElementById('nx').onclick=()=>{closePanel();if(bah)startCoco();else startBusk()};
   document.getElementById('sClub').onclick=()=>{closePanel();startStrip()};
   const kb=document.getElementById('sKid');if(kb)kb.onclick=()=>kidneyPanel(()=>buskDone({earned:300,kind:'kidney'}),startStreet)}
-const CLUB=()=>S.loc==='bahamas'?'the Pink Flamingo':TKY()?'the Neon Sakura':NYC()?'the Neon Apple':'the Velvet Room';
+const CLUB=()=>ATL()?'the Coral Lounge':S.loc==='bahamas'?'the Pink Flamingo':TKY()?'the Neon Sakura':NYC()?'the Neon Apple':'the Velvet Room';
 function kidneyPanel(after,back){const bah=S.loc==='bahamas';
   openPanel('<h2>Sell a kidney?</h2><div class="t">'+(bah?'A "doctor" on a yacht in the harbour pays cash, no questions asked.':TKY()?'A man called Kenji runs a "clinic" above a karaoke bar in Kabukicho. Cash, no questions asked.':NYC()?'A guy called Vinnie runs a "clinic" in a basement off Canal Street. Cash, no questions asked.':'A guy called Dr. Steve works out of a van in the alley behind Basic Bean. Cash, no questions asked.')+' You get $300. You only have one to spare, and you\'ll walk a little slower for the rest of the game.</div><button id="kYes" class="warn">Do it</button><button id="kNo" class="alt">Never mind</button>');
   document.getElementById('kNo').onclick=()=>back();
@@ -1832,7 +1851,7 @@ function renderESB(){const k=CUT,t=k.t,dt=k.dtLast||0,sg=ESB_STAGES[Math.min(k.s
     if(dg&&k.wt>1.6)tbubble(dg.x,128,'WOOF!','#8a5a1a');
     if(k.wt>2.2&&!k.btn){k.btn=1;hulkButtons([['Back to the pizzeria',()=>{hulkButtons(null);endCut()}]])}}}
 /* ---------- the white husky ---------- */
-const HUSKY_LINES={city:'UM... HI? YOUR TAG SAYS KRYPTO?',bahamas:'KRYPTO?! HOW ARE YOU IN THE BAHAMAS?!',nyc:'WHAT THE HELL IS KRYPTO DOING IN NEW YORK?!',tokyo:'KRYPTO?! DID YOU SWIM TO TOKYO?!'};
+const HUSKY_LINES={city:'UM... HI? YOUR TAG SAYS KRYPTO?',bahamas:'KRYPTO?! HOW ARE YOU IN THE BAHAMAS?!',nyc:'WHAT THE HELL IS KRYPTO DOING IN NEW YORK?!',tokyo:'KRYPTO?! DID YOU SWIM TO TOKYO?!',atlantis:'KRYPTO?! IS THAT... A FISHBOWL?!'};
 function drawHusky(x,y,lr,now,mv,sit){x=Math.round(x);y=Math.round(y);const f=lr==='l'?-1:1,P=(dx,dy,w,h,c)=>R(f>0?x+dx:x-dx-w+1,y+dy,w,h,c);
   const W0='#f8f9fc',S0='#dde1e8',G0='#ffffff',lg=mv?Math.floor(now*10)%2:0,wg=Math.sin(now*(mv?12:5))>0?1:0;
   R(x-8,y,17,1,'#0004');
@@ -1846,7 +1865,7 @@ function huskyTick(dt){
   if(!G.husky){if(phase!=='day'||G.huskyAt==null||G.huskyDone||G.event||G.t<G.huskyAt||(G.insp&&G.insp.on))return;G.huskyDone=1;
     const play=!!(G.dog&&G.dog.fed&&!G.dog.sleep&&(S.day%3===0||window.__hplay));window.__hplay=null;
     const h=G.husky={x:DOOR.spot.x,y:DOOR.spot.y,lr:'l',path:[],state:'in',t:0,play},q=snap(226,150);h.path=path(h.x,h.y,q.x,q.y);ring();
-    const key=S.loc||'city';S.huskySeen=S.huskySeen||{};if(!S.huskySeen[key]){S.huskySeen[key]=1;G.me.say={s:HUSKY_LINES[key]||'...WHAT?',t:3.4,c:'#2a1a2a'}}sticker('husky');return}
+    const key=S.loc||'city';S.huskySeen=S.huskySeen||{};if(!S.huskySeen[key]){S.huskySeen[key]=1;G.me.say={s:HUSKY_LINES[key]||'...WHAT?',t:3.4,c:'#2a1a2a'}}sticker('husky');if(ATL()){sticker('kbowl');float(h.x,h.y-28,'*BLOOP*','#cff6ff')}return}
   const h=G.husky;h.t+=dt;
   if(h.state==='in'){h.moving=true;if(step(h,dt,55)){h.moving=false;if(h.play&&G.dog&&G.dog.fed){h.state='play';h.pt=0;G.dog.path=[];G.dog.play=1;G.dog.nap=false;G.dog.sleep=false;float(h.x,h.y-24,'ARF ARF!','#dfe8ff');bark()}else{h.state='sit';h.st=0;h.bk=.3;h.lr=G.me.x>h.x?'r':'l'}}}
   else if(h.state==='play'){h.pt+=dt;const d=G.dog,cx=172,cy=112,a=h.pt*2.4;h.x=cx+Math.cos(a)*34;h.y=cy+Math.sin(a)*14;h.lr=Math.sin(a)<0?'r':'l';h.moving=true;
@@ -1854,7 +1873,7 @@ function huskyTick(dt){
     if(Math.random()<dt*1.1)float(h.x,h.y-24,rnd(['WOOF!','ARF!','*ZOOMIES*','AWOO!']),'#dfe8ff');if(d&&Math.random()<dt*1.1)float(d.x,d.y-20,rnd(['YIP!','WOOF!','*PLAY BOW*']),'#ffe6a8');
     if(Math.random()<dt*2)G.parts.push({x:h.x,y:h.y-14,t:1});
     if(h.pt>7){h.state='sit';h.st=0;h.bk=.5;h.moving=false;if(d){d.play=0;d.moving=false;d.rt=0}S.stats.hplay=1;sticker('hplay');h.lr=G.me.x>h.x?'r':'l'}}
-  else if(h.state==='sit'){h.moving=false;h.st+=dt;if(h.hurr&&h.st>5){float(h.x,h.y-30,'*LEAVES CALMLY*','#dfe8ff');huskyLeave(true);return}h.bk-=dt;if(h.bk<=0){h.bk=4+Math.random()*2;bark();float(h.x,h.y-34,'WOOF!','#dfe8ff')}if(h.st>45)huskyLeave(false)}
+  else if(h.state==='sit'){h.moving=false;h.st+=dt;if(h.hurr&&h.st>5){float(h.x,h.y-30,'*LEAVES CALMLY*','#dfe8ff');huskyLeave(true);return}h.bk-=dt;if(h.bk<=0){h.bk=4+Math.random()*2;bark();float(h.x,h.y-34,ATL()?rnd(KRYPTO_ATL):'WOOF!','#dfe8ff')}if(h.st>45)huskyLeave(false)}
   else if(h.state==='out'){h.moving=true;if(step(h,dt,62)){G.husky=null;ring()}}}
 function huskyLeave(fed){const h=G.husky;if(!h)return;h.state='out';h.path=path(h.x,h.y,DOOR.spot.x,DOOR.spot.y);if(!fed)float(h.x,h.y-26,'*SAD AWOO*','#dfe8ff')}
 function openHuskyPop(){const h=G.husky,opts=[['Give Krypto a cookie','feed'],['Pet Krypto','pet']];
@@ -1907,7 +1926,7 @@ function renderPoppy(){const t=CUT.t;ctx.setTransform(1,0,0,1,0,0);VW=320;
 /* ---------- bahamas: club night, hotbox night, the island dog ---------- */
 const partyOn=()=>!!(G&&G.party&&G.party.on&&phase==='day');
 const bark=()=>{tone(330,.07,'square',.06);tone(250,.09,'square',.05,.1)};
-function drawTwerk(c,x,y,now){const sd=c.seed||0,b=Math.floor(now*9+sd)%2,dir=sd%2<1?1:-1,cut=Math.round(y)-20+13,base={...c,sitting:false,moving:false,face:dir>0?'r':'l',say:null};
+function drawTwerk(c,x,y,now){if(c.puffer)return drawPuffer(c,x,y,now);const sd=c.seed||0,b=Math.floor(now*9+sd)%2,dir=sd%2<1?1:-1,cut=Math.round(y)-20+13,base={...c,sitting:false,moving:false,face:dir>0?'r':'l',say:null};
   ctx.save();ctx.beginPath();ctx.rect(-50,-50,W+100,cut+50);ctx.clip();drawChar(base,x+2*dir,y+2,now);ctx.restore();
   ctx.save();ctx.beginPath();ctx.rect(-50,cut,W+100,H);ctx.clip();drawChar(base,x-b*dir,y-b,now);ctx.restore();
   const X=Math.round(x)-6-b*dir,Y=Math.round(y)-20-b,xb=dir>0?X+1:X+9;R(xb,Y+13,2,3,c.skin);R(xb-dir,Y+14,2,2,c.skin);R(xb,Y+13,2,1,c.top||'#ff4fa3');R(dir>0?xb-1:xb+2,Y+15,1,1,'#0002')}
@@ -1986,7 +2005,7 @@ function dogPush(k,t,bx,by,T){let fx=bx+16,gy=by-1,rot=0;
   if(t>4.1&&t<5.9)mini('GOOD GIRL, POPPY.',bx+31,by-36,'#2a1a2a')}
 
 /* ---------- batch 2: name, tutorial, combo, mystery, gift, stickers, achievements, decor, themes, minigames ---------- */
-const DRINKS=['coffee','tea','latte','matcha','mango','soda','gtea','cocoa'];
+const DRINKS=['coffee','tea','latte','matcha','mango','soda','gtea','cocoa','kelp','foam','pearl'];
 const THEMES={rain:'RAINY DAY: COSY!',heat:'HEATWAVE! ICED ONLY',love:"VALENTINE'S DAY!",exam:'EXAM WEEK!'};
 const shopName=()=>S.name?S.name+"'s Books & Brews":'Manic Girlie Rush';
 function namePanel(done){
@@ -2005,7 +2024,7 @@ function drawToast(){const o=TOASTS[0],w=o.s.length*4+10,x=160-w/2;ctx.globalAlp
 
 /* stickers */
 const STICKERS=[['normal','Regular girlie',1],['suit','Businesswoman',1],['drunk','Tipsy beachgoer',1],['hippie','Hippie girlie',1],['polo','Cargo shorts man',1],['influencer','Influencer',1],['laptop','Laptop squatter',1],['sniffer','Book sniffer',1],['mom','Mom group',1],['ex','Your ex',1],['ghost','The ghost',1],['inspector','Health inspector',1],['club','Book club',1],['rival','Basic Bean owner',1],['rival2','Coco Loco owner',1],['rival3',"Gina's owner",1],['rival4','Neko Sushi owner',1],['samurai','Samurai girlie',1],['cosplay','Cosplay girlie',1],['therapist','Your therapist',1],['suitman','The gentleman?',1],['admirer','Your admirer',1],['journo','The critic',1],
-  ['cat','The cat'],['caped','Caped crusader'],['prankwar','Prank war'],['shootout','Duck and cover'],['ceiling','Through the ceiling'],['gina','Gina Cannoli'],['truce','The sit-down'],['datenight','Date night'],['bwgood','Standing ovation'],['bwbad','I want a refund'],['producer','Producer'],['flop','Flop'],['oneway','One-way ticket'],['lunchlady','Lunch lady'],['heist','Stick-up'],['shanty','Sea shanty'],['harmony','Perfect harmony'],['hideseek','Master seeker'],['tug','Tug of war'],['kaiju','Lizard girlie'],['mermaid','Mermaid rescue'],['llchat','Landlord whisperer'],['bribe','Greased palm'],['karaoke','Blackout karaoke'],['talent','Jail got talent'],['turtlenight','Turtle night'],['turtles','Turtle guardian'],['snowdog','Snow dog'],['snowball','Snowball fight'],['snowchamp','Snowball champ'],['broadway','Broadway'],['sealegs','Sea legs'],['makeover','Makeover'],['penpal','Pen pal'],['gullguard','Sandwich guard'],['stargazer','Stargazer'],['bellyflop','Belly flop champ'],['junk','Ocean junk'],['pizzarat','Pizza rat'],['busker','Subway serenade'],['coconut','Captain Sally'],['lobster','Lobster red'],['pelican','Pelican problems'],['wetdog','Wet dog'],['proposal','She said yes'],['awkward','Wrong girl'],['hamster','Mr. Nibbles'],['lostfound','Finders keepers... not'],['poppyhero','Good girl, hero'],['roborider','Robo rider'],['billboard','Ten feet tall'],['gold','Solid gold'],['esb','Empire State hero'],['muffin','Couch potato'],['lawyer','Lawyered up'],['smack','Cheeky'],['moon','Full moon'],['outage','Blackout'],['karaoke','Karaoke night'],['kiss','First kiss'],['back','The back room'],['high','Secondhand high'],['mellow','Chill businesswoman'],['cops','Called the cops'],['hulk','Hulked out'],['bahamas','Island life'],['ferry','Big Apple'],['tsq','Times Square hustle'],['pizza','Perfect pie'],['party','Club night'],['hotbox','Hotbox night'],['dog','Island dog'],['bestie','Poppy'],['dogbed','Nap time'],['poppydt',"Poppy's drive-thru"],['landlord','The landlord'],['repair','Repair bill'],['box','Rock bottom'],['jail','Jailbird'],['detective','Undercover'],['kidney','Spare parts'],['strip','Night shift'],['boatdeco','Pimped-out boat'],['acquit','Not guilty'],['busk','Street musician'],['hammock','Beach bum'],['coco','Coconut hustler'],['fbi','Good girl'],['town','Night on the town'],['biscuit','Biscuit'],['treasure','Buried treasure'],['marisol','Marisol'],['spy','The powder secret'],['torch','Marked territory'],['takeout','Takeout'],['qr','Contactless'],['fishing','Gone fishing'],['marlin','Big catch'],['boat','Rocked the boat'],['overboard','Overboard'],['shot','Took matters into her own hands'],['meltdown','Meltdown'],['brawl','Book brawl'],['therapy','Therapy'],['stain','Coffee stain'],['jitter','Jittery'],['combo','Girlboss combo'],['mystery','Mystery guest'],['gift','Morning gift'],['rain','Rainy day'],['heat','Heatwave'],['love',"Valentine's"],['exam','Exam week'],['staff','Your staff'],['romance','Office romance'],['lawsuit','The lawsuit'],['husky','Krypto'],['hplay','Puppy playdate'],['dogbow','Fancy girl'],['voyage','Bon voyage'],['dolphin','Dolphin steak'],['storm','Weathered the storm'],['huskysea','Krypto at sea'],['msgbottle','Message in a bottle'],['gull','Seagull attack'],['flyfish','Flying fish'],['cabin','Cabin chic'],['shower','Sea shower'],['tokyo','Tokyo'],['cabaret','The Velvet Koi'],['girlsnight',"Girls' night"],['protest','The sit-in'],['bandit','Booty Cheek Bandit'],['walkies','Walkies'],['jailout','Free girlie'],['getaway','Murder-girlie getaway'],['novelist','Juniper',1],['openmic','Open mic Friday'],['kryptohide','What dog?'],['cleanup','Beach cleanup'],['finger','Finders keepers'],['hurricane','Survived the hurricane'],['boarded','Boarded up'],['stowaway','The stowaway'],['pirates','Pirates?!'],['gwen','Queen Gwen']].map(a=>({k:a[0],n:a[1],g:a[2]}));
+  ['cat','The cat'],['caped','Caped crusader'],['prankwar','Prank war'],['shootout','Duck and cover'],['ceiling','Through the ceiling'],['gina','Gina Cannoli'],['truce','The sit-down'],['datenight','Date night'],['bwgood','Standing ovation'],['bwbad','I want a refund'],['producer','Producer'],['flop','Flop'],['oneway','One-way ticket'],['lunchlady','Lunch lady'],['heist','Stick-up'],['shanty','Sea shanty'],['harmony','Perfect harmony'],['hideseek','Master seeker'],['tug','Tug of war'],['kaiju','Lizard girlie'],['mermaid','Mermaid rescue'],['royal','The Queen of Atlantis'],['warrant','Royal Warrant'],['kraken','Kraken fighter'],['sealion','Sea lion suitor'],['pghost','Pirate ghost'],['kbowl','Krypto in a fishbowl'],['puffer','Pufferfish'],['llchat','Landlord whisperer'],['bribe','Greased palm'],['karaoke','Blackout karaoke'],['talent','Jail got talent'],['turtlenight','Turtle night'],['turtles','Turtle guardian'],['snowdog','Snow dog'],['snowball','Snowball fight'],['snowchamp','Snowball champ'],['broadway','Broadway'],['sealegs','Sea legs'],['makeover','Makeover'],['penpal','Pen pal'],['gullguard','Sandwich guard'],['stargazer','Stargazer'],['bellyflop','Belly flop champ'],['junk','Ocean junk'],['pizzarat','Pizza rat'],['busker','Subway serenade'],['coconut','Captain Sally'],['lobster','Lobster red'],['pelican','Pelican problems'],['wetdog','Wet dog'],['proposal','She said yes'],['awkward','Wrong girl'],['hamster','Mr. Nibbles'],['lostfound','Finders keepers... not'],['poppyhero','Good girl, hero'],['roborider','Robo rider'],['billboard','Ten feet tall'],['gold','Solid gold'],['esb','Empire State hero'],['muffin','Couch potato'],['lawyer','Lawyered up'],['smack','Cheeky'],['moon','Full moon'],['outage','Blackout'],['karaoke','Karaoke night'],['kiss','First kiss'],['back','The back room'],['high','Secondhand high'],['mellow','Chill businesswoman'],['cops','Called the cops'],['hulk','Hulked out'],['bahamas','Island life'],['ferry','Big Apple'],['tsq','Times Square hustle'],['pizza','Perfect pie'],['party','Club night'],['hotbox','Hotbox night'],['dog','Island dog'],['bestie','Poppy'],['dogbed','Nap time'],['poppydt',"Poppy's drive-thru"],['landlord','The landlord'],['repair','Repair bill'],['box','Rock bottom'],['jail','Jailbird'],['detective','Undercover'],['kidney','Spare parts'],['strip','Night shift'],['boatdeco','Pimped-out boat'],['acquit','Not guilty'],['busk','Street musician'],['hammock','Beach bum'],['coco','Coconut hustler'],['fbi','Good girl'],['town','Night on the town'],['biscuit','Biscuit'],['treasure','Buried treasure'],['marisol','Marisol'],['spy','The powder secret'],['torch','Marked territory'],['takeout','Takeout'],['qr','Contactless'],['fishing','Gone fishing'],['marlin','Big catch'],['boat','Rocked the boat'],['overboard','Overboard'],['shot','Took matters into her own hands'],['meltdown','Meltdown'],['brawl','Book brawl'],['therapy','Therapy'],['stain','Coffee stain'],['jitter','Jittery'],['combo','Girlboss combo'],['mystery','Mystery guest'],['gift','Morning gift'],['rain','Rainy day'],['heat','Heatwave'],['love',"Valentine's"],['exam','Exam week'],['staff','Your staff'],['romance','Office romance'],['lawsuit','The lawsuit'],['husky','Krypto'],['hplay','Puppy playdate'],['dogbow','Fancy girl'],['voyage','Bon voyage'],['dolphin','Dolphin steak'],['storm','Weathered the storm'],['huskysea','Krypto at sea'],['msgbottle','Message in a bottle'],['gull','Seagull attack'],['flyfish','Flying fish'],['cabin','Cabin chic'],['shower','Sea shower'],['tokyo','Tokyo'],['cabaret','The Velvet Koi'],['girlsnight',"Girls' night"],['protest','The sit-in'],['bandit','Booty Cheek Bandit'],['walkies','Walkies'],['jailout','Free girlie'],['getaway','Murder-girlie getaway'],['novelist','Juniper',1],['openmic','Open mic Friday'],['kryptohide','What dog?'],['cleanup','Beach cleanup'],['finger','Finders keepers'],['hurricane','Survived the hurricane'],['boarded','Boarded up'],['stowaway','The stowaway'],['pirates','Pirates?!'],['gwen','Queen Gwen']].map(a=>({k:a[0],n:a[1],g:a[2]}));
 function sticker(k){if(!S.album||S.album[k]||!STICKERS.some(s=>s.k===k))return;S.album[k]=1;const s=STICKERS.find(s=>s.k===k);toast('NEW STICKER: '+s.n,'#9ff0e6');if(Object.keys(S.album).length>=25)achieve('collector')}
 const ICON={
   openmic:()=>{R(7,4,3,5,'#888');R(7,4,3,1,'#bbb');R(8,9,1,10,'#555');R(5,19,7,1,'#555');R(12,3,1,5,'#ff7fbf');R(11,7,2,2,'#ff7fbf');R(3,5,1,4,'#9ff0e6');R(2,8,2,2,'#9ff0e6')},
@@ -2081,7 +2100,14 @@ const ICON={
   broadway:()=>{R(1,2,14,12,'#c2185b');R(3,4,10,8,'#ffe066');R(5,6,6,4,'#c2185b');for(let i=0;i<4;i++)R(2+i*4,1,2,2,'#fff')},
   llchat:()=>{R(1,3,14,9,'#fff');R(3,12,3,3,'#fff');R(3,6,10,1,'#c2185b');R(3,8,7,1,'#c2185b');R(12,1,3,3,'#ff4fa3')},
   bribe:()=>{R(1,5,14,8,'#5fd16b');R(1,5,14,1,'#9ff0b0');R(6,7,4,4,'#3f9a4a');R(7,8,2,2,'#9ff0b0');R(11,2,4,3,'#c9c9d1')},
-  mermaid:()=>{R(4,1,6,5,'#f6c9a8');R(3,0,8,3,'#3fd9c0');R(2,2,2,8,'#3fd9c0');R(10,2,2,8,'#3fd9c0');R(4,6,6,2,'#ff8fc7');R(4,8,6,3,'#3fb8a0');R(5,11,4,2,'#3fb8a0');R(2,13,4,2,'#3fb8a0');R(8,13,4,2,'#3fb8a0')},
+  royal:()=>{R(4,2,8,2,'#e6c25a');R(4,0,1,2,'#e6c25a');R(7,-1,2,3,'#e6c25a');R(11,0,1,2,'#e6c25a');R(7,2,2,1,'#ff4fa3');R(4,4,8,6,'#8d5a3c');R(3,4,2,12,'#f4f0ff');R(11,4,2,12,'#f4f0ff');R(6,6,1,1,'#111');R(9,6,1,1,'#111');R(4,10,8,4,'#b48cff');R(5,14,6,6,'#e6c25a');R(4,20,3,2,'#e6c25a');R(9,20,3,2,'#e6c25a')},
+ warrant:()=>{R(3,4,10,12,'#e6c25a');R(4,5,8,9,'#b48cff');R(6,7,4,1,'#e6c25a');R(5,9,1,1,'#e6c25a');R(8,9,1,1,'#e6c25a');R(10,9,1,1,'#e6c25a');R(6,16,4,4,'#e6c25a');R(5,1,6,2,'#e6c25a')},
+ kraken:()=>{for(let i=0;i<9;i++){const x=6+Math.round(Math.sin(i*.6)*3),y=22-i*2;R(x,y,Math.max(2,5-(i>>1)),3,'#b0306a');if(i%2===0)R(x,y+1,1,1,'#ffc0d8')}R(2,23,12,2,'#0e3e52')},
+ sealion:()=>{R(2,14,10,6,'#6a5444');R(3,18,8,2,'#8a7462');R(8,8,5,8,'#6a5444');R(9,5,5,4,'#6a5444');R(12,6,1,1,'#111');R(13,8,2,1,'#d8d0c0');R(1,19,3,2,'#5a4434')},
+ pghost:()=>{ctx.globalAlpha=.75;R(3,5,10,14,'#cfe8ff');R(3,19,2,3,'#cfe8ff');R(7,19,2,3,'#cfe8ff');R(11,19,2,3,'#cfe8ff');ctx.globalAlpha=1;R(2,3,12,2,'#1c1c28');R(4,1,8,2,'#1c1c28');R(7,1,2,1,'#fff');R(5,8,3,2,'#111');R(4,8,8,1,'#111');R(10,9,1,1,'#111')},
+ kbowl:()=>{R(4,10,8,7,'#f8f9fc');R(4,8,2,3,'#ffffff');R(9,8,2,3,'#ffffff');R(9,13,1,1,'#3aa8ec');R(11,14,3,2,'#f8f9fc');R(13,14,1,1,'#111');ctx.globalAlpha=.35;R(1,5,14,15,'#bff4ff');ctx.globalAlpha=1;R(1,5,14,1,'#e0f8ff');R(1,19,14,2,'#c0c7cf')},
+ puffer:()=>{ctx.fillStyle='#f0d060';ctx.beginPath();ctx.arc(8,13,6,0,Math.PI*2);ctx.fill();R(4,15,8,3,'#fff6d8');R(10,11,2,2,'#fff');R(11,11,1,1,'#111');R(1,11,2,5,'#e0b040');[[8,5],[14,13],[8,20],[3,8],[13,8]].forEach(([x,y])=>R(x,y,1,1,'#8a6a2a'))},
+ mermaid:()=>{R(4,1,6,5,'#f6c9a8');R(3,0,8,3,'#3fd9c0');R(2,2,2,8,'#3fd9c0');R(10,2,2,8,'#3fd9c0');R(4,6,6,2,'#ff8fc7');R(4,8,6,3,'#3fb8a0');R(5,11,4,2,'#3fb8a0');R(2,13,4,2,'#3fb8a0');R(8,13,4,2,'#3fb8a0')},
   kaiju:()=>{R(3,6,8,9,'#3f5f4a');R(8,3,7,5,'#3f5f4a');R(11,4,2,1,'#ffe066');R(1,5,2,4,'#dfe6d6');R(3,3,2,3,'#dfe6d6');R(6,0,3,3,'#ff7fbf');R(10,0,3,3,'#ff7fbf');R(9,1,1,2,'#ff4fa3');R(0,12,4,3,'#3f5f4a')},
   tug:()=>{R(1,10,14,2,'#e0a24e');R(0,8,4,6,'#e8c07a');R(12,7,4,6,'#ff8fc7')},
   bellyflop:()=>{R(2,14,12,4,'#1f8fc0');for(let i=0;i<5;i++)R(2+i*3,8+(i%2)*3,2,3,'#e8f8ff');R(6,4,4,4,'#ffe066');R(7,3,2,1,'#ffe066')},
@@ -2209,7 +2235,7 @@ function decorPanel(back){
   document.getElementById('dback').onclick=()=>back()}
 function drawDecorBack(){
   const on=S.decor?S.decor.on:{},t=performance.now()/1000;
-  if(S.name){R(198,17,54,16,'#26362f');mtext((S.name+"'S").slice(0,13),225,19,'#dfe8e0',true,false);mtext(NYC()?'PIZZA+BOOKS':TKY()?'SUSHI+BOOKS':'BOOKS+BREWS',225,26,'#ffd1e6',true,false)}
+  if(S.name){R(198,17,54,16,'#26362f');mtext((S.name+"'S").slice(0,13),225,19,'#dfe8e0',true,false);mtext(NYC()?'PIZZA+BOOKS':TKY()?'SUSHI+BOOKS':ATL()?'BUBBLES+BOOKS':'BOOKS+BREWS',225,26,'#ffd1e6',true,false)}
   if(on.lights){R(104,38,172,1,'#3a2a1a');for(let x=108,i=0;x<274;x+=8,i++){const c=['#ff4fa3','#ffe066','#7ff3ff','#9ff0e6','#b48cff'][(i+Math.floor(t*2))%5];R(x,39+(i%2),2,2,c);ctx.globalAlpha=.35;R(x-1,38+(i%2),4,4,c);ctx.globalAlpha=1}}
   if(on.neon){ctx.save();ctx.shadowColor='#ff4fa3';ctx.shadowBlur=4;const fl=Math.random()<.02?'#7a2a5a':'#ff7fbf';['C','A','F','E'].forEach((ch,i)=>mtext(ch,266,12+i*6,fl,true,false));ctx.restore()}
   if(on.dogbed){const x=DBED.x,y=DBED.y;R(x-10,y-5,20,9,'#6b3a5a');R(x-9,y-4,18,7,'#ff8fc7');R(x-7,y-3,14,4,'#ffd1e6');R(x-10,y+3,20,1,'#4a2a3a');for(let i=0;i<3;i++)R(x-5+i*4,y-1,1,1,'#ff8fc7')}
@@ -2578,7 +2604,7 @@ function doOp(op,c){
     else if(op==='home'){c.say={s:c.llBack?'I WAS ASKING ABOUT THE... PLUMBING. GOODNIGHT!':'OH... GOODNIGHT THEN.',t:2.4};c.state='visit2';leave(c,'self')}
     else if(op==='back'){c.state='toBack';c.say={s:'LEAD THE WAY...',t:1.8};c.path=path(c.x,c.y,BACK.x,BACK.y);me.path=path(me.x,me.y,BACK.x+6,BACK.y);me.act=null;G.q=[];G.pendingBack=c}
     return}
-  if(op==='order'&&c.state==='want'){const m0=menuItems(),dr=m0.filter(k=>DRINKS.includes(k)),m=G.theme==='heat'&&dr.length?dr:m0;c.item=G.snow&&NYC()&&S.stock.cocoa>0&&Math.random()<.75?'cocoa':G.moon&&!NYC()&&!TKY()?'moon':c.student&&Math.random()<.6?(NYC()?'slice':TKY()?'nigiri':'coffee'):c.type==='laptop'?(NYC()?'soda':TKY()?'gtea':'tea'):c.type==='samurai'&&TKY()&&Math.random()<.7?rnd(['gtea','nigiri']):c.type==='mom'?rnd(dr.length?dr:m0):(c.type==='suit'||c.type==='therapist')?m.reduce((a,b)=>MENU[b].p>MENU[a].p?b:a):rnd(m);c.state='ordered';c.orderedAt=G.t;c.pat=Math.min(1,c.pat+.5);c.patMax=(c.type==='suit'?17:c.type==='club'?36:30)*(S.up.comfy?1.3:1)*patMul(c);sfx.order();
+  if(op==='order'&&c.state==='want'){const m0=menuItems(),dr=m0.filter(k=>DRINKS.includes(k)),m=G.theme==='heat'&&dr.length?dr:m0;c.item=G.snow&&NYC()&&S.stock.cocoa>0&&Math.random()<.75?'cocoa':G.moon&&!NYC()&&!TKY()&&!ATL()?'moon':c.student&&Math.random()<.6?(NYC()?'slice':TKY()?'nigiri':ATL()?'sdollar':'coffee'):c.type==='laptop'?(NYC()?'soda':TKY()?'gtea':ATL()?'kelp':'tea'):c.type==='samurai'&&TKY()&&Math.random()<.7?rnd(['gtea','nigiri']):c.type==='mom'?rnd(dr.length?dr:m0):(c.type==='suit'||c.type==='therapist')?m.reduce((a,b)=>MENU[b].p>MENU[a].p?b:a):rnd(m);c.state='ordered';c.orderedAt=G.t;c.pat=Math.min(1,c.pat+.5);c.patMax=(c.type==='suit'?17:c.type==='club'?36:30)*(S.up.comfy?1.3:1)*patMul(c);sfx.order();
     if(c.type==='mom')c.say={s:rnd(['EXTRA HOT, PLEASE.','OAT MILK, IF YOU HAVE IT.','MAKE IT A LARGE.','I DESERVE THIS.']),t:2.2};if(c.type==='laptop')c.say={s:'JUST A TEA. AND THE WIFI.',t:2.2}}
   else if(op==='serve'&&c.state==='ordered'&&me.high>0&&me.tray.some(t=>t!==c.item)&&Math.random()<.35){
     const w=me.tray.find(t=>t!==c.item);c.say={s:'THIS IS NOT MINE!',t:1.8};c.pat=Math.max(.05,c.pat-.2);float(me.x,me.y-28,'WRONG '+MENU[w].n+'!','#8fd47a');sfx.no()}
@@ -2618,7 +2644,7 @@ cv.addEventListener('pointerdown',e=>{
   if(G.rush){rushTap(toGame(e));return}
   if(G.back||G.pendingBack||G.melt)return;
   const{x,y}=toGame(e),me=G.me;
-  if(G.bugs&&bugTap(x,y))return;if(G.pelican&&pelicanTap(x,y))return;if(G.busk&&buskTap(x,y))return;if(G.rat&&ratTap(x,y))return;if(G.rob&&robTap(x,y))return;if(G.lostO&&lostTap(x,y))return;if(G.kpop&&kpopTap(x,y))return;if(G.hurr&&hurrTap(x,y))return;
+  if(G.bugs&&bugTap(x,y))return;if(G.krak&&krakTap(x,y))return;if(G.sl&&slTap(x,y))return;if(G.pelican&&pelicanTap(x,y))return;if(G.busk&&buskTap(x,y))return;if(G.rat&&ratTap(x,y))return;if(G.rob&&robTap(x,y))return;if(G.lostO&&lostTap(x,y))return;if(G.kpop&&kpopTap(x,y))return;if(G.hurr&&hurrTap(x,y))return;
   if(G.edit){editDown(x,y);return}
   if(phase==='chores'&&!G.noChores){const l=G.litter.find(l=>Math.abs(l.x-x)<8&&Math.abs(l.y-y)<8);if(l){const p=snap(l.x,l.y);goDo(p.x,p.y,{type:'litter',l});return}}
   if(G.landlord&&G.landlord.state==='wait'&&Math.abs(x-G.landlord.x)<9&&y>G.landlord.y-24&&y<G.landlord.y+4){openLandlordPop();return}
@@ -2648,6 +2674,7 @@ cv.addEventListener('pointerdown',e=>{
 cv.addEventListener('pointermove',e=>{if(phase==='cutscene'&&CUT.kind==='jail'&&CUT.mini){jmMove(CUT,toGame(e));return}if(G&&G.art&&artDown)artTouch(toGame(e));if(G&&G.edit&&G.edit.drag){const q=toGame(e);editMove(q.x,q.y)}});addEventListener('pointerup',()=>{if(phase==='cutscene'&&CUT.kind==='jail'&&CUT.mini)jmUp(CUT);artDown=false;if(G&&G.edit&&G.edit.drag)editUp()});addEventListener('pointercancel',()=>{if(phase==='cutscene'&&CUT.kind==='jail'&&CUT.mini)jmUp(CUT);if(G&&G.edit&&G.edit.drag)editUp()});
 function openPop(c){
   if(c.mystery){revealMystery(c);return}
+  if(c.royal){atlRoyalPop(c);return}
   if(c.mobber&&c.state==='mob'){mobPop(c);return}if(c.playwright&&c.sitting&&c.state!=='leave'){playPanel(c);return}if(c.state==='gina')return;
   if(c.type==='lawyer'&&c.state==='served'){lawsuitPanel(c);return}
   const opts=[];
@@ -2718,10 +2745,10 @@ function render(){
   R(0,0,W,H,'#1a0d1f');if(G&&G.back&&G.back.on)ctx.setTransform(1,0,0,1,Math.round(Math.sin(performance.now()/22)*2),Math.round(Math.cos(performance.now()/29)));
   else if(G&&G.hotbox&&G.hotbox.on&&phase!=='chores'&&!(G.shake>0)){const q=performance.now();ctx.setTransform(1,0,0,1,Math.round(Math.sin(q/700)*2),Math.round(Math.sin(q/950)))}
   else if(G&&(G.shake>0||G.me.caf>=4)){const a=G.shake>0?2:1;ctx.setTransform(1,0,0,1,Math.round((Math.random()*2-1)*a),Math.round((Math.random()*2-1)*a))}
-  ctx.drawImage(bg,0,0);drawDecorBack();drawDoor();if(G&&G.hurr)drawHurr(now);if(S.up.takeout)drawHatch();if(S.up.qr)drawQR();if(G){drawCapBtn();drawPhone();drawBus()}
+  ctx.drawImage(bg,0,0);if(ATL())drawAtlFx(now);drawDecorBack();drawDoor();if(G&&G.hurr)drawHurr(now);if(S.up.takeout)drawHatch();if(S.up.qr)drawQR();if(G){drawCapBtn();drawPhone();drawBus()}
   if(!G){shelves().forEach(drawShelf);TABLES.forEach(t=>ctx.drawImage(tableImg,t.x-14,t.y-6));SEATS.forEach(drawChair);plants().forEach(drawPlant);return}
   {const q=performance.now();if(!G._lsw||q-G._lsw>500){G._lsw=q;sweepLitter()}}
-  G.litter.forEach(l=>(LITTER[l.k]||LITTER.cup)(l.x,l.y,l.col,l));if(G.bugs)drawBugs();
+  G.litter.forEach(l=>(LITTER[l.k]||LITTER.cup)(l.x,l.y,l.col,l));if(G.bugs)drawBugs();if(G.cur)drawCurrent(now);
   const list=[];
   shelves().forEach(s=>list.push({y:s.y+s.h,d:()=>drawShelf(s)}));
   TABLES.forEach(t=>list.push({y:t.y+8,d:()=>ctx.drawImage(tableImg,t.x-14,t.y-6)}));
@@ -2729,8 +2756,9 @@ function render(){
   plants().forEach(p=>list.push({y:p.y,d:()=>drawPlant(p)}));
   G.custs.forEach(c=>!c.takeout&&list.push({y:c.dead?c.y-8:c.y,d:()=>c.dead?drawBody(c):c.dance&&(c.state!=='leave'&&c.state!=='gone'||c.dt>0)?drawTwerk(c,c.x,c.y,now):partyOn()&&c.sitting&&c.state==='eat'&&!c.ghost&&Math.floor(now/2.5+c.seed)%3===0?drawTwerk(c,c.x,c.y,now):drawChar(c,c.x,(c.sitting?c.y-3:c.y)-(c.ghost?4+Math.sin(now*3)*2:0),now)}));
   if(G.lostO)list.push({y:G.lostO.y,d:()=>drawLostO(now)});if(G.busk)list.push({y:G.busk.y,d:()=>drawBusk(now)});if(G.rob&&G.rob.c)list.push({y:G.rob.c.y,d:()=>drawRobber(now)});if(G.robo&&S.up.robomop)list.push({y:G.robo.y-.2,d:()=>drawRobo(now)});
+  if(G.krak)G.krak.tents.forEach(k=>list.push({y:k.y,d:()=>drawKraken(k,now)}));if(G.sl&&['in','grab','carry','shoo'].includes(G.sl.state))list.push({y:G.sl.y,d:()=>drawSeaLion(G.sl,now)});
   if(G.landlord)list.push({y:G.landlord.y,d:()=>drawChar(G.landlord,G.landlord.x,G.landlord.y,now)});
-  if(G.protest)G.protest.ps.forEach(q=>list.push({y:q.y,d:()=>drawProtester(q,now)}));if(G.husky){const h=G.husky;list.push({y:h.y,d:()=>{drawHusky(h.x,h.y,h.lr,now,h.moving,h.state==='sit');if(h.state==='sit'&&Math.floor(now*1.5)%3!==2)drawCookieThought(h.x+(h.lr==='r'?6:-6),h.y-26)}})}
+  if(G.protest)G.protest.ps.forEach(q=>list.push({y:q.y,d:()=>drawProtester(q,now)}));if(G.husky){const h=G.husky;list.push({y:h.y,d:()=>{drawHusky(h.x,h.y,h.lr,now,h.moving,h.state==='sit');if(ATL())drawKryptoHelmet(h.x,h.y,h.lr,h.state==='sit');if(h.state==='sit'&&Math.floor(now*1.5)%3!==2)drawCookieThought(h.x+(h.lr==='r'?6:-6),h.y-26)}})}
   if(G.dog&&!(G.dog.outside>0))list.push({y:G.dog.y,d:()=>{drawDog(G.dog.x,G.dog.y,G.dog.lr,now,G.dog.moving,G.dog.fed);if(G.dog.sleep){const z=(now*.8)%1;mtext('Z',G.dog.x+6+z*5,G.dog.y-18-z*8,'#fff',true,false);mtext('z',G.dog.x+10,G.dog.y-24-((now*.8+.5)%1)*7,'#fff',true,false)}}});
   if(G.party&&G.party.d)G.party.d.forEach(c=>{if(c.state!=='gone')list.push({y:c.y,d:()=>c.state==='dance'?drawTwerk(c,c.x,c.y,now):drawChar(c,c.x,c.y,now)})});
   if(G.cat)list.push({y:G.cat.y,d:()=>drawCat(G.cat,now)});
@@ -2856,11 +2884,11 @@ function summary(){
     '<div class="t">'+L.served+' served, '+L.books+' books sold, '+L.angry+' upset, '+L.kicked+' kicked out'+(L.joint?', '+L.joint+' smoke-out':'')+(L.stolen?', '+L.stolen+' lured away by '+RIV().Shop:'')+(L.grade?', health grade '+L.grade:'')+(L.brawl?', a book club brawl':'')+'.</div>'+
     lines.map(l=>'<div class="line"><span>'+l[0]+'</span><span>'+(l[1]<0?'-$'+(-l[1]):'$'+Math.round(l[1]))+'</span></div>').join('')+
     hgLine()+(G.bugRisk!=null?'<div class="t" style="color:#ff9f6b">You only cleaned '+G.bugRisk+'% of the mess. Bugs might move in tomorrow...</div>':'')+'<div class="line"><span>Reputation</span><span>'+S.rep+'/100 ('+(dRep>=0?'+':'')+dRep+')</span></div>'+(h0?'<div class="line"><span>Heat</span><span'+(S.heat>=HEAT_DET?' style="color:#ff7a3a"':'')+'>'+S.heat+'/100 (cools 6 a day)</span></div>'+(S.heat>=HEAT_DET?'<div class="t" style="color:#ff9f6b">Detectives are investigating. One may come in, dressed like anyone else. Don\'t kill anyone in front of her.</div>':S.heat>40?'<div class="t">People are talking. Fewer guests are coming in.</div>':''):'')+(L.det?'<div class="t">A detective came by today'+((S.loc==='bahamas'||NYC()||TKY())&&S.dog?'. Poppy didn\'t like her.':'.')+'</div>':'')+'<div class="line tot"><span>Net today</span><span>'+(net<0?'-$'+Math.round(-net):'$'+Math.round(net))+'</span></div><div class="line"><span>Cash</span><span class="money">$'+Math.floor(S.coins)+'</span></div>'+rentLine()+
-    (broke?'<div class="t" style="color:#ff9f6b">You can\'t cover your bills. You\'re broke...</div><button id="nx" class="warn">Uh oh</button>':(S.loc==='bahamas'?'<button id="beach" class="alt">Beach cleanup'+(S.dog?' with '+esc(S.dog.name||'Poppy'):'')+'</button><button id="town" class="alt">Explore the town tonight</button>'+(S.coins>=40?'<button id="gn" class="alt">Strip club with the girls ($40)</button>':''):'')+(TKY()?'<button id="cab" class="alt">Serve at the cabaret club ($200)</button>':'')+reinspBtn()+(ginaHere()?'<button id="gdate" class="alt">Date night with Gina</button>':'')+(NYC()&&S.play&&S.play.open&&!S.play.done&&S.day>=S.play.open?'<button id="opening">Opening night: '+esc(PLAY_Q[0].o[S.play.pick[0]][0])+'!</button>':NYC()&&S.coins>=40?'<button id="bwy" class="alt">See a Broadway show ($40)</button>':'')+'<button id="walk" class="alt">'+(S.dog?'Take '+esc(S.dog.name||'Poppy')+' for a walk':'Go for an evening walk')+'</button>'+'<button id="club" class="alt">Dance at '+CLUB()+' tonight'+(NYC()?' (big tips)':'')+'</button>'+(NYC()&&(S.nycDay||0)>=50?'<button id="tok" class="warn">Sail to Tokyo (one way)</button>':'')+(S.kidney?'':'<button id="kid" class="warn">Sell a kidney ($300)</button>')+'<button id="nx">Open day '+(S.day+1)+'</button>'));
+    (broke?'<div class="t" style="color:#ff9f6b">You can\'t cover your bills. You\'re broke...</div><button id="nx" class="warn">Uh oh</button>':(S.loc==='bahamas'?'<button id="beach" class="alt">Beach cleanup'+(S.dog?' with '+esc(S.dog.name||'Poppy'):'')+'</button><button id="town" class="alt">Explore the town tonight</button>'+(S.coins>=40?'<button id="gn" class="alt">Strip club with the girls ($40)</button>':''):'')+(TKY()?'<button id="cab" class="alt">Serve at the cabaret club ($200)</button>':'')+(TKY()&&S.kaiju&&!S.atlSeen?'<button id="toatl">Swim back to Atlantis (the mermaids are waiting)</button>':'')+reinspBtn()+(ginaHere()?'<button id="gdate" class="alt">Date night with Gina</button>':'')+(NYC()&&S.play&&S.play.open&&!S.play.done&&S.day>=S.play.open?'<button id="opening">Opening night: '+esc(PLAY_Q[0].o[S.play.pick[0]][0])+'!</button>':NYC()&&S.coins>=40?'<button id="bwy" class="alt">See a Broadway show ($40)</button>':'')+'<button id="walk" class="alt">'+(S.dog?'Take '+esc(S.dog.name||'Poppy')+' for a walk':'Go for an evening walk')+'</button>'+'<button id="club" class="alt">Dance at '+CLUB()+' tonight'+(NYC()?' (big tips)':'')+'</button>'+(NYC()&&(S.nycDay||0)>=50?'<button id="tok" class="warn">Sail to Tokyo (one way)</button>':'')+(S.kidney?'':'<button id="kid" class="warn">Sell a kidney ($300)</button>')+'<button id="nx">Open day '+(S.day+1)+'</button>'));
   const bind=()=>{
   {const tb=document.getElementById('town');if(tb)tb.onclick=()=>{closePanel();startTown()}}
   {const bb=document.getElementById('beach');if(bb)bb.onclick=()=>{closePanel();startBeach()}}
-  {const wb=document.getElementById('walk');if(wb)wb.onclick=()=>{closePanel();startWalk()}}reinspBind();{const g=document.getElementById('gdate');if(g)g.onclick=()=>{closePanel();ginaDatePanel()};const o=document.getElementById('opening');if(o)o.onclick=()=>{closePanel();playOpening()};const b=document.getElementById('bwy');if(b)b.onclick=()=>{closePanel();startBroadway()}}
+  {const wb=document.getElementById('walk');if(wb)wb.onclick=()=>{closePanel();startWalk()}}reinspBind();{const g=document.getElementById('gdate');if(g)g.onclick=()=>{closePanel();ginaDatePanel()};{const ta=document.getElementById('toatl');if(ta)ta.onclick=()=>{closePanel();arriveAtlantis()}}const o=document.getElementById('opening');if(o)o.onclick=()=>{closePanel();playOpening()};const b=document.getElementById('bwy');if(b)b.onclick=()=>{closePanel();startBroadway()}}
   {const gb=document.getElementById('gn');if(gb)gb.onclick=()=>{closePanel();startGirlsNight()}}
   {const cb2=document.getElementById('cab');if(cb2)cb2.onclick=()=>{closePanel();startCabaret(false)};const tk=document.getElementById('tok');if(tk){const keep=panel.innerHTML;tk.onclick=()=>voyagePanel(()=>{openPanel(keep);bind()})}}
   {const cb=document.getElementById('club');if(cb)cb.onclick=()=>{closePanel();startStrip()};const kb=document.getElementById('kid');if(kb){const keep=panel.innerHTML;kb.onclick=()=>kidneyPanel(()=>{S.coins+=300;save();openPanel('<h2>Cash in hand</h2><div class="line"><span>Cash</span><span class="money">$'+Math.floor(S.coins)+'</span></div><button id="nx">Open day '+(S.day+1)+'</button>');document.getElementById('nx').onclick=()=>{S.day++;if(S.rebuild>0)S.rebuild--;delete S.mid;save();startDay()}},()=>{openPanel(keep);bind()})}}
@@ -2876,7 +2904,7 @@ function shopPanel(){const spendC=()=>S.coins-shopReserve();
   const sup=menuItems().map(k=>{const m=MENU[k],cost=Math.round(m.c*PACK);return'<div class="card"><div class="n">'+m.n+' <span class="money">sells $'+m.p+'</span></div><div class="d">In stock: '+S.stock[k]+'</div><button data-buy="'+k+'" '+(spendC()<cost?'disabled':'')+'>+'+PACK+' for $'+cost+'</button></div>'}).join('');
   const onShelf=shelves().reduce((a,s)=>a+S.shelves[s.i],0),bookCost=BOOK.c*BOOK.pack;
   const books='<div class="card"><div class="n">Books <span class="money">sell $'+BOOK.p+'</span></div><div class="d">In storage: '+S.stock.books+', on shelves: '+onShelf+'</div><button data-buy="books" '+(spendC()<bookCost?'disabled':'')+'>+'+BOOK.pack+' for $'+bookCost+'</button></div>';
-  const ups=UPS.filter(u=>(!u.req||S.up[u.req])&&(!u.stat||S.stats[u.stat])&&!(u.cafe&&(NYC()||TKY()))&&!(u.nyc&&!NYC())&&!(u.tok&&!TKY())&&!(u.bah&&S.loc!=='bahamas')&&!(u.city&&!CITY())&&!(u.day&&S.day<u.day)&&!(u.dog&&!S.dog)).map(u=>'<div class="card"><div class="n">'+u.n+'</div><div class="d">'+(S.dog?u.d:u.dd||u.d)+'</div><button class="alt" data-up="'+u.id+'" '+(S.up[u.id]||spendC()<u.p?'disabled':'')+'>'+(S.up[u.id]?'Owned':'$'+u.p)+'</button></div>').join('');
+  const ups=UPS.filter(u=>(!u.req||S.up[u.req])&&(!u.stat||S.stats[u.stat])&&!(u.cafe&&(NYC()||TKY()||ATL()))&&!(u.nyc&&!NYC())&&!(u.tok&&!TKY())&&!(u.atl&&!ATL())&&!(u.bah&&S.loc!=='bahamas')&&!(u.city&&!CITY())&&!(u.day&&S.day<u.day)&&!(u.dog&&!S.dog)).map(u=>'<div class="card"><div class="n">'+u.n+'</div><div class="d">'+(S.dog?u.d:u.dd||u.d)+'</div><button class="alt" data-up="'+u.id+'" '+(S.up[u.id]||spendC()<u.p?'disabled':'')+'>'+(S.up[u.id]?'Owned':'$'+u.p)+'</button></div>').join('');
   openPanel('<div class="hdr"><h2>Supply shop</h2><button id="shopX" class="alt xbtn" aria-label="Close the shop">&#x2715;</button></div><div class="line"><span>Cash</span><span class="money">$'+Math.floor(S.coins)+'</span></div>'+(shopReserve()?'<div class="line"><span>Rent and wages to keep aside</span><span>-$'+shopReserve()+'</span></div>':'')+'<div class="line"><span>Reputation</span><span>'+S.rep+'/100</span></div>'+hgLine()+
     ''+rentLine()+'<h3>Restock supplies</h3><div class="grid">'+sup+books+'</div><h3>Upgrades</h3><div class="grid">'+ups+'<div class="card"><div class="n">Extra table</div><div class="d">Two more seats, and room for two more guests. You have '+TABLES.length+' of '+TABLE_MAX+'. Move furniture around during chores.</div><button class="alt" id="buyT" '+(TABLES.length>=TABLE_MAX||spendC()<TABLE_P?'disabled':'')+'>'+(TABLES.length>=TABLE_MAX?'Maxed out':'$'+TABLE_P)+'</button></div></div><h3>Staff</h3><div class="grid">'+staffCards()+'</div><h3>Decorations</h3><div class="grid">'+DECOR.filter(d=>decorOK(d)||S.decor.owned[d.id]).map(d=>'<div class="card"><div class="n">'+d.n+'</div><div class="d">'+d.d+'</div><button class="alt" data-dec="'+d.id+'" '+(S.decor.owned[d.id]||spendC()<d.p?'disabled':'')+'>'+(S.decor.owned[d.id]?'Owned':'$'+d.p)+'</button></div>').join('')+'</div><div class="t">New books go into storage. Tap a shelf during chores (or tomorrow) to put them out.</div><div class="row"><button id="ward" class="alt">Wardrobe</button><button id="deco" class="alt">Decorate</button>'+(S.staff.length?'<button id="uniS" class="alt">Uniforms</button>':'')+(S.loc==='bahamas'||NYC()||TKY()?'<button id="boatS" class="alt">Your boat</button>':'')+'<button id="albS" class="alt">Stickers</button><button id="achS" class="alt">Achievements</button><button id="open">'+(G?'Done shopping: chores time':'Open day '+S.day)+'</button></div>');
   panel.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const d=DECOR.find(x=>x.id===b.dataset.dec);if(spendC()<d.p||S.decor.owned[d.id])return;S.coins-=d.p;S.decor.owned[d.id]=1;if(d.wall)S.decor.wall=d.wall;else S.decor.on[d.id]=1;decorChanged();sfx.coin();save();shopPanel();panel.scrollTop=st});
@@ -3437,12 +3465,13 @@ const WALK_END=1640;
 const WALK_ME=['SORRY!! SHE\'S... HYDRATED!','BAD GIRL! ...GOOD AIM, THOUGH.','WE WERE NEVER HERE!','I\'LL PAY FOR THAT. SOMEDAY.'];
 const NPC=(skin,hair,style,outfit,top,bottom,ex)=>Object.assign({skin,hair,style,outfit,top,bottom:bottom||top,face:'l',moving:false},ex||{});
 function walkTheme(L){
-  const birds={c:['#8a8f99','#6a7080','PIGEONS'],b:['#f4f4f4','#c8c8c8','SEAGULLS'],n:['#7a8088','#5a6068','PIGEONS'],t:['#2a2a34','#4a4a58','CROWS']}[L];
+  const birds={c:['#8a8f99','#6a7080','PIGEONS'],b:['#f4f4f4','#c8c8c8','SEAGULLS'],n:['#7a8088','#5a6068','PIGEONS'],t:['#2a2a34','#4a4a58','CROWS'],a:['#ffb347','#ff8a5a','FISH']}[L];
   const pee={
     c:[{prop:'bag',who:NPC('#f6c9a8','#f0c64a','long','dress','#ff7fbf'),line:'MY BAG! THAT\'S DESIGNER!'},{prop:'guitar',who:NPC('#c68a5e','#2d1b14','short','shirt','#4c7fd9','#3a3a4a'),line:'THAT\'S MY RENT MONEY!'}],
     b:[{prop:'castle',who:NPC('#e8b08a','#7a3b1f','pony','bikini','#ffd23f'),line:'MY CASTLE!! NOOOO!'},{prop:'towel',who:NPC('#f6c9a8','#d8452f','long','bikini','#45d1c7'),line:'THAT\'S... WARM?!'}],
     n:[{prop:'cart',who:NPC('#e8b08a','#2a1a1a','short','shirt','#f2f2f2','#3a3a4a'),line:'HEY! I\'M SELLIN\' FOOD HERE!'},{prop:'shoot',who:NPC('#8d5a3b','#1c1c28','long','dress','#e0283c'),line:'CUT! CUT! THE DOG IS PEEING!'}],
-    t:[{prop:'shoes',who:NPC('#f0c8a0','#1c1c28','short','suit','#2a2a3a'),line:'EH?! MY SHOES?!'},{prop:'cape',who:NPC('#f0c8a0','#b48cff','long','bodysuit','#45d1c7'),line:'MY CAPE! 40 HOURS OF WORK!'}]}[L];
+    t:[{prop:'shoes',who:NPC('#f0c8a0','#1c1c28','short','suit','#2a2a3a'),line:'EH?! MY SHOES?!'},{prop:'cape',who:NPC('#f0c8a0','#b48cff','long','bodysuit','#45d1c7'),line:'MY CAPE! 40 HOURS OF WORK!'}],
+    a:[{prop:'coral',who:NPC('#e0a878','#ff6f6f','long','bikini','#9fe8ff',null,{mer:'#e0508a'}),line:'MY CORAL SCULPTURE! IT TOOK 200 YEARS!'},{prop:'shells',who:NPC('#8d5a3c','#b48cff','long','bikini','#ffe066',null,{mer:'#7a5ad0'}),line:'MY SHELL COLLECTION?! EW!'}]}[L];
   return{birds,pee}}
 const WALK_GAGS={
   c:[[200,(x,t,B)=>{const p=(t*.5)%1,hx=x+p*60;drawChar(NPC('#f6c9a8','#f6c9a8','short','shirt','#8a5a3a','#3a3a4a',{face:'r',moving:true}),hx-14,138,t);R(hx+Math.sin(t*6)*3,112-Math.abs(Math.sin(t*4))*10,8,3,'#5a3a2a');B(hx-14,92,'MY HAIR! COME BACK!')}],
@@ -3465,13 +3494,18 @@ const WALK_GAGS={
      [760,(x,t,B)=>{R(x+6,98,22,42,'#e0283c');R(x+8,100,18,20,'#f2f2f2');for(let i=0;i<6;i++)R(x+9+(i%3)*6,102+Math.floor(i/3)*8,4,6,['#4c7fd9','#5fd16b','#ffe066'][i%3]);drawChar(NPC('#f0c8a0','#1c1c28','short','track','#4c7fd9','#3a3a4a',{face:'r'}),x-8,140,t);const n=Math.floor((t*3)%8);for(let i=0;i<n;i++)R(x-2+(i%4)*5,136-Math.floor(i/4)*4,4,4,['#4c7fd9','#5fd16b','#ffe066'][i%3]);B(x-8,96,'I ONLY WANTED ONE TEA!')}],
      [1080,(x,t,B)=>{drawChar(NPC('#f0c8a0','#ff8fc7','long','dress','#ff4fa3',null,{face:'d',wand:true}),x,138,t);[-22,-12,14,24].forEach((d,i)=>{drawChar(NPC('#e8c09a','#1c1c28','short','shirt','#6a6a78','#3a3a4a',{face:d<0?'r':'l'}),x+d,142,t);if(Math.floor(t*3+i)%4===0)R(x+d+(d<0?4:-6),120,4,3,'#fff')});B(x,96,'MAGICAL GIRL POSE #47!')}],
      [1560,(x,t,B)=>{R(x+12,104,3,34,'#4a4a54');R(x+10,98,7,8,'#c8ccd4');R(x+11,100,5,3,'#2a2a34');const b=Math.floor(t*2)%3===0;drawChar(NPC('#f0c8a0','#ff8fc7','pony','dress','#7ff3ff',null,{face:'r'}),x-4,138,t);if(b)R(x+6,124,3,3,'#ffe066');B(x,90,b?'ARIGATO, MACHINE-SAN!':'*BOWS DEEPLY*')}]]};
+const WALK_A=[[200,(x,t,B)=>{for(let i=0;i<22;i++){const a=t*1.6+i*.29,r=18+(i%3)*5,fx=Math.round(x+Math.cos(a)*r*1.4),fy=Math.round(112+Math.sin(a)*r*.6);R(fx,fy,4,2,i%2?'#ffb347':'#9fe8ff');R(fx+(Math.sin(a)>0?4:-1),fy-1,1,4,i%2?'#ff8a5a':'#7fc6e4')}B(x,80,Math.floor(t/2)%2?'*THE SCHOOL MAKES A HEART*':'*THE SCHOOL MAKES A SHARK*')}],
+  [760,(x,t,B)=>{for(let i=0;i<4;i++){const tx=x-40+i*24+Math.round(Math.sin(t*.5)*1);R(tx,130,18,8,'#5a8a3a');R(tx+2,128,14,3,'#6a9a4a');for(let q=0;q<3;q++)R(tx+3+q*5,131,3,3,'#4a7a2a');R(tx+18,132,5,4,'#8aba6a');R(tx+21,133,1,1,'#111');R(tx+1,138,3,2,'#8aba6a');R(tx+14,138,3,2,'#8aba6a')}
+    drawChar(NPC('#c68a5e','#3fd9c0','long','bikini','#ff8fc7',null,{face:'r',mer:'#3fb8a0'}),x-60,138,t);B(x-20,96,Math.floor(t/2)%2?'COME ON! MOVE!':'*TURTLE TRAFFIC JAM*');if(Math.floor(t*1.5)%3===0)B(x+40,100,'...SLOW DOWN.','#3a6a2a')}],
+  [1560,(x,t,B)=>{R(x-8,118,16,12,'#b0306a');R(x-6,114,12,5,'#b0306a');R(x-4,121,2,2,'#fff');R(x+2,121,2,2,'#fff');R(x-3,122,1,1,'#111');R(x+3,122,1,1,'#111');for(let i=0;i<8;i++){const a=(i/8)*Math.PI+Math.PI*.05,w=Math.sin(t*6+i)*2;R(Math.round(x+Math.cos(a)*12+w),Math.round(130+Math.sin(a)*8),3,6,'#b0306a')}
+    ['#ffe066','#ff4fa3','#9fe8ff','#5fd16b'].forEach((c,i)=>{const p=t*2.2+i*Math.PI/2;R(Math.round(x+Math.cos(p)*16),Math.round(102-Math.abs(Math.sin(p))*18),4,4,c)});R(x+18,134,10,6,'#c8a04a');R(x+19,133,8,1,'#e6c25a');R(x+22,135,2,2,'#f4f0ff');B(x,78,Math.floor(t/2)%2?'TIPS! TIPS! I HAVE EIGHT ARMS TO FEED!':'*JUGGLES FOR TIPS*')}]];
 const WALK_N_EXTRA=[
   (x,t,B)=>{const b=Math.floor(t/2)%2;R(x-7,112,14,26,'#8a5a3a');R(x-8,106,16,12,'#8a5a3a');R(x-8,104,4,4,'#8a5a3a');R(x+4,104,4,4,'#8a5a3a');R(x-4,110,2,2,'#111');R(x+2,110,2,2,'#111');R(x-2,113,4,3,'#c8a080');R(x-5,138,4,2,'#2a2a34');R(x+1,138,4,2,'#2a2a34');R(x+7,120+(b?-4:0),4,3,'#8a5a3a');B(x,88,b?'PHOTO? $5.':'...$5!! I HAVE RENT!')},
   (x,t,B)=>{R(x-14,138,28,3,'#2a2a34');for(let i=0;i<6;i++)R(x-12+i*5,138,2,3,'#5a5a64');const w=Math.floor(t*.7)%3===0;drawChar(NPC('#f0c8a0','#f0c64a',w?'afro':'long','dress','#ff7fbf',null,{face:'d'}),x,138,t);if(w){for(let i=0;i<4;i++)R(x-10+i*7,128-((t*60+i*9)%30),1,5,'#fff8')}B(x,92,w?'WHOOOSH!':'MY BLOWOUT! I PAID $90!')},
   (x,t,B)=>{R(x-16,130,32,3,'#6a4a2a');R(x-14,133,2,7,'#4a3a2a');R(x+12,133,2,7,'#4a3a2a');drawChar(NPC('#8d5a3b','#1c1c28','pony','track','#5fd16b','#3a3a4a',{face:'r'}),x-4,132,t);const p=(t*.4)%1;if(p<.4)R(x+4,118,5,3,'#e0b070');const sx=p<.4?x+30:x+30+(p-.4)*140;R(sx,134,6,4,'#8a6a5a');R(sx-3,131,4,4,'#9a7a6a');if(p>=.4)R(sx+4,131,5,3,'#e0b070');B(x,92,p<.4?'MMM. EVERYTHING BAGEL.':'GIVE IT BACK, YOU FLUFFY RAT!')}];
-function walkGags(L){if(L!=='n')return null;const pool=WALK_GAGS.n.map(g=>g[1]).concat(WALK_N_EXTRA).sort(()=>Math.random()-.5);return[200,470,760,1080,1560].map((x,i)=>[x,pool[i]])}
-function startWalk(){hdInit();closePanel();phase='cutscene';skipBtn.style.display='block';const L=S.loc==='bahamas'?'b':NYC()?'n':TKY()?'t':'c',th=walkTheme(L);
-  const solo=!S.dog,ev=solo?[]:[{x:290,k:'birds',d:4.4},{x:560,k:'pee',d:5.2,p:th.pee[0]},{x:840,k:'moto',d:3.6,dir:-1},{x:980,k:'pee',d:5.2,p:th.pee[1]},{x:1160,k:'moto',d:3.6,dir:1}];
+function walkGags(L){if(L==='a')return WALK_A;if(L!=='n')return null;const pool=WALK_GAGS.n.map(g=>g[1]).concat(WALK_N_EXTRA).sort(()=>Math.random()-.5);return[200,470,760,1080,1560].map((x,i)=>[x,pool[i]])}
+function startWalk(){hdInit();closePanel();phase='cutscene';skipBtn.style.display='block';const L=ATL()?'a':S.loc==='bahamas'?'b':NYC()?'n':TKY()?'t':'c',th=walkTheme(L);
+  const solo=!S.dog,ev=solo?[]:[{x:290,k:'birds',d:4.4},{x:560,k:'pee',d:5.2,p:th.pee[0]},{x:840,k:'moto',d:3.6,dir:-1},{x:980,k:'pee',d:5.2,p:th.pee[1]},{x:1160,k:'moto',d:3.6,dir:1}].filter(e=>!(L==='a'&&e.k==='moto'));
   ev.push({x:1330,k:'hero',d:8,h:HERO[L]});
   ev.forEach(e=>{if(e.k==='pee')e.ox=e.x+26});
   if(L==='n'&&S.gina&&!solo){const i=ev.findIndex(e=>e.k==='pee'&&e.p===th.pee[1]);if(i>=0){ev[i].p={prop:'boss',who:NPC(MAMAC_LOOK.skin,MAMAC_LOOK.hair,'bun','suit','#3a3a4a','#3a3a4a',{shades:true}),line:'DO YOU KNOW WHO I AM?! THOSE WERE ITALIAN!'}}const h=ev.find(e=>e.k==='hero');if(h)h.h=HERO_MOB}
@@ -3479,6 +3513,11 @@ function startWalk(){hdInit();closePanel();phase='cutscene';skipBtn.style.displa
 function drawMoto(x,y,dir,t){x=Math.round(x);const f=dir;R(x-12,y-6,24,4,'#c4182c');R(x-8,y-10,12,4,'#2a2a34');R(x-16,y-3,8,8,'#1c1c22');R(x+8,y-3,8,8,'#1c1c22');R(x-14,y-1,4,4,'#888');R(x+10,y-1,4,4,'#888');R(x+(f>0?10:-14),y-9,4,2,'#ffe066');
   R(x-4,y-20,8,10,'#2a2a34');R(x-4,y-26,8,6,'#e0283c');R(x+(f>0?2:-4),y-24,2,2,'#7fc6e4');for(let i=0;i<3;i++)R(x-(f*(20+i*7)),y-4+((i*3+Math.floor(t*20))%4),5,1,'#c8c8c8')}
 function walkBg(k,t){const L=k.L,cam=k.cam;['#2a2050','#4a3070','#8a4a7a','#d8806a'].forEach((c,i)=>R(0,i*16,W,16,c));R(0,64,W,80,'#d8806a');R(250,14,10,10,'#fff6e0');
+  if(L==='a'){const g=ctx.createLinearGradient(0,0,0,180);g.addColorStop(0,'#1d6a96');g.addColorStop(1,'#0a2a48');ctx.fillStyle=g;ctx.fillRect(0,0,W,180);
+    ctx.globalAlpha=.08;for(let i=0;i<5;i++){const rx=((i*90-cam*.1)%400+400)%400-40;ctx.fillStyle='#cff6ff';ctx.beginPath();ctx.moveTo(rx,0);ctx.lineTo(rx+18,0);ctx.lineTo(rx+60,140);ctx.lineTo(rx+30,140);ctx.fill()}ctx.globalAlpha=1;
+    for(let i=-1;i<6;i++){const b=Math.floor(cam*.6/80)+i,x=b*80-cam*.6,r=26+((b*13)%14),c=((b%3)+3)%3;ctx.fillStyle=['#1a4a6a','#224f70','#1c4466'][c];ctx.beginPath();ctx.arc(x+40,140,r,Math.PI,0);ctx.fill();for(let q=0;q<3;q++)R(x+30+q*8,132-((q*5)%9),4,4,((b+q)%3)?'#ffe8a0':'#9fe8ff');R(x+39,140-r-6,2,6,'#3a7a9a')}
+    for(let i=-1;i<9;i++){const b=Math.floor(cam/44)+i,x=b*44-cam+((b*17)%20);for(let y=0;y<5;y++)R(x+Math.round(Math.sin(t*1.5+y*.6+b)*2),140-y*8-8,2,9,'#2f7a4a')}
+    R(0,140,W,22,'#c8b080');for(let x=-(cam%16);x<W;x+=16){R(x,140,8,22,'#d8c090');R(x+3,150,2,2,'#f4f0ff')}R(0,162,W,18,'#a89060');for(let i=0;i<18;i++){const bx=((i*41-cam*.2+400)%360)-20,by=180-((t*18+i*29)%180);R(Math.round(bx),Math.round(by),i%3?1:2,i%3?1:2,'#cff6ff88')}return}
   if(L==='b'){R(0,62,W,40,'#1f6f9a');for(let i=0;i<14;i++)R(((i*47-cam*.3)%360+360)%360-20,70+(i*11)%28,12,1,'#5fb0d8');R(0,100,W,40,'#e8d0a0');for(let i=0;i<8;i++){const x=((i*170-cam)%(W+200)+W+200)%(W+200)-100;R(x+6,64,4,72,'#8a5a3a');R(x-6,60,28,5,'#2f7a3a');R(x,56,16,5,'#3f9a4a')}R(0,140,W,22,'#b88a5a');for(let x=-(cam%12);x<W;x+=12)R(x,140,1,22,'#a07848');R(0,162,W,18,'#d8c49a')}
   else{const P=L==='n'?['#6a3a2e','#5a4a5a','#7a5a4a','#4a4a5a']:L==='t'?['#2a2236','#1e1a2a','#32283e','#241e30']:['#8a4a5a','#6a4a6a','#5a5a7a','#7a5a4a'];
     for(let i=-1;i<6;i++){const b=Math.floor((cam/70))+i,x=b*70-cam,h=L==='n'?90+((b*37)%30):L==='t'?70+((b*29)%40):60+((b*23)%26),c=P[((b%4)+4)%4];R(x,140-h,68,h,c);for(let wy=140-h+8;wy<128;wy+=12)for(let wx=x+6;wx<x+62;wx+=14)R(wx,wy,7,7,((b*7+wy+wx)%5)?'#ffd88a':'#3a2a3a');
@@ -3496,7 +3535,9 @@ function drawPeeProp(e,x,t,on){const pr=e.p.prop;
   else if(pr==='shoot'){R(x+28,124,2,16,'#2a2a2a');R(x+24,118,10,7,'#1c1c22');R(x+26,120,4,3,'#7fc6e4');if(Math.floor(t*3)%3===0&&!(on&&e.et>1.6))R(x+20,116,6,6,'#fff')}
   else if(pr==='shoes'){R(x+1,146,6,3,'#1c1c22');R(x+9,146,6,3,'#1c1c22')}
   else if(pr==='boss'){R(x+18,147,5,2,'#1c1c22');R(x+24,147,5,2,'#1c1c22');R(x+19,147,1,1,'#fff');R(x+25,147,1,1,'#fff')}
-  else if(pr==='cape'){R(x-16,144,26,6,'#e0283c');R(x-16,144,26,1,'#ff6a7a')}}
+  else if(pr==='cape'){R(x-16,144,26,6,'#e0283c');R(x-16,144,26,1,'#ff6a7a')}
+  else if(pr==='coral'){R(x+2,128,3,22,'#ff6f6f');R(x-3,134,5,2,'#ff6f6f');R(x-4,128,2,6,'#ff6f6f');R(x+5,132,6,2,'#ff6f6f');R(x+10,124,2,8,'#ff6f6f');R(x+3,124,1,4,'#ffb0a0');R(x-2,148,16,2,'#c8a070')}
+  else if(pr==='shells'){[[0,'#f4f0ff'],[5,'#ffb0c8'],[10,'#ffe0a0'],[15,'#f4f0ff']].forEach(([d,c])=>{R(x-6+d,145,4,4,c);R(x-5+d,144,2,1,c);R(x-5+d,146,1,2,'#0002')})}}
 function renderWalk(){const k=CUT,t=k.t,dt=k.dtLast||0;ctx.setTransform(1,0,0,1,0,0);VW=320;
   if(!k.cur){const e=k.ev.find(e=>!e.done&&k.mx>=e.x);if(e){k.cur=e;e.et=0}else k.mx+=40*dt}
   let dlr='r',dmv=!k.cur,dx=k.mx+20,dy=152,mface='r',mmv=!k.cur,squat=0;const e=k.cur;
@@ -3513,7 +3554,7 @@ function renderWalk(){const k=CUT,t=k.t,dt=k.dtLast||0;ctx.setTransform(1,0,0,1,
   k.ev.forEach(ev=>{if(ev.k==='pee'){const x=ev.ox-cam;if(x<-60||x>W+60)return;drawPeeProp(ev,x,t,k.cur===ev);const w=ev.p.who,nx=ev.p.prop==='shoes'?x+8:x+(ev.p.prop==='cart'?30:ev.p.prop==='shoot'?-4:22),ny=ev.p.prop==='shoes'?148:140;const mad=k.cur===ev&&ev.et>2.2||ev.done;drawChar({...w,face:'l',moving:false},nx,ny,t);if(ev.p.prop==='shoes'&&!mad){const z=(t*.8)%1;mtext('Z',nx+6+z*5,ny-26-z*8,'#fff',true,false)}
       if(ev.done||(k.cur===ev&&ev.et>2.4)){R(x+2,150,Math.min(14,4+(ev.done?10:(ev.et-1.2)*6)),2,'#e8d84a')}
       if(ev.npc&&ev.npc.t>0){ev.npc.t-=dt;tbubble(clamp(nx,40,280),ny-44,ev.npc.s,'#c43d3d')}}
-    if(ev.k==='birds'){const bx0=ev.x+70-cam,bc=k.th.birds;if(bx0<-40||bx0>W+40)return;const fly=k.cur===ev&&ev.et>1.2||ev.done,ft=fly?(ev.done?9:ev.et-1.2):0;for(let i=0;i<4;i++){const x=bx0+i*9-8+ft*(i%2?30:-14),y=150-ft*(40+i*8);if(y<-10)continue;R(x,y-4,7,4,bc[0]);R(x+5,y-6,3,3,bc[0]);R(x+8,y-5,2,1,'#ffb020');if(fly){const f=Math.floor(t*10+i)%2;R(x-2,y-(f?7:4),5,2,bc[1]);R(x+4,y-(f?7:4),5,2,bc[1])}else R(x+2,y,1,2,'#ffb020')}}
+    if(ev.k==='birds'){const bx0=ev.x+70-cam,bc=k.th.birds;if(bx0<-40||bx0>W+40)return;const fly=k.cur===ev&&ev.et>1.2||ev.done,ft=fly?(ev.done?9:ev.et-1.2):0;for(let i=0;i<4;i++){const x=bx0+i*9-8+ft*(i%2?30:-14),y=150-ft*(40+i*8)-(k.L==='a'?10:0);if(y<-10)continue;if(k.L==='a'){R(x,y-4,7,4,bc[0]);R(x-3,y-5,3,6,bc[1]);R(x+5,y-3,1,1,'#111');continue}R(x,y-4,7,4,bc[0]);R(x+5,y-6,3,3,bc[0]);R(x+8,y-5,2,1,'#ffb020');if(fly){const f=Math.floor(t*10+i)%2;R(x-2,y-(f?7:4),5,2,bc[1]);R(x+4,y-(f?7:4),5,2,bc[1])}else R(x+2,y,1,2,'#ffb020')}}
     if(ev.k==='moto'&&k.cur===ev){const p=ev.et/ev.d,x=ev.dir>0?-40+p*(W+80):W+40-p*(W+80);drawMoto(x,172,ev.dir,t);if(ev.et>.4&&ev.et<1.8)k.fx.length<6&&Math.random()<dt*3&&k.fx.push({x:dx-cam,y:128,s:'GRRR!',t:.8,c:'#ffe6a8'});if(p>.74&&p<.96)tbubble(clamp(x,40,280),140,'WHOA! CRAZY DOG!','#2a1a2a')}});
   k.ev.forEach(ev=>{if(ev.k==='hero')heroScene(ev,ev.x-cam,t,k.cur===ev?ev.et:(ev.done?99:-1))});
   const sx=k.mx-cam,dsx=dx-cam;if(!k.solo){ctx.strokeStyle='#c43d7a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(sx+5,140);ctx.lineTo(dsx-2,dy-7+squat);ctx.stroke()}
@@ -3522,10 +3563,10 @@ function renderWalk(){const k=CUT,t=k.t,dt=k.dtLast||0;ctx.setTransform(1,0,0,1,
   k.fx=k.fx.filter(f=>{f.t-=dt;mtext(f.s,f.x,f.y-(1.2-f.t)*10,f.c||'#ffe066',true);return f.t>0});
   if(t<2.6){R(0,64,W,18,'#000a');mtext(k.solo?'EVENING WALK':'EVENING WALK WITH '+(S.dog&&S.dog.name?S.dog.name:'POPPY').toUpperCase(),160,70,'#ffe066',true)}
   const f=clamp((k.mx-(WALK_END-60))/50,0,1);if(f>0){ctx.globalAlpha=f;R(0,0,W,H,'#000');ctx.globalAlpha=1}if(k.mx>WALK_END)endCut()}
-function walkDone(){STRESS(-15);S.walkCalm=S.day+1;S.stats.walk=(S.stats.walk||0)+1;sticker('caped');save();const where=S.loc==='bahamas'?'along the beach':NYC()?'around the block':TKY()?'through Shibuya':'through town',nm=S.dog&&S.dog.name||'Poppy';
-  openPanel('<h2>Evening walk</h2><div class="t">'+(S.dog?'You walked '+esc(nm)+' '+where+'. She chased the '+CUT_TH_BIRDS()+', peed on two things she absolutely should not have, and told off every motorcycle in the neighborhood.':'You took a long walk '+where+' and people-watched.')+' Also, a white husky in a red cape flew down and carried off a thief. Nobody is going to believe you. You feel great.</div><div class="line"><span>Stress</span><span>-15</span></div><div class="line"><span>Tomorrow</span><span>stress builds 5% slower</span></div><button id="nx">Open day '+(S.day+1)+'</button>');
+function walkDone(){STRESS(-15);S.walkCalm=S.day+1;S.stats.walk=(S.stats.walk||0)+1;sticker('caped');save();const where=ATL()?'through the coral streets':S.loc==='bahamas'?'along the beach':NYC()?'around the block':TKY()?'through Shibuya':'through town',nm=S.dog&&S.dog.name||'Poppy';
+  openPanel('<h2>Evening walk</h2><div class="t">'+(S.dog?'You walked '+esc(nm)+' '+where+'. She chased the '+CUT_TH_BIRDS()+', peed on two things she absolutely should not have'+(ATL()?', and barked at a very slow turtle.':', and told off every motorcycle in the neighborhood.'):'You took a long walk '+where+' and people-watched.')+' Also, a white husky in a red cape flew down and carried off a thief. Nobody is going to believe you. You feel great.</div><div class="line"><span>Stress</span><span>-15</span></div><div class="line"><span>Tomorrow</span><span>stress builds 5% slower</span></div><button id="nx">Open day '+(S.day+1)+'</button>');
   document.getElementById('nx').onclick=()=>{S.day++;if(S.rebuild>0)S.rebuild--;delete S.mid;save();startDay()}}
-const CUT_TH_BIRDS=()=>(S.loc==='bahamas'?'seagulls':TKY()?'crows':'pigeons');
+const CUT_TH_BIRDS=()=>(ATL()?'fish':S.loc==='bahamas'?'seagulls':TKY()?'crows':'pigeons');
 /* ---------- city: Juniper the romance novelist ---------- */
 const CITY=()=>!S.loc;
 const NOVEL=[
@@ -3800,7 +3841,7 @@ function seaPirates(k,t,dt,B){const S1=k.st,m=k.mt,at=(a,b)=>m>=a&&m<b;
     if(m>end&&S1.back==null){S1.back=m}
     if(S1.back!=null&&m>S1.back+1.6&&S1.go==null)S1.go=m;
     if(S.sea.lulu&&S1.go!=null&&at(S1.go+.4,S1.go+2.6))B(160,76,'*FROM A BARREL* ARE THEY GONE?');
-    if(S1.go!=null&&m>S1.go+3.2){sticker('pirates');seaEvDone('pirates')}}}
+    if(S1.go!=null&&m>S1.go+3.2){S.pirMem=S1.pick;sticker('pirates');seaEvDone('pirates')}}}
 const GWEN_LET=[
   ()=>({h:'"<i>To whoever finds this: I\'m stranded on a tiny island. It\'s fine! I have coconuts and a positive attitude. Please send help. Or a hair tie. -Gwen</i>" Rolled up inside: a soggy $100 bill and a sticky note that says "so you know I\'m serious."',cash:100}),
   ()=>({h:'"<i>Day 9 on the island. I have named a coconut Gerald. Gerald is a great listener. Gerald does not judge. Gerald and I are thinking of opening a cafe. Any tips? -Gwen (and Gerald)</i>" There\'s a drawing of Gerald. He is a coconut with a face. Also inside: one dried fish, "for the journey."',fish:1}),
@@ -4506,11 +4547,13 @@ function renderSink(){const k=CUT,t=k.t,s=t,dt=k.dtLast||0,st=sinkStage(s);ctx.s
     if(at(40.6,42.6)&&k.dog)B(176,76,'WOOF! (BLUB BLUB)','#8a5a1a');
     if(s>36.5){R(0,10,W,22,'#0008');text('ATLANTIS',160,14,'#9fe8ff','center')}
     if(s>43.5&&!k.ended){k.ended=1;endCut()}}}
-function sinkEnd(){S.kaiju=1;S.stats.kaiju=1;STRESS(-5);sticker('mermaid');save();phase='summary';
-  openPanel('<h2>Atlantis!</h2><div class="t">The mermaids show you around: glowing domes, shell streetlights, a fish who is definitely a lawyer. '+(S.dog?'Poppy tries to sniff a jellyfish and is gently talked out of it.':'')+'<br><br>The city isn\'t quite ready for visitors yet, so for now the mermaids swim you back to Tokyo. "Come back soon!"</div><button id="nx">Back to the cafe</button>');
-  document.getElementById('nx').onclick=()=>{closePanel();G.closedEarly=true;summary()}}
+function sinkEnd(){S.kaiju=1;S.stats.kaiju=1;STRESS(-5);sticker('mermaid');arriveAtlantis()}
+function arriveAtlantis(){hulkButtons(null);S.atlSeen=1;const lulu=(S.staff||[]).some(w=>w.name==='Lulu'),gina=(S.staff||[]).some(w=>w.gia);S.loc='atlantis';S.staff=S.staff.filter(x=>x.gia);S.up={};S.sec=null;delete S.llDate;delete S.llDisc;delete S.hg;delete S.reinsp;delete S.lay;delete S.sea;delete S.bugs;S.stock.books+=(S.shelves[4]||0)+(S.shelves[5]||0);S.shelves[4]=0;S.shelves[5]=0;S.maxG=6;S.rep=40;S.rebuild=0;S.rentMul=1;S.ll=50;S.llw=null;S.rentLate=null;S.truce=0;S.atlDay=0;S.queenAt=6;delete S.queenDone;delete S.queenTry;delete S.royal;delete S.mid;delete S.homeless;
+  Object.assign(S.stock,{kelp:12,foam:10,pearl:0,sdollar:10,crisps:10,coral:0});S.litter=[];applyLayout();buildGrid();bg=mkBg();S.rentDue=S.day+8;phase='summary';save();
+  openPanel('<h2>Welcome to Atlantis</h2><div class="t">The mermaids show you around: glowing domes, shell streetlights, a fish who is definitely a lawyer.</div><div class="t">Then they explain why they saved you. The Queen of Atlantis is coming to visit, and she has heard rumors of a surface drink called a "latte." Nobody down here knows how to make one. They need a surface girlie.</div><div class="t">They hand you the keys to an empty bubble dome. The keys are free. The rent is not.'+(S.dog?' Inside the dome there is air, which Poppy is very relieved about.':'')+'</div>'+(lulu?'<div class="t">Lulu takes one look at the mermaid sea shanty choir and quits on the spot to join it. She\'ll be fine.</div>':'')+(gina?'<div class="t">Gina wrings out her hair. "My mother is NOT gonna believe this."</div>':'')+'<div class="line"><span>Cash</span><span class="money">$'+Math.floor(S.coins)+'</span></div><div class="t">Everything on the menu is iced. Rent is $'+rentAmt()+' a week, first due day '+S.rentDue+'.</div><button id="nx">Open day '+(S.day+1)+'</button>');
+  document.getElementById('nx').onclick=()=>{S.day++;save();startDay()}}
 /* ---------- themed landlords: social visits, gossip and advice ---------- */
-const LKEY=()=>S.loc==='bahamas'?'bahamas':NYC()?'nyc':TKY()?'tokyo':'city';
+const LKEY=()=>S.loc==='bahamas'?'bahamas':NYC()?'nyc':TKY()?'tokyo':ATL()?'atlantis':'city';
 const LLS={
  city:{name:'Margot',look:{hair:'#c9c9d1',style:'bun',glasses:true,clip:true,outfit:'suit',top:'#5a3a7a',bottom:'#3a2a4a',skin:'#f3d6c0'},
   rent:['RENT DAY, SWEETIE.','KNOCK KNOCK. RENT.'],hello:['YOO-HOO! JUST POPPING IN!','DON\'T MIND ME, I\'M NOT HERE FOR RENT.'],
@@ -4569,6 +4612,25 @@ const LLS={
     o:[['Run against him.','I won by one vote. Mr. Pickles conceded gracefully. He sat on my agenda.','I lost forty-three to one. My one vote was me.'],
        ['Accept the cat\'s leadership.','Best board in years. Nobody argues. Everybody just pets him. Productivity is up.','He vetoed the new boiler. By sleeping on the paperwork. It\'s freezing.'],
        ['Appoint yourself his advisor.','I run everything now, and the cat gets the credit. Truly the perfect arrangement.','He fired me. I don\'t know how, but he did.']]}]},
+ atlantis:{name:'Lady Marina',look:{hair:'#ff8fc7',style:'long',outfit:'bikini',top:'#e6c25a',bottom:'#e6c25a',mer:'#7a5ad0',skin:'#c68a5e'},
+  rent:['RENT DAY, GUPPY!','KNOCK KNOCK. IT\'S RENT, HONEY.'],hello:['JUST SWIMMING BY! NO RENT TODAY.','HI! I BROUGHT GOSSIP. AND KELP.'],
+  stories:['I entered a singing contest. Three ships steered right into a rock to listen. I was disqualified. They gave me the trophy anyway, out of fear.',
+   'I bought legs for a weekend on land. Legs are SO overrated. I fell down two escalators and into a fountain. The fountain felt like home.',
+   'A crab has been running a pyramid scheme in my building. I joined. I\'m now three levels up. I own a small crab.',
+   'I got my tail stuck in a treasure chest and wore it like a boot for a week. Now everyone at the Coral Lounge is wearing chests. I started a trend.',
+   'My ex is a narwhal. She keeps poking holes in my love letters. With her horn. Literally.'],
+  dil:[{q:'There\'s a lighthouse keeper on the surface named Brynn. She waves at me every night. Do I wave back, or is that too forward?',
+    o:[['Wave back. Big wave.','I waved so hard I made an actual wave. She surfed it all the way to me. Most romantic night of my life.','I waved so hard I made an actual wave. It knocked her lighthouse over. She is not waving anymore.'],
+       ['Send her a message in a bottle.','She wrote back! We have twelve bottles going now. It\'s basically texting.','A seagull ate it. The seagull waves at me now. Not the same.'],
+       ['Sing to her.','She cried. Then she rowed out and we sang a duet. She\'s tone deaf. I don\'t care.','She called the coast guard. The coast guard was very nice, though. I\'m seeing the coast guard now.']]},
+   {q:'My roommate is an octopus named Dolores. She keeps borrowing my sweaters. All eight arms. She stretches them out. Do I say something?',
+    o:[['Knit her her own sweater.','Eight sleeves. She cried. She\'d never had a sweater that fit. We\'re closer than ever.','She inked from happiness. My whole closet is black now. Very goth.'],
+       ['Lock your closet.','She picked the lock with three arms while waving with the other five. I respect it. We made a deal.','She picked the lock with three arms and borrowed the lock too.'],
+       ['Just talk to her.','She apologized and gave back forty-two sweaters. I didn\'t know I had forty-two sweaters.','She hid in a jar for two days. She has big feelings. I\'m baking her an apology cake.']]},
+   {q:'The Queen invited me to the palace gala. The theme is "Sunken Treasure" and I have NOTHING to wear. Help.',
+    o:[['Wear an actual treasure chest.','I was the belle of the ball. The Queen asked where I got it. I said "a shipwreck." She said "iconic."','I couldn\'t get out of it. I spent the whole gala as a coffee table. People put drinks on me.'],
+       ['A seaweed gown. Classic.','Elegant! Timeless! A manatee proposed to me. I said no, but I was flattered.','A manatee ate it. During the gala. While I was wearing it.'],
+       ['Cover yourself in gold coins.','I sparkled so hard I blinded a pirate. Best night ever.','A pirate tried to spend me. I\'m still a little offended.']]}]},
  tokyo:{name:'Ms. Haru',look:{hair:'#1c1c28',style:'short',outfit:'kimono',top:'#6a1a2a',bottom:'#6a1a2a',pc:'#e6c25a',skin:'#f3d6c0'},
   rent:['PARDON THE INTRUSION. IT IS RENT DAY.','GOOD EVENING. THE RENT, PLEASE.'],hello:['HELLO! I AM JUST VISITING. NO RENT TODAY.','PARDON ME! I HAVE GOSSIP.'],
   stories:['I sang karaoke for nine hours. The staff stopped asking if I wanted to leave. They brought me a blanket.',
@@ -4620,6 +4682,8 @@ const INSPS={city:{name:'Inspector Graves',look:{outfit:'suit',top:'#6b7078',bot
    lines:['SAND IN THE SUGAR BOWL?','IS THAT A CRAB UNDER THE FRIDGE?','HMM. SALTY.','IS THE ICE MADE FROM SEAWATER?','NOTED, SUNSHINE.'],no:'HONEY, I DON\'T TAKE MONEY. I TAKE NOTES.',yes:'OH, A TIP! HOW KIND. MY CLIPBOARD IS SUDDENLY SMUDGED.'},
  nyc:{name:'Inspector Ferraro',look:{outfit:'suit',top:'#8a6a3a',bottom:'#3a2a20',style:'bun',glasses:true,clip:true,hair:'#1c1c28'},fee:80,
    lines:['IS THAT A RAT? DON\'T ANSWER.','I\'VE SEEN WORSE. NOT MUCH WORSE.','WHAT\'S THAT SMELL? OH, IT\'S NEW YORK.','FUGGEDABOUTIT. NO, I\'M WRITING IT DOWN.','MM-HM.'],no:'I\'VE BEEN BRIBED BY BETTER. I SAID NO TO THEM TOO.',yes:'YOU KNOW WHAT? THIS PLACE IS GROWING ON ME.'},
+ atlantis:{name:'Inspector Nautica',look:{outfit:'bikini',top:'#f2f2f2',bottom:'#f2f2f2',style:'bun',glasses:true,clip:true,hair:'#3a3640',mer:'#6b7078'},fee:100,
+   lines:['IS THAT SAND IN THE CREAM?','THIS TABLE HAS BARNACLES.','I AM COUNTING THE BUBBLES.','THERE IS A CRAB IN YOUR TIP JAR.','I AM TAKING A PHOTO. UNDERWATER.'],no:'...A BRIBE?! I AM WRITING THIS IN WATERPROOF INK.',yes:'...THANK YOU. I SAW NOTHING. IT IS VERY DARK DOWN HERE.'},
  tokyo:{name:'Inspector Mori',look:{outfit:'suit',top:'#f2f2f2',bottom:'#f2f2f2',style:'short',glasses:true,clip:true,hair:'#1c1c28'},fee:90,
    lines:['THE CHOPSTICKS ARE NOT ALIGNED.','I AM MEASURING THE RICE.','THIS TILE IS 1MM CROOKED.','HMM. ACCEPTABLE. BARELY.','I AM TAKING A PHOTO.'],no:'...THIS IS VERY DISAPPOINTING. I WILL REMEMBER IT.',yes:'...THANK YOU FOR YOUR... DONATION. I NOTICED NOTHING.'}};
 const INSP=()=>INSPS[LKEY()]||INSPS.city;
@@ -4676,7 +4740,8 @@ const HERO={
   c:{vic:NPC('#f6c9a8','#7a3b1f','bun','dress','#ffd23f'),loot:['#ff4fa3','#c43d7a'],cry:'STOP! SHE TOOK MY PURSE!',thx:'...THANK YOU, DOGGY?!'},
   b:{vic:NPC('#8d5a3c','#1c1c28','long','bikini','#45d1c7'),loot:['#8a5a3a','#f2e8d0'],cry:'SHE STOLE MY COCONUT!',thx:'MY COCONUT! IT\'S A LITTLE WET NOW.'},
   n:{vic:NPC('#e8b08a','#2a1a1a','short','suit','#3a3a4a'),loot:['#f2f2f2','#e0283c'],cry:'HEY! THAT\'S MY PIZZA!',thx:'ONLY IN NEW YORK.'},
-  t:{vic:NPC('#f0c8a0','#ff8fc7','pony','dress','#b48cff'),loot:['#ff9fd0','#fff'],cry:'MY LIMITED-EDITION FIGURE!',thx:'SUGOI!! A HERO DOG!'}};
+  t:{vic:NPC('#f0c8a0','#ff8fc7','pony','dress','#b48cff'),loot:['#ff9fd0','#fff'],cry:'MY LIMITED-EDITION FIGURE!',thx:'SUGOI!! A HERO DOG!'},
+  a:{vic:NPC('#f6c9a8','#ffe066','long','bikini','#ff8fc7',null,{mer:'#4f9ae0'}),loot:['#f4f0ff','#e6c25a'],cry:'SHE STOLE MY PEARL!',thx:'A FLYING DOG? UNDERWATER?!'}};
 const HERO_ME=['DID A DOG JUST... FLY?','WHO WAS THAT HUSKY?!','NOBODY IS GOING TO BELIEVE ME.','DOES HE DO BIRTHDAY PARTIES?'];
 const HERO_MOB={vic:NPC('#c68a5e','#1c1c28','short','suit','#c86a8a','#2a1a22'),loot:['#f2f2f2','#c86a8a'],cry:'SHE STOLE THE FAMILY CANNOLI!',thx:'THE CANNOLI SISTERS OWE THAT DOG ONE.',rob:{skin:'#f0c8a0',hair:'#5a2a1a',style:'pony',outfit:'suit',top:'#4a2a1a',bottom:'#1c1c22'}};
 const ROBBER=NPC('#e8c09a','#1c1c28','short','shirt','#1c1c28','#2a2a34');
@@ -4752,6 +4817,131 @@ function drawBugs(){const b=G.bugs;if(!b)return;const t=performance.now()/1000;
   if(b.done)return;
   b.on.forEach(o=>{if(b.k==='roach'){const x=Math.round(o.x),y=Math.round(o.y),f=Math.cos(o.a)>=0?1:-1,lg=Math.floor(t*16)%2;R(x-3,y-2,6,3,'#5a3418');R(x-2,y-2,4,1,'#7a4a24');R(x+(f>0?3:-4),y-2,1,2,'#3a2010');R(x+(f>0?4:-6),y-4+lg,2,1,'#3a2010');R(x-2,y+1,1,1+lg,'#3a2010');R(x+1,y+1,1,2-lg,'#3a2010')}
     else{const n=Math.floor(24*o.len);for(let i=0;i<n;i++){const u=((i/24)+t*.05)%o.len,px=o.x0+(o.x1-o.x0)*u,py=o.y0+(o.y1-o.y0)*u+(i%2);R(Math.round(px),Math.round(py),2,1,'#1c1c22')}}})}
+/* ---------- atlantis: merfolk, pufferfish, the Queen, the kraken, the sea lion, the pirate ghost, the current ---------- */
+const MER_TAILS=['#3fb8a0','#7a5ad0','#e0508a','#4f9ae0','#e6c25a','#ff8a5a'],MER_TOPS=['#ff8fc7','#ffe066','#9fe8ff','#f4f0ff','#b48cff','#ff6f6f'];
+function atlGuest(c){if(!ATL()||c.type!=='normal'||c.det||c.mystery)return;const r=window.__puffer?0:Math.random();window.__puffer=null;
+  if(r<.15){c.puffer=1;c.skin='#f0d060';sticker('puffer');return}
+  if(r<.6){c.mer=rnd(MER_TAILS);c.outfit='bikini';c.top=rnd(MER_TOPS);c.bottom=c.top;c.style='long';c.shoe=null}}
+function drawPuffer(ch,x,y,now){const pat=clamp(ch.pat==null?1:ch.pat,0,1),mad=['want','ordered'].includes(ch.state)?1-pat:0,r=Math.round(4+mad*5),
+  cx=Math.round(x),cy=Math.round(y-10+Math.sin(now*3+(ch.seed||0))*1.5),f=ch.face==='l'?-1:1;
+  ctx.globalAlpha=ch.alpha==null?1:clamp(ch.alpha,0,1);R(cx-4,Math.round(y),9,1,'#0003');
+  if(r>=6){for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.3;R(Math.round(cx+Math.cos(a)*(r+1)),Math.round(cy+Math.sin(a)*(r+1)),1,1,'#8a6a2a')}}
+  ctx.fillStyle='#f0d060';ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff6d8';ctx.beginPath();ctx.arc(cx,cy+Math.ceil(r/2),Math.max(2,r-2),0,Math.PI);ctx.fill();
+  R(cx-r+2,cy-2,1,1,'#8a6a2a');R(cx-1,cy-r+2,1,1,'#8a6a2a');R(cx+1,cy-r+3,1,1,'#8a6a2a');
+  const tx=cx-f*(r+1);R(tx-(f>0?2:0),cy-2,2,5,'#e0b040');R(tx-(f>0?3:-1),cy-3,1,7,'#e0b040');
+  R(cx+f*(r-3),cy-2,2,2,'#fff');R(cx+f*(r-2),cy-2,1,1,'#111');R(cx+f*(r-1),cy+1,1,mad>.5?2:1,'#c43d3d');
+  R(cx-f*1,cy+1,2,1,'#e0b040');ctx.globalAlpha=1}
+function drawSeaLion(s,now){const x=Math.round(s.x),y=Math.round(s.y),f=s.lr==='l'?-1:1,P=(dx,dy,w,h,c)=>R(f>0?x+dx:x-dx-w+1,y+dy,w,h,c),b=s.moving?Math.round(Math.abs(Math.sin(now*8))):0;
+  R(x-10,y,20,1,'#0004');P(-10,-6-b,14,6,'#6a5444');P(-11,-4-b,3,3,'#6a5444');P(-13,-3,3,2,'#5a4434');P(-13,-1,4,1,'#5a4434');P(-8,-2-b,10,2,'#8a7462');
+  P(1,-12-b,6,9,'#6a5444');P(2,-15-b,7,5,'#6a5444');P(7,-13-b,3,3,'#7a6452');P(9,-12-b,1,1,'#111');P(5,-14-b,1,1,'#111');P(6,-15-b,1,1,'#fff');
+  P(8,-11-b,3,1,'#d8d0c0');P(8,-10-b,3,1,'#d8d0c0');P(0,-3,4,3,'#5a4434');
+  if(s.hat){P(2,-18-b,7,2,'#1c1c28');P(3,-21-b,5,3,'#1c1c28')}
+  if(s.papers){P(10,-9-b,5,6,'#f2f2f2');P(11,-8-b,3,1,'#888');P(11,-6-b,3,1,'#888')}
+  if(s.fish){P(10,-9-b,6,3,'#9fc0d8');P(15,-10-b,2,5,'#7fa0b8')}}
+function drawKraken(k,now){const n=Math.max(1,Math.round(14*k.rise));for(let i=0;i<n;i++){const u=i/14,sx=Math.round(k.x+Math.sin(now*3+i*.45+k.ph)*4*u+(k.hit>0?Math.sin(now*60)*2:0)),sy=Math.round(k.y-i*2.4),w=Math.max(2,6-Math.floor(i/3));
+    R(sx-(w>>1),sy-3,w,3,'#b0306a');if(i%2===0&&w>2)R(sx-(w>>1),sy-2,1,1,'#ffc0d8');}
+  const tx=Math.round(k.x+Math.sin(now*3+13*.45+k.ph)*4),ty=Math.round(k.y-n*2.4);if(k.rise>.9){R(tx,ty-2,4,2,'#b0306a');R(tx+3,ty,2,2,'#b0306a')}
+  ctx.globalAlpha=.5;R(Math.round(k.x)-9,Math.round(k.y),18,2,'#0e3e52');ctx.globalAlpha=1;
+  for(let i=0;i<k.hp;i++)R(Math.round(k.x)-5+i*4,Math.round(k.y)+4,3,2,'#ff4f9a')}
+function drawKryptoHelmet(x,y,lr,sit){const hx=Math.round(x)+(lr==='l'?-8:8),hy=Math.round(y)+(sit?-12:-13);ctx.globalAlpha=.35;ctx.fillStyle='#bff4ff';ctx.beginPath();ctx.arc(hx,hy,8,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#e0f8ff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(hx,hy,8,0,Math.PI*2);ctx.stroke();R(hx-3,hy-6,3,1,'#fff');R(hx-5,hy+6,10,2,'#c0c7cf')}
+const QUEEN_LOOK={skin:'#8d5a3c',hair:'#f4f0ff',style:'long',outfit:'bikini',top:'#b48cff',bottom:'#b48cff',mer:'#e6c25a',crown:1},
+  GUARD_LOOK={skin:'#c68a5e',hair:'#1c1c28',style:'bun',outfit:'bikini',top:'#4f9ae0',bottom:'#4f9ae0',mer:'#2f6ab0',spear:1};
+const QUEEN_C=[{q:'I have heard of a surface drink called a "latte." Bring me your finest drink.',best:['foam','pearl'],ok:['kelp'],kind:'drink'},
+  {q:'Now something to nibble. Everything in my palace is round, you know. I find corners rude.',best:['sdollar','coral'],ok:['crisps'],kind:'food'},
+  {q:'And finally... surprise me. Bring me the thing you are proudest of.',kind:'any'}];
+const PGHOST_LOOK={skin:'#cfe8ff',hair:'#7f98b8',style:'long',outfit:'shirt',top:'#9fb8e0',bottom:'#4a5a78',acc:'pirate'};
+const PGHOST={coffee:['AHOY! IT\'S THE COFFEE GIRLIE!','WE QUIT PIRACY AND OPENED A CAFE LIKE WE SAID.','IT SANK. WE SANK. THE COFFEE WAS GREAT THOUGH.'],
+  feel:['YOU! YOU ASKED HOW I FELT!','I\'VE BEEN IN THERAPY EVER SINCE.','ALSO I\'M DEAD NOW. WE\'RE WORKING THROUGH IT.'],
+  plank:['YOU MADE US WALK THE PLANK.','WE NEVER STOPPED WALKING. STRAIGHT DOWN.','...I\'M NOT MAD. I\'M HAUNTING YOU A LITTLE.'],
+  none:['AHOY... YE LOOK FAMILIAR.','DID WE MEET AT SEA?','EVERYONE LOOKS FAMILIAR WHEN YER DEAD.']};
+const PGHOST_EAT={coffee:'TELL THE LIVING I SAID HI.',feel:'MY THERAPIST WOULD LOVE THIS PLACE.',plank:'...FINE. WE\'RE EVEN. MOSTLY.',none:'BEST GRUB IN ALL SEVEN SEAS. AND UNDER THEM.'};
+const KRYPTO_ATL=['WOOF! (BLUB)','*HELMET FOGS UP*','*LICKS THE INSIDE OF THE HELMET*','*BONKS HELMET ON THE TABLE*','*TRIES TO EAT A BUBBLE*'];
+const SL_LINES=['ARF! (SHE IS PERFECT.)','ARF ARF! (MINE NOW.)','*BRINGS POPPY A FISH*','*HAS ADOPTION PAPERS*','*IS WEARING A DISGUISE*'];
+function atlRoll(F){if(!ATL()||!G||G.tut)return;const d=S.atlDay||0;if(S.queenAt==null)S.queenAt=6;
+  if(!S.mid&&(F.includes('queen')||!S.queenDone&&d>=S.queenAt)){G.queen={at:window.__queenAt!=null?window.__queenAt:10};G.bannerQ.push({s:'THE QUEEN VISITS TODAY!',t:2.8})}
+  else if(!S.queenDone&&S.queenAt-d>0&&S.queenAt-d<=2)G.bannerQ.push({s:(S.queenAt-d)+' DAY'+(S.queenAt-d>1?'S':'')+' UNTIL THE QUEEN!',t:2.4});
+  if(S.mid)return;const busy=!!G.queen;
+  if(F.includes('kraken')||!busy&&d>=3&&Math.random()<.22)G.krak={at:dayLen()*.3,on:0,tents:[],left:3,next:0,won:0,sp:0};
+  if(G.dog&&(F.includes('sealion')||!busy&&d>=2&&Math.random()<.25))G.sl={at:F.includes('sealion')?3:12+Math.random()*40,state:'wait'};
+  if(F.includes('pghost')||!busy&&d>=2&&!S.pgDone&&Math.random()<.3)G.pg={at:F.includes('pghost')?2:8+Math.random()*30};
+  G.cur=F.includes('current')||Math.random()<.45?{dir:Math.random()<.5?1:-1,t:0,on:0}:null}
+function atlTick(dt){if(!ATL()||!G||phase==='cutscene')return;
+  if(phase==='day'){
+    G.custs.forEach(c=>{if(c.pghost&&c.alpha>.7)c.alpha=.7;if(c.puffer&&c.state==='ordered'&&c.pat<.35&&!c.puffSaid){c.puffSaid=1;c.say={s:'*PUFFS UP*',t:1.8}}
+      if(c.pghost&&c.state==='eat'&&!c.pgEat){c.pgEat=1;c.say={s:PGHOST_EAT[c.pgk],t:3};S.pgDone=1;sticker('pghost')}});
+    if(G.queen&&!G.queen.c&&G.t>=G.queen.at)queenEnter();
+    if(G.queen&&G.queen.c)queenTick(dt);
+    if(G.krak)krakTick(dt);
+    if(G.sl)slTick(dt);
+    if(G.pg&&!G.pg.c&&G.t>=G.pg.at&&!G.event)pgEnter();}
+  if(G.sl&&G.sl.out>0&&!(G.dog&&G.dog.outside>0))G.sl=null;
+  if(G.sl&&G.sl.out>0){G.sl.out-=dt;if(G.sl.out<=0&&G.dog){G.dog.outside=0;G.dog.x=DOOR.spot.x;G.dog.y=DOOR.spot.y;G.dog.play=0;float(DOOR.spot.x,DOOR.spot.y-24,'POPPY\'S BACK! (SHE SMELLS LIKE FISH)','#ffe6a8');bark();G.sl=null}}
+  if(phase==='chores'&&G.cur)curTick(dt)}
+/* the Queen's royal tasting */
+function queenEnter(){const Q=G.queen,mk=(lk,x)=>{const c=makeGuest('normal');Object.assign(c,lk,{royal:1,state:'royal',x:DOOR.spot.x,y:DOOR.spot.y,alpha:1,pat:1,path:[],moving:true,mer:lk.mer});return c};
+  Q.c=mk(QUEEN_LOOK);const q=snap(G.me.x+(G.me.x>160?-20:20),G.me.y+2);Q.c.path=path(Q.c.x,Q.c.y,q.x,q.y);Q.c.say={s:'MAKE WAY FOR THE QUEEN!',t:2.4};
+  Q.g=[mk(GUARD_LOOK),mk(GUARD_LOOK)];Q.g.forEach((g,i)=>{const p=snap(DOOR.spot.x+(i?14:-22),DOOR.spot.y+10);g.path=path(g.x,g.y,p.x,p.y);g.queenG=1});
+  G.custs.push(Q.c,...Q.g);ring();G.banner={s:'THE QUEEN OF ATLANTIS!',t:2.4};sticker('royal');
+  G.custs.forEach(o=>{if(o!==Q.c&&!o.royal&&!['leave','gone','dead'].includes(o.state)&&o.alpha>.5)o.say={s:rnd(['THE QUEEN!','*CURTSIES*','OMG IT\'S HER!','*BOWS SO LOW*']),t:2}})}
+function queenTick(dt){const Q=G.queen;[Q.c,...Q.g].forEach(c=>{if(c.state==='royal'&&c.path.length){c.moving=true;if(step(c,dt,40)){c.moving=false;c.face=c===Q.c?(G.me.x<c.x?'l':'r'):'d'}}});
+  if(!Q.asked&&!Q.c.path.length&&Q.c.state==='royal'){Q.asked=1;Q.i=0;Q.score=0;closePop();queenCourse()}}
+function atlRoyalPop(c){const Q=G.queen;if(Q&&c===Q.c&&Q.asked&&!Q.done){queenCourse();return}c.say={s:c.queenG?'*STANDS VERY STILL*':'WE ARE MOST AMUSED.',t:1.8}}
+function queenCourse(){const Q=G.queen,C=QUEEN_C[Q.i],items=menuItems();
+  const btns=items.map(k=>'<button class="alt" data-q="'+k+'" '+(S.stock[stk(k)]>0?'':'disabled')+'>'+esc(MENU[k].n)+(S.stock[stk(k)]>0?'':' (out)')+'</button>').join('');
+  openPanel('<h2 class="noX">Royal tasting ('+(Q.i+1)+'/3)</h2><div class="t">The Queen of Atlantis adjusts her crown. <b>"'+esc(C.q)+'"</b></div>'+btns+(items.some(k=>S.stock[stk(k)]>0)?'':'<button id="qsorry">Apologize. You are out of everything.</button>'));
+  panel.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>queenServe(b.dataset.q));const so=document.getElementById('qsorry');if(so)so.onclick=()=>queenServe(null)}
+function queenServe(k){const Q=G.queen,C=QUEEN_C[Q.i];let pts=0,line;
+  if(k){S.stock[stk(k)]--;const dr=DRINKS.includes(k);
+    if(C.kind==='any'){pts=MENU[k].p>=7?2:1;line=pts===2?'"Oh! OH! Is this what joy tastes like? More, please."':'"Charming. Simple. Like a sea cucumber. I mean that kindly."'}
+    else if(C.best.includes(k)){pts=2;line=rnd(['"Mmm! Exquisite!"','"By the seven seas. Delicious."'])}
+    else if(C.ok.includes(k)){pts=1;line='"It is... fine. Very fine. Fine is a word."'}
+    else{line=C.kind==='drink'&&!dr?'"Is this... a drink? It is crunchy."':'"I asked for something to nibble. This is wet."'}}
+  else line='"No food? In a cafe? How... avant-garde."';
+  Q.score+=pts;Q.i++;if(pts===2)sfx.coin();else if(!pts)sfx.no();
+  openPanel('<h2>The Queen tastes it...</h2><div class="t">'+line+'</div><button id="nx">'+(Q.i<3?'Next course':'Await her verdict')+'</button>');
+  document.getElementById('nx').onclick=()=>{if(Q.i<3)queenCourse();else queenVerdict()}}
+function queenVerdict(){const Q=G.queen,s=window.__queenScore!=null?window.__queenScore:Q.score;Q.done=1;let h;
+  if(s>=5){S.queenDone=1;S.royal=1;S.coins+=300;S.rep=Math.min(100,S.rep+15);sticker('warrant');bg=mkBg();
+    h='<h2>By Royal Appointment!</h2><div class="t">The Queen rises. "Surface girlie, you have done the impossible. You have made me a latte." She grants you a <b>Royal Warrant</b> and a purse of <span class="money">$300</span>.</div><div class="t">A tiny golden crest now hangs on your wall. Every merfolk in Atlantis wants to try your cafe. +15 reputation.</div>'}
+  else if(s>=3){S.coins+=100;S.rep=Math.min(100,S.rep+5);const again=!S.queenTry;S.queenTry=1;if(again)S.queenAt=(S.atlDay||0)+7;else S.queenDone=1;
+    h='<h2>Polite applause</h2><div class="t">The Queen pats your head. "Promising, surface girlie. Very promising." She leaves <span class="money">$100</span> on the counter. +5 reputation.</div>'+(again?'<div class="t">"I shall return in a week. Impress me."</div>':'')}
+  else{S.rep=Math.max(0,S.rep-5);const again=!S.queenTry;S.queenTry=1;if(again)S.queenAt=(S.atlDay||0)+7;else S.queenDone=1;
+    h='<h2>Oh no.</h2><div class="t">The Queen finishes everything out of politeness. Then her guards gently carry her out, sideways. -5 reputation.</div>'+(again?'<div class="t">A guard swims back in. "Her Majesty will try again next week. She is very brave."</div>':'')}
+  save();openPanel(h+'<button id="nx">'+(s>=5?'Long live the Queen!':'Bow deeply')+'</button>');
+  document.getElementById('nx').onclick=()=>{closePanel();[Q.c,...Q.g].forEach(c=>{c.royal=0;c.state='want';leave(c)});Q.c.say={s:s>=5?'FAREWELL, MY BARISTA!':'FAREWELL.',t:2.4}}}
+/* the kraken: a lunch rush with tentacles */
+function krakTick(dt){const K=G.krak;if(!K.on){if(G.t<K.at||G.event||G.queen&&!G.queen.done)return;K.on=1;G.bannerQ.push({s:'LUNCH RUSH!',t:2},{s:'KRAKEN! TAP THE TENTACLES!',t:2.6});G.shake=2;noise(.6,.06);return}
+  if(K.left>0||K.tents.length){K.sp-=dt;if(K.sp<=0){spawn();K.sp=3}}
+  K.next-=dt;if(K.left>0&&K.next<=0&&K.tents.length<2){const used=K.tents.map(t=>t.ti),free=TABLES.map((t,i)=>i).filter(i=>!used.includes(i));if(free.length){const ti=rnd(free),T=TABLES[ti];K.tents.push({ti,x:T.x,y:T.y+14,hp:3,age:0,rise:0,hit:0,ph:Math.random()*6,out:0});K.left--;G.shake=1;noise(.3,.05);float(T.x,T.y-20,'*SPLOOSH*','#9fe8ff')}K.next=6+Math.random()*4}
+  K.tents=K.tents.filter(k=>{k.hit=Math.max(0,k.hit-dt);if(k.out){k.rise-=dt*2;return k.rise>0}k.rise=Math.min(1,k.rise+dt*1.5);k.age+=dt;
+    SEATS.filter(s=>s.t===k.ti&&s.c).forEach(s=>{const c=s.c;if(c.state==='ordered'||c.state==='want'){c.pat=Math.max(0,c.pat-dt*.03);if(!c.krSaid&&Math.random()<dt*.6){c.krSaid=1;c.say={s:rnd(['IT HAS MY TABLE!','IS THAT A TENTACLE?!','EEEEK!','NOT AGAIN!']),t:1.8}}}});
+    if(k.age>16){k.out=1;const T=TABLES[k.ti];SEATS.filter(s=>s.t===k.ti&&s.c).forEach(s=>{const c=s.c;if(!['leave','gone','dead'].includes(c.state)){c.say={s:'THE KRAKEN TOOK MY DRINK!',t:2};leave(c,'angry')}});dropLitter(T.x-6,T.y+6,'cup');S.rep=Math.max(0,S.rep-2);float(T.x,T.y-24,'-2 REP','#ff4d4d')}return true});
+  if(K.left<=0&&!K.tents.length&&!K.end){K.end=1;if(K.won>=3){sticker('kraken');S.stats.kraken=1;G.banner={s:'KRAKEN DEFEATED!',t:2.4};STRESS(-6);sfx.coin()}else G.banner={s:'THE KRAKEN SWIMS OFF',t:2.2};G.krak=null}}
+function krakTap(x,y){const K=G.krak;if(!K||!K.on)return false;const k=K.tents.find(k=>!k.out&&Math.abs(x-k.x)<10&&y<k.y+4&&y>k.y-36);if(!k)return false;
+  k.hp--;k.hit=.25;G.shake=1;float(k.x,k.y-38,rnd(['*WHACK*','*BONK*','*SLAP*']),'#ffc0d8');noise(.08,.06);
+  if(k.hp<=0){k.out=1;K.won++;float(k.x,k.y-30,'*SLURP* IT RETREATS!','#9fe8ff');sfx.coin();S.rep=Math.min(100,S.rep+1)}return true}
+/* the sea lion keeps trying to adopt Poppy */
+function slTick(dt){const s=G.sl,d=G.dog;if(!d){G.sl=null;return}
+  if(s.state==='wait'){if(G.t<s.at||G.event||d.outside>0)return;const n=S.slN=(S.slN||0)+1;Object.assign(s,{x:DOOR.spot.x,y:DOOR.spot.y,lr:'l',state:'in',n,hat:n>=5,papers:n===4,fish:n===3});s.path=path(s.x,s.y,d.x+10,d.y);ring();
+    float(DOOR.spot.x,DOOR.spot.y-26,n===1?'A SEA LION?!':n===5?'...WHO IS THAT?':'THE SEA LION IS BACK!','#ffe6a8');sticker('sealion');return}
+  if(s.state==='in'){s.moving=true;if(!s.path.length||Math.hypot(s.x-d.x,s.y-d.y)>30&&Math.random()<dt*2)s.path=path(s.x,s.y,d.x+10,d.y);
+    if(step(s,dt,34)||Math.hypot(s.x-d.x-10,s.y-d.y)<6){s.state='grab';s.t=0;s.moving=false;s.lr='l';float(s.x,s.y-26,SL_LINES[Math.min(s.n-1,4)],'#e8d8c0')}}
+  else if(s.state==='grab'){s.t+=dt;d.play=1;d.path=[];d.moving=false;if(s.t>1.6){s.state='carry';s.path=path(s.x,s.y,DOOR.spot.x,DOOR.spot.y);float(d.x,d.y-22,'YIP?!','#ffe6a8')}}
+  else if(s.state==='carry'){s.moving=true;d.x=s.x+(s.lr==='l'?-8:8);d.y=s.y-6;d.play=1;d.path=[];d.moving=false;if(Math.random()<dt*.7)float(s.x,s.y-26,rnd(['ARF!','*HAPPY WADDLE*','ARF ARF!']),'#e8d8c0');
+    if(step(s,dt,20)){s.state='gone';s.out=20;d.outside=1;d.play=0;G.banner={s:'THE SEA LION ADOPTED POPPY!',t:2.6};STRESS(6);bark()}}
+  else if(s.state==='shoo'){s.moving=true;if(step(s,dt,40)){if(s.out>0)s.state='gone';else G.sl=null;ring()}}}
+function slTap(x,y){const s=G.sl;if(!s||!['in','grab','carry'].includes(s.state)||Math.abs(x-s.x)>14||y>s.y+4||y<s.y-22)return false;const d=G.dog;
+  if(s.state!=='in'){d.play=0;d.y=s.y+2;float(d.x,d.y-20,'*SHAKES OFF*','#ffe6a8')}s.state='shoo';s.path=path(s.x,s.y,DOOR.spot.x,DOOR.spot.y);s.lr='r';s.fish=0;s.papers=0;
+  float(s.x,s.y-28,s.n===5?'*DISGUISE FALLS OFF* ...ARF.':'ARF... (SHE WILL BE MINE.)','#e8d8c0');S.stats.slShoo=(S.stats.slShoo||0)+1;STRESS(-2);return true}
+/* the sunken pirate ghost remembers the sea voyage */
+function pgEnter(){const P=G.pg,c=makeGuest('normal');Object.assign(c,PGHOST_LOOK,{ghost:true,pghost:1,mer:null,puffer:0});c.pgk=S.pirMem||(S.album&&S.album.pirates?'none':'none');P.c=c;G.custs.push(c);ring();sfx.ghost();
+  const L=PGHOST[c.pgk];c.say={s:L[0],t:2.6};let i=1;const nx=()=>{if(i<L.length&&c.state!=='gone'){c.say={s:L[i++],t:2.6};setTimeout(nx,2800)}};setTimeout(nx,2800)}
+/* the current drifts litter during chores */
+function curTick(dt){const C=G.cur;if(!C.on){C.on=1;G.bannerQ.push({s:'A CURRENT! THE MESS IS DRIFTING!',t:2.6})}C.t+=dt;
+  G.litter.forEach((l,i)=>{l.x+=C.dir*(6+(i%3)*2)*dt;l.y+=Math.sin(C.t*1.4+i)*4*dt;l.y=clamp(l.y,56,172);if(l.x<16||l.x>304){l.x=clamp(l.x,16,304);C.flip=1}});
+  if(C.flip){C.flip=0;C.dir*=-1;float(160,70,'THE CURRENT CHANGED!','#9fe8ff')}}
+function drawCurrent(now){const C=G.cur;if(!C||!C.on||phase!=='chores')return;ctx.globalAlpha=.35;for(let i=0;i<12;i++){const y=60+((i*37)%110),x=((now*40*C.dir+i*71)%360+360)%360-20;R(Math.round(x),y,14,1,'#cff6ff')}ctx.globalAlpha=1}
 /* ---------- new york: Gina Cannoli, the prank war, the mob war, and Mama's blessing ---------- */
 const GINA_LOOK={skin:'#e8b896',hair:'#2a160e',style:'long',outfit:'dress',top:'#c4182c',bottom:'#c4182c'};
 const MAMAC_LOOK={skin:'#e0aa82',hair:'#2a160e',style:'bun',outfit:'suit',top:'#c86a8a',bottom:'#3a2030'};
@@ -4847,6 +5037,7 @@ function backCrowd(){liveGuests().filter(c=>!c.isStaff&&c.sitting).forEach(c=>{c
 const GINA_DATES={nyc:['You split a pizza on a rooftop in Brooklyn. She steals your crust and calls it "a tax".','Gina takes you to her nonna\'s favorite pastry shop. You are not allowed to pay. You are not allowed to refuse a third cannoli.','You ride the Staten Island Ferry back and forth four times just to keep talking.'],
   bahamas:['You swim in a glowing bioluminescent bay. Gina screams every time a fish touches her.','A sunset picnic on the beach. A crab steals her sandwich. She tries to fight it.','You get matching hair braids at the night market. Hers are crooked. She loves them.'],
   tokyo:['Karaoke booth until 2am. Gina sings a power ballad in Italian, Japanese, and crying.','You go to a cat cafe. A cat chooses Gina. She has never been so proud.','Ramen at a tiny counter. She slurps louder than anyone. The chef nods with respect.'],
+  atlantis:['You ride a sea turtle through the kelp forest. Gina insists on steering. You hit four fish.','Dinner at a glowing jellyfish restaurant. Gina asks the waiter if the jellyfish are "on the menu or IN the menu."','You lie on a reef and watch the whales sing. Gina says her mother would call it "loud". Then she holds your hand.'],
   any:['A long walk, a shared gelato, and way too much talking about her mother.','You cook dinner together. Gina drops two plates. You laugh until you cry.']};
 function ginaDatePanel(){const L=GINA_DATES[LKEY()]||GINA_DATES.any,t=rnd(L.concat(GINA_DATES.any));STRESS(-20);S.walkCalm=S.day+1;S.stats.dates=(S.stats.dates||0)+1;sticker('datenight');save();
   openPanel('<h2>Date night with Gina</h2><div class="t">'+t+'</div><div class="t">She kisses you goodnight. "Don\'t be late tomorrow, boss."</div><div class="line"><span>Stress</span><span>-20</span></div><div class="line"><span>Tomorrow</span><span>stress builds 5% slower</span></div><button id="nx">Open day '+(S.day+1)+'</button>');
