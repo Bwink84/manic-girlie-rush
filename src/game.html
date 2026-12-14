@@ -4648,7 +4648,7 @@ const HERO={
   b:{vic:NPC('#8d5a3c','#1c1c28','long','bikini','#45d1c7'),loot:['#8a5a3a','#f2e8d0'],cry:'SHE STOLE MY COCONUT!',thx:'MY COCONUT! IT\'S A LITTLE WET NOW.'},
   n:{vic:NPC('#e8b08a','#2a1a1a','short','suit','#3a3a4a'),loot:['#f2f2f2','#e0283c'],cry:'HEY! THAT\'S MY PIZZA!',thx:'ONLY IN NEW YORK.'},
   t:{vic:NPC('#f0c8a0','#ff8fc7','pony','dress','#b48cff'),loot:['#ff9fd0','#fff'],cry:'MY LIMITED-EDITION FIGURE!',thx:'SUGOI!! A HERO DOG!'}};
-const HERO_ME=['DID A DOG JUST... FLY?','WHO WAS THAT HUSKY?!','NOBODY IS GOING TO BELIEVE ME.','IS... IS HE SINGLE?'];
+const HERO_ME=['DID A DOG JUST... FLY?','WHO WAS THAT HUSKY?!','NOBODY IS GOING TO BELIEVE ME.','DOES HE DO BIRTHDAY PARTIES?'];
 const ROBBER=NPC('#e8c09a','#1c1c28','short','shirt','#1c1c28','#2a2a34');
 function drawCapedHusky(x,y,lr,t,full){x=Math.round(x);y=Math.round(y);const f=lr==='l'?-1:1;
   for(let i=0;i<16;i++){const w=Math.round(Math.sin(t*14-i*.7)*(i/6)),xx=f>0?x+2-i:x-2+i;R(xx,y-12+w,1,3+Math.floor(i/4),i<2?'#ff4a5a':'#e0283c')}
@@ -4827,8 +4827,8 @@ function renderKitchen(){const k=CUT,t=k.t,dt=Math.min(.05,k.dtLast||.016);ctx.s
   R(0,0,W,H,'#d8dcd0');for(let y=0;y<104;y+=8)for(let x=(y/8%2)*8;x<W;x+=16)R(x,y,15,7,'#cdd2c4');
   R(0,8,W,14,'#3a3a44');mtext((S.loc==='bahamas'?'PARADISE PEN':NYC()?'RIKERS-ISH':TKY()?'CUTE CORRECTIONS':'GIRLIE JAIL')+' CAFETERIA',160,12,'#ffe066',true);
   R(40,30,240,74,'#5a5a64');R(44,34,232,70,'#7a7a84');for(let x=48;x<276;x+=24)R(x,34,2,70,'#6a6a74');
-  R(14,30,22,16,'#fff');mtext('MENU',25,32,'#c2185b',true);R(16,40,18,1,'#999');R(16,43,14,1,'#999');
-  R(286,30,26,18,'#fff');mtext('DAYS',299,32,'#333',true);mtext('W/O',299,38,'#333',true);mtext('0',299,44,'#c2185b',true);
+  R(14,30,22,16,'#fff');mtext('MENU',25,32,'#c2185b',true,false);R(16,40,18,1,'#999');R(16,43,14,1,'#999');
+  R(284,28,30,32,'#fff');R(284,28,30,2,'#c2185b');mtext('DAYS',299,32,'#333',true,false);mtext('W/O',299,39,'#333',true,false);mtext('FIGHT',299,46,'#333',true,false);mtext(String(k.fight?0:Math.floor(t/10)),299,53,'#c2185b',true,false);
   // inmate at the window
   const o=k.cur;
   if(o){if(o.state==='in'){o.x+=70*dt;if(o.x>=150){o.x=150;o.state='wait';if(o.line)o.say={s:o.line,t:2.4}}}
@@ -4837,7 +4837,7 @@ function renderKitchen(){const k=CUT,t=k.t,dt=Math.min(.05,k.dtLast||.016);ctx.s
     const lk={...o.look,face:'r',moving:o.state!=='wait'};if(o.big){ctx.save();ctx.translate(Math.round(o.x),104);ctx.scale(1.5,1.5);drawChar(lk,0,0,t);ctx.restore()}else drawChar(lk,Math.round(o.x),102,t);
     // tray
     const tx=Math.round(o.x)-12;R(tx,96,26,6,'#a8b0b8');R(tx+1,97,24,4,'#c0c7cf');o.got.slice(-3).forEach((g,i)=>drawFood(g,tx+5+i*7,101,t));
-    if(o.state==='wait'&&live){const s=o.want.map(w=>KF(w)[1]).join(' + ');const bw=s.length*4+10,bx=clamp(o.x+30,8,312-bw);R(bx,44,bw,12,'#fff');R(bx,44,bw,1,'#c2185b');mtext(s,bx+bw/2,47,'#c2185b',true);
+    if(o.state==='wait'&&live){const s=o.want.map(w=>KF(w)[1]).join(' + ');const bw=s.length*4+10,bx=clamp(o.x+30,8,312-bw);R(bx,44,bw,12,'#fff');R(bx,44,bw,1,'#c2185b');mtext(s,bx+bw/2,47,'#c2185b',true,false);
       const pw=Math.max(0,o.pat/9);R(bx,57,bw,2,'#0004');R(bx,57,Math.round(bw*pw),2,pw>.35?'#5fd16b':'#ff6b6b')}
     if(o.say){o.say.t-=dt;if(o.say.t>0)tbubble(clamp(o.x,40,280),o.state==='wait'&&live?30:62,o.say.s,'#6a3a1a');else o.say=null}}
   // counter + pans
@@ -4850,8 +4850,8 @@ function renderKitchen(){const k=CUT,t=k.t,dt=Math.min(.05,k.dtLast||.016);ctx.s
     if(q.id==='pud')R(q.x+6,q.y+4,q.w-12,2,'#9a6a4a');
     if(q.id==='mash'){R(q.x+18,q.y+4,8,3,'#ffe066')}
     const want=o&&o.state==='wait'&&o.want.includes(q.id)&&live&&k.n<=2;if(want&&Math.floor(t*3)%2)R(q.x-2,q.y-2,q.w+4,2,'#ffe066');
-    mtext(f[1],q.x+q.w/2,q.y+q.h+4,'#2a2a34',true)});
-  if(o&&o.name)mtext(o.name,clamp(o.x,30,290),105,'#2a2a34',true);
+    mtext(f[1],q.x+q.w/2,q.y+q.h+4,'#2a2a34',true,false)});
+  if(o&&o.name)mtext(o.name,clamp(o.x,30,290),105,'#2a2a34',true,false);
   // me, the lunch lady
   drawChar({...k.me,face:'l',moving:false},298,103,t);R(292,81,12,3,'#ffffffcc');R(293,80,10,1,'#ffffff99');
   // ladle splats flying up to the tray
