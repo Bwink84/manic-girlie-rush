@@ -5180,7 +5180,7 @@ function slTap(x,y){const s=G.sl;if(!s||!['in','grab','carry'].includes(s.state)
   if(s.state!=='in'){d.play=0;d.y=s.y+2;float(d.x,d.y-20,'*SHAKES OFF*','#ffe6a8')}s.state='shoo';s.path=path(s.x,s.y,DOOR.spot.x,DOOR.spot.y);s.lr='r';s.fish=0;s.papers=0;
   float(s.x,s.y-28,s.n===5?'*DISGUISE FALLS OFF* ...ARF.':'ARF... (SHE WILL BE MINE.)','#e8d8c0');S.stats.slShoo=(S.stats.slShoo||0)+1;STRESS(-2);return true}
 /* the sunken pirate ghost remembers the sea voyage */
-function pgEnter(){const P=G.pg,c=makeGuest('normal');Object.assign(c,PGHOST_LOOK,{ghost:true,pghost:1,mer:null,puffer:0});c.pgk=S.pirMem||(S.album&&S.album.pirates?'none':'none');P.c=c;G.custs.push(c);ring();sfx.ghost();
+function pgEnter(){const P=G.pg,open=SEATS.filter(s=>!s.c);if(!open.length||inside()>=maxG()){P.at=G.t+3;return}const c=makeGuest('normal'),seat=rnd(open);Object.assign(c,PGHOST_LOOK,{ghost:true,pghost:1,mer:null,puffer:0,intent:'cafe',seat});seat.c=c;c.path=path(c.x,c.y+4,seat.x,seat.y);c.pgk=S.pirMem||(S.album&&S.album.pirates?'none':'none');P.c=c;G.custs.push(c);ring();sfx.ghost();
   const L=PGHOST[c.pgk];c.say={s:L[0],t:2.6};let i=1;const nx=()=>{if(i<L.length&&c.state!=='gone'){c.say={s:L[i++],t:2.6};setTimeout(nx,2800)}};setTimeout(nx,2800)}
 /* the current drifts litter during chores */
 function curTick(dt){const C=G.cur;if(!C.on){C.on=1;G.bannerQ.push({s:'A CURRENT! THE MESS IS DRIFTING!',t:2.6})}C.t+=dt;
