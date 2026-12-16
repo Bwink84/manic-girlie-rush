@@ -1461,7 +1461,7 @@ function startStreet(){const bah=S.loc==='bahamas';phase='summary';showLock(fals
   const kb=document.getElementById('sKid');if(kb)kb.onclick=()=>kidneyPanel(()=>buskDone({earned:300,kind:'kidney'}),startStreet)}
 const CLUB=()=>ATL()?'the Coral Lounge':S.loc==='bahamas'?'the Pink Flamingo':TKY()?'the Neon Sakura':NYC()?'the Neon Apple':'the Velvet Room';
 function kidneyPanel(after,back){const bah=S.loc==='bahamas';
-  openPanel('<h2>Sell a kidney?</h2><div class="t">'+(bah?'A "doctor" on a yacht in the harbour pays cash, no questions asked.':TKY()?'A man called Kenji runs a "clinic" above a karaoke bar in Kabukicho. Cash, no questions asked.':NYC()?'A guy called Vinnie runs a "clinic" in a basement off Canal Street. Cash, no questions asked.':'A guy called Dr. Steve works out of a van in the alley behind Basic Bean. Cash, no questions asked.')+' You get $300. You only have one to spare, and you\'ll walk a little slower for the rest of the game.</div><button id="kYes" class="warn">Do it</button><button id="kNo" class="alt">Never mind</button>');
+  openPanel('<h2>Sell a kidney?</h2><div class="t">'+(bah?'A "doctor" on a yacht in the harbour pays cash, no questions asked.':TKY()?'A woman called Keiko runs a "clinic" above a karaoke bar in Kabukicho. Cash, no questions asked.':NYC()?'A woman called Vinnie runs a "clinic" in a basement off Canal Street. Cash, no questions asked.':'A woman called Dr. Stevie works out of a van in the alley behind Basic Bean. Cash, no questions asked.')+' You get $300. You only have one to spare, and you\'ll walk a little slower for the rest of the game.</div><button id="kYes" class="warn">Do it</button><button id="kNo" class="alt">Never mind</button>');
   document.getElementById('kNo').onclick=()=>back();
   document.getElementById('kYes').onclick=()=>{S.kidney=1;sticker('kidney');sfx.bad();STRESS(20);save();
     openPanel('<h2>One kidney lighter</h2><div class="t">You wake up in '+(bah?'a deck chair':TKY()?'a capsule hotel pod':NYC()?'a basement with a flickering bulb':'the van')+' with stitches, a juice box and $300 in an envelope. Worth it? Probably.</div><button id="kOk">Okay</button>');
@@ -1626,7 +1626,7 @@ function townEvent(id){const dog=!!S.dog,cash=n=>{S.coins+=n;sfx.coin()};
     if(S.bottle===1){townPanel('The dock','You follow the map to the last post of the dock.',[['Dig around',()=>{S.bottle=2;cash(80);sticker('treasure');return{h:'Buried treasure!',t:(dog?'Poppy sniffs, then paws':'You pry')+' at a loose plank. Underneath is a rusty tin with $80 inside.'}}]]);return}
     const o=window.__dock||rnd(dog?['wallet','stars','splash']:['wallet','stars']);
     if(o==='wallet'){townPanel('The dock','A wallet is sitting on the edge of the dock: $40 cash and an ID for a "Captain Rolle".',[
-      ['Return it',()=>{S.rep=Math.min(100,S.rep+4);cash(10);return{h:'Captain Rolle',t:'You find the Captain on his boat. He tips you $10 and tells everyone at the bar about you. +4 reputation.'}}],
+      ['Return it',()=>{S.rep=Math.min(100,S.rep+4);cash(10);return{h:'Captain Rolle',t:'You find the Captain on her boat. She tips you $10 and tells everyone at the bar about you. +4 reputation.'}}],
       ['Keep the cash',()=>{cash(40);S.rep=Math.max(0,S.rep-2);return{h:'Finders keepers',t:'+$40. Somewhere, a captain is having a bad night. -2 reputation.'}},'warn']]);return}
     if(o==='splash'){townPanel('The dock','Poppy spots a fish under the dock.',[['Oh no',()=>{STRESS(-8);return{h:'Splash',t:'She leaps in, paddles back very pleased with herself, climbs out, and shakes off. On you.'}}]]);return}
     townPanel('The dock','The boats are rocking and the stars are out.',[['Sit for a while',()=>{STRESS(-25);return{h:'The dock',t:'You sit at the end of the dock'+(dog?' with Poppy\'s head in your lap':'')+', feet dangling, watching the boat lights. For a minute, rent doesn\'t exist.'}}]])}}
@@ -4864,7 +4864,7 @@ const LLS={
        ['Charge the crab rent.','She pays in shiny things. One of them was a gold ring. I\'m rich-ish.','She paid in pinches. I am bandaged.']]}]},
  nyc:{name:'Roz',look:{hair:'#7a3b1f',style:'long',outfit:'dress',top:'#c89a4a',bottom:'#1c1c28',skin:'#f6c9a8'},
   rent:['RENT. NOW. PLEASE. HI.','KNOCK KNOCK, IT\'S ROZ. YOU KNOW WHY.'],hello:['HEY HEY! I WAS IN THE NEIGHBOURHOOD!','RELAX, IT\'S NOT RENT DAY.'],
-  stories:['I yelled at a guy for double-parking. Turns out he was a city councilman. So I yelled louder. He moved.',
+  stories:['I yelled at a girlie for double-parking. Turns out she was a city councilwoman. So I yelled louder. She moved.',
    'I got a pigeon a job. She works in my lobby now. Honestly she\'s better than my last doorman.',
    'I won a staring contest with a subway rat. She blinked first. I have witnesses.',
    'Someone took my parking spot, so I took HER parallel parking job. Took me forty-five minutes. Worth every second.',
