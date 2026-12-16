@@ -370,7 +370,7 @@ const UPS=[
   {id:'comfy',n:'Comfy cushions',d:'Seated guests wait 30% longer.',p:200},
   {id:'sign',n:'Sidewalk sign',d:'More guests walk in each day.',p:120},
   {id:'karaoke',n:'Karaoke machine',d:'Karaoke night once a week. Drunks love it, businesswomen do not.',p:260},
-  {id:'takeout',n:'Takeout window',d:'A drive-thru hatch in the wall. Takeout orders come through it all day, and they never take a seat.',p:300},
+  {id:'takeout',n:'Takeout window',get d(){return S.loc==='bahamas'?'A little thatched stand out on the sand. Takeout orders come through it all day, and they never take a seat.':'A drive-thru hatch in the wall. Takeout orders come through it all day, and they never take a seat.'},p:300},
   {id:'qr',n:'QR menus + tap-to-pay',d:'Contactless ordering. Seated guests order from their phones, book buyers pay themselves at the POS, and tip screens mean bigger tips.',p:280},
   {id:'cat',n:'Adopt the cat',d:'The stray stays for good. Waiting guests near her stay calm.',p:150,stat:'cat'},
   {id:'sneakers',n:'Comfy sneakers',d:'You walk 20% faster. Your feet thank you.',p:180},
@@ -1171,7 +1171,7 @@ function rollEvents(){
   G.ghostNight=Math.random()<.08||F.includes('ghost');
   if(G.moon){sticker('moon');G.bannerQ.push({s:'FULL MOON TONIGHT...',t:2.5})}
   if(G.karaoke){sticker('karaoke');G.bannerQ.push({s:'KARAOKE NIGHT!',t:2.5})}
-  if(!G.moon&&S.day>=2&&(Math.random()<.5||['rain','heat','love','exam'].some(k=>F.includes(k)))){G.theme=['rain','heat','love','exam'].find(k=>F.includes(k))||rnd(['rain','heat','love','exam']);sticker(G.theme);G.bannerQ.push({s:THEMES[G.theme],t:2.6})}
+  if(!G.moon&&S.day>=2&&(Math.random()<.5||['rain','heat','love','exam'].some(k=>F.includes(k)))){G.theme=['rain','heat','love','exam'].find(k=>F.includes(k))||rnd(['rain','heat','love','exam']);sticker(G.theme);G.bannerQ.push({s:G.theme==='rain'&&S.loc==='bahamas'?'RAINY DAY: EVERYONE UNDER THE THATCH!':THEMES[G.theme],t:2.6})}
   if(S.post){S.rep=clamp(S.rep+S.post.d,0,100);G.bannerQ.push({s:(S.post.d>0?'VIRAL POST: +':'HATE POST: ')+S.post.d+' REP',t:3});delete S.post}
   if(CITY()&&!G.tut&&!S.mid&&(S.day>=3&&!(S.novel&&S.novel.done)&&S.day>=((S.novel&&S.novel.next)||3)||F.includes('novel')))G.novAt=F.includes('novel')?2:8+Math.random()*40;
   if(CITY()&&!G.tut&&!S.mid&&(S.day>=6&&S.day%7===6||F.includes('mic')))G.mic={at:F.includes('mic')?3:15+Math.random()*15,q:shuffle(Object.keys(ACTS)).slice(0,3),cur:null,gap:0};
@@ -1577,7 +1577,8 @@ const MARI_LOOK={skin:'#8d5a3b',hair:'#1c1c28',style:'long',outfit:'tank',top:'#
 const TOWN_W=1260,SPOTS=[{id:'home',x:60,n:'YOUR CAFE'},{id:'market',x:290,n:'STRAW MARKET'},{id:'beach',x:520,n:'THE BEACH'},{id:'coco',x:760,n:'COCO LOCO'},{id:'bar',x:990,n:'CONCH SHACK'},{id:'dock',x:1190,n:'THE DOCK'}];
 function startTown(){hdInit();closePanel();phase='cutscene';skipBtn.style.display='none';sticker('town');
   const K=CUT={t:0,kind:'town',ret:'summary',x:60,tx:60,face:'r',cam:0,dog:S.dog?{x:44}:null,hour:21,vis:{},log:[],goal:null,act:null,end:0,done:()=>townDone(K)};
-  hulkButtons([['Head home',()=>{if(!K.act&&!K.end){K.goal=SPOTS[0];K.tx=SPOTS[0].x}}]])}
+  townBtns(K)}
+function townBtns(K){hulkButtons([['Head home',()=>{if(!K.act&&!K.end){K.goal=SPOTS[0];K.tx=SPOTS[0].x}}]])}
 function townTap(x,y){const k=CUT;if(k.act||k.end)return;const wx=x+k.cam,sp=SPOTS.find(s=>Math.abs(wx-s.x)<36&&y<146);
   if(sp){k.goal=sp;k.tx=sp.x}else{k.goal=null;k.tx=clamp(wx,16,TOWN_W-16)}}
 const hourTxt=h=>{const hh=h%24;return(hh%12||12)+(hh<12?' AM':' PM')};
@@ -2296,7 +2297,8 @@ function revealMystery(c){c.mystery=false;sticker('mystery');S.coins+=3;float(c.
 
 /* themes */
 function drawTheme(now){
-  if(G.theme==='rain'){ctx.globalAlpha=.08;R(0,0,W,H,'#3a5a8a');ctx.globalAlpha=1;for(let i=0;i<14;i++){const x=121+((i*7+Math.floor(now*30))%56),y=17+((i*5+Math.floor(now*60))%14);if(x<147||x>150)R(x,y,1,2,'#e8f8fc')}for(let i=0;i<6;i++)R(DOOR.x+3+i*5,DOOR.y+4+((i*7+Math.floor(now*50))%24),1,3,'#e8f8fc')}
+  if(G.theme==='rain'&&S.loc==='bahamas'){ctx.globalAlpha=.08;R(0,0,W,H,'#3a5a8a');ctx.globalAlpha=.3;R(0,4,W,42,'#4a5a6a');ctx.globalAlpha=1;for(let i=0;i<46;i++){const x=(i*37+Math.floor(now*40))%W,y=5+((i*11+Math.floor(now*70))%40);if(!BAH_POLES.some(p=>x>=p&&x<p+3))R(x,y,1,3,'#e8f8fc')}}
+  else if(G.theme==='rain'){ctx.globalAlpha=.08;R(0,0,W,H,'#3a5a8a');ctx.globalAlpha=1;for(let i=0;i<14;i++){const x=121+((i*7+Math.floor(now*30))%56),y=17+((i*5+Math.floor(now*60))%14);if(x<147||x>150)R(x,y,1,2,'#e8f8fc')}for(let i=0;i<6;i++)R(DOOR.x+3+i*5,DOOR.y+4+((i*7+Math.floor(now*50))%24),1,3,'#e8f8fc')}
   else if(G.theme==='heat'){ctx.globalAlpha=.08;R(0,0,W,H,'#ff9f3b');ctx.globalAlpha=1}
   else if(G.theme==='love'&&Math.random()<.03)G.parts.push({x:20+Math.random()*280,y:170,t:2.2})}
 function drawExtrasHud(now){
@@ -4639,7 +4641,7 @@ function talScore(k,sc){hulkButtons(null);k.scores[k.ai]=sc;k.stage='react';k.st
 function talentTap(){const k=CUT;if(k.stage==='sing')rhyTap(k.r)}
 
 /* ---------- bahamas: turtle hatching night (from the beach in town) ---------- */
-function startTurtles(){const town=CUT;closePanel();
+function startTurtles(){const town=CUT;closePanel();hulkButtons(null);
   CUT={t:0,kind:'turtles',ret:'cutscene',town,me:dressUp({...ownerBase(),face:'r'},look(),false),tu:[],gulls:[],sp:0,n:0,total:12,saved:0,lost:0,gt:2,fx:[],dog:S.dog?{x:60,y:150,tg:null,t:2,say:null}:null,end:0,et:0};
   sticker('turtlenight')}
 function renderTurtles(){const k=CUT,t=k.t,dt=k.dtLast||0;ctx.setTransform(1,0,0,1,0,0);VW=320;
@@ -4668,7 +4670,7 @@ function renderTurtles(){const k=CUT,t=k.t,dt=k.dtLast||0;ctx.setTransform(1,0,0
   else{k.et+=dt;R(0,56,W,22,'#000c');mtext(k.saved>=10?'ALMOST EVERY BABY MADE IT! THE OCEAN THANKS YOU.':k.saved>=6?k.saved+' BABIES MADE IT. NOT BAD!':'ONLY '+k.saved+' MADE IT. THE GULLS ARE VERY FULL.',160,60,'#ffe066',true);mtext('SAVED '+k.saved+' OF '+k.total,160,70,'#fff',true);
     if(k.et>3&&!k.fin){k.fin=1;turtlesDone(k)}}}
 function turtlesTap(p){const k=CUT;if(k.end)return;const g=k.gulls.filter(g=>g.st==='dive'&&Math.hypot(g.x+2-p.x,g.y+2-p.y)<18).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];if(g){g.st='flee';tone(1100,.06,'square',.04);k.fx.push({x:g.x,y:g.y-8,s:'SHOO!',t:1,c:'#fff'})}}
-function turtlesDone(k){S.turtleDay=S.day;STRESS(k.saved>=10?-15:-8);CUT=k.town;phase='cutscene';
+function turtlesDone(k){S.turtleDay=S.day;STRESS(k.saved>=10?-15:-8);CUT=k.town;phase='cutscene';townBtns(k.town);
   townResult({h:'Turtle beach',t:k.saved>=10?'You saved '+k.saved+' of '+k.total+' baby turtles. They paddle off into the moonlight'+(k.dog?' while Poppy barks a proud goodbye':'')+'.':'You saved '+k.saved+' of '+k.total+' baby turtles. '+(k.dog?'Poppy herded a few of them the wrong way, but her heart was in the right place.':'The seagulls had a very good night.'),log:'Saved '+k.saved+' baby turtles'})}
 
 /* ---------- new york: snow day + snowball fight at closing ---------- */
