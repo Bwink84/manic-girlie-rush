@@ -1171,7 +1171,7 @@ function rollEvents(){
   G.ghostNight=Math.random()<.08||F.includes('ghost');
   if(G.moon){sticker('moon');G.bannerQ.push({s:'FULL MOON TONIGHT...',t:2.5})}
   if(G.karaoke){sticker('karaoke');G.bannerQ.push({s:'KARAOKE NIGHT!',t:2.5})}
-  if(!G.moon&&S.day>=2&&(Math.random()<.5||['rain','heat','love','exam'].some(k=>F.includes(k)))){G.theme=['rain','heat','love','exam'].find(k=>F.includes(k))||rnd(['rain','heat','love','exam']);sticker(G.theme);G.bannerQ.push({s:G.theme==='rain'&&S.loc==='bahamas'?'RAINY DAY: EVERYONE UNDER THE THATCH!':THEMES[G.theme],t:2.6})}
+  if(!G.moon&&S.day>=2&&(Math.random()<.5||['rain','heat','love','exam'].some(k=>F.includes(k)))){G.theme=['rain','heat','love','exam'].find(k=>F.includes(k))||rnd(G.snow?['love','exam']:['rain','heat','love','exam']);if(G.snow&&(G.theme==='heat'||G.theme==='rain'))G.theme='love';sticker(G.theme);G.bannerQ.push({s:G.theme==='rain'&&S.loc==='bahamas'?'RAINY DAY: EVERYONE UNDER THE THATCH!':THEMES[G.theme],t:2.6})}
   if(S.post){S.rep=clamp(S.rep+S.post.d,0,100);G.bannerQ.push({s:(S.post.d>0?'VIRAL POST: +':'HATE POST: ')+S.post.d+' REP',t:3});delete S.post}
   if(CITY()&&!G.tut&&!S.mid&&(S.day>=3&&!(S.novel&&S.novel.done)&&S.day>=((S.novel&&S.novel.next)||3)||F.includes('novel')))G.novAt=F.includes('novel')?2:8+Math.random()*40;
   if(CITY()&&!G.tut&&!S.mid&&(S.day>=6&&S.day%7===6||F.includes('mic')))G.mic={at:F.includes('mic')?3:15+Math.random()*15,q:shuffle(Object.keys(ACTS)).slice(0,3),cur:null,gap:0};
